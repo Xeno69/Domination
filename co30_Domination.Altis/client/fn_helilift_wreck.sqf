@@ -37,7 +37,7 @@ while {alive _chopper && {alive player && {player in _chopper}}} do {
 						_isvalid = !isNil {_liftobj getVariable "d_isspecialvec"};
 						_liftobj setVariable ["d_canbewlifted", _isvalid];
 					};
-					if (!_isvalid || {damage _liftobj < 1}) then {_liftobj = objNull};
+					if (!_isvalid || {!(_liftobj getEntityInfo 12)}) then {_liftobj = objNull};
 				};
 			};
 			sleep 0.1;
