@@ -13,6 +13,9 @@ private _barray = [];
 {
 	if (isNil "_x") exitWith {false};
 	if (!isNull _x) then {
+		if (damage _x > 0 || {!alive _x}) then {
+			_x setDamage [0, false];
+		};
 		_barray pushBack _x;
 #ifdef __TT__
 		_x addEventHandler ["handleDamage", {call d_fnc_AddSMPoints}];

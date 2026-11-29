@@ -21,8 +21,24 @@ private _endsmfnc = {
 	d_sm_triggervb = nil;
 };
 
-if (d_current_mission_counter >= d_number_side_missions) exitWith {
+if (d_number_side_missions == 0 || {d_MissionType == 2 && {d_current_mission_counter >= d_number_side_missions || {d_current_mission_counter >= count d_side_missions_random}}}) exitWith {
 	call _endsmfnc;
+};
+
+if (d_current_mission_counter >= d_number_side_missions || {d_current_mission_counter >= count d_side_missions_random}) then {
+	private _last_sm_idx = if (d_side_missions_random isNotEqualTo [] && {d_current_mission_counter > 0}) then {
+		d_side_missions_random # ((d_current_mission_counter - 1) min (count d_side_missions_random - 1))
+	} else {
+		-1
+	};
+	d_side_missions_random = d_sm_array call BIS_fnc_arrayShuffle;
+	if (count d_side_missions_random > 1 && {(d_side_missions_random # 0) == _last_sm_idx}) then {
+		private _swap_idx = 1 + floor (random (count d_side_missions_random - 1));
+		d_side_missions_random set [0, d_side_missions_random # _swap_idx];
+		d_side_missions_random set [_swap_idx, _last_sm_idx];
+	};
+	d_current_mission_counter = 0;
+	__TRACE_1("Reshuffled side missions","d_side_missions_random")
 };
 
 #ifndef __SMDEBUG__

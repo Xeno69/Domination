@@ -7,6 +7,11 @@ if !(isServer) exitWith {};
 params ["_poss"];
 
 private _objs = nearestObjects [_poss, ["Land_trafostanica_velka"], 40];
+{
+	if (damage _x > 0 || {!alive _x}) then {
+		_x setDamage [0, false];
+	};
+} forEach _objs;
 
 #ifdef __TT__
 d_sm_points_blufor = 0;
