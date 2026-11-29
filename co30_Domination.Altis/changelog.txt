@@ -3,3 +3,4 @@
 - Added: German, Czech, Italian, Polish and Hungarian translations (thanks Claude)
 - Changed: Side missions restart (random) once all are done
 - Fixed: Missing translations translated by Claude
+- Fixed: forceFollowRoad causes some issues on some third party maps

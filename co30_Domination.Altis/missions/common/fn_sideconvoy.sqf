@@ -30,7 +30,8 @@ for "_i" from 0 to (_numconfv - 1) do {
 	};
 	_onevec allowDamage false;
 	_onevec setVectorUp [0,0,1];
-	_onevec forceFollowRoad true;
+	_onevec forceFollowRoad false;
+	_onevec limitSpeed 50;
 	_onevec lock true;
 	_onevec allowCrewInImmobile true;
 	_onevec addEventHandler ["killed", {
