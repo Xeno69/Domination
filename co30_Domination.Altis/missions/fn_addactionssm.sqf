@@ -89,3 +89,120 @@ if (_type == 2) exitWith {
 	] call bis_fnc_holdActionAdd;
 	_obj setVariable ["d_sm_holdactionidx", _idx];
 };
+
+if (_type == 3) exitWith {
+	[
+		/* 0 object */						_obj,
+		/* 1 action title */				localize "STR_DOM_MISSIONSTRING_2122",
+		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
+		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
+		/* 4 condition to show */			"alive _target && {!(missionNamespace getVariable ['d_sm_uav_data_recovered', false]) && {d_player_canu && {player distance2D _target <= 6}}}",
+		/* 5 condition for action */		"alive _target",
+		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2123")},
+		/* 7 code executed per tick */		{},
+		/* 8 code executed on completion */	{
+			d_sm_uav_data_recovered = true;
+			publicVariable "d_sm_uav_data_recovered";
+		},
+		/* 9 code executed on interruption */	{},
+		/* 10 arguments */					[],
+		/* 11 action duration */			10,
+		/* 12 priority */					-1,
+		/* 13 remove on completion */		true,
+		/* 14 show unconscious */			false
+	] call bis_fnc_holdActionAdd;
+};
+
+if (_type == 4) exitWith {
+	[
+		/* 0 object */						_obj,
+		/* 1 action title */				localize "STR_DOM_MISSIONSTRING_2129",
+		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
+		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
+		/* 4 condition to show */			"!(missionNamespace getVariable ['d_sm_ew_disabled', false]) && {d_player_canu && {player distance2D _target <= 5}}",
+		/* 5 condition for action */		"true",
+		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2130")},
+		/* 7 code executed per tick */		{},
+		/* 8 code executed on completion */	{
+			d_sm_ew_disabled = true;
+			publicVariable "d_sm_ew_disabled";
+			systemChat (localize "STR_DOM_MISSIONSTRING_2131");
+		},
+		/* 9 code executed on interruption */	{},
+		/* 10 arguments */					[],
+		/* 11 action duration */			12,
+		/* 12 priority */					-1,
+		/* 13 remove on completion */		true,
+		/* 14 show unconscious */			false
+	] call bis_fnc_holdActionAdd;
+};
+
+if (_type == 5) exitWith {
+	[
+		/* 0 object */						_obj,
+		/* 1 action title */				localize "STR_DOM_MISSIONSTRING_2135",
+		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
+		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
+		/* 4 condition to show */			"!(missionNamespace getVariable ['d_sm_uplink_started', false]) && {d_player_canu && {player distance2D _target <= 5}}",
+		/* 5 condition for action */		"true",
+		/* 6 code executed on start */		{},
+		/* 7 code executed per tick */		{},
+		/* 8 code executed on completion */	{
+			d_sm_uplink_started = true;
+			publicVariable "d_sm_uplink_started";
+		},
+		/* 9 code executed on interruption */	{},
+		/* 10 arguments */					[],
+		/* 11 action duration */			8,
+		/* 12 priority */					-1,
+		/* 13 remove on completion */		true,
+		/* 14 show unconscious */			false
+	] call bis_fnc_holdActionAdd;
+};
+
+if (_type == 6) exitWith {
+	[
+		/* 0 object */						_obj,
+		/* 1 action title */				localize "STR_DOM_MISSIONSTRING_2140",
+		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_search_ca.paa",
+		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_search_ca.paa",
+		/* 4 condition to show */			"isNull (missionNamespace getVariable ['d_sm_bb_carrier', objNull]) && {d_player_canu && {player distance2D _target <= 4}}",
+		/* 5 condition for action */		"true",
+		/* 6 code executed on start */		{},
+		/* 7 code executed per tick */		{},
+		/* 8 code executed on completion */	{
+			d_sm_bb_carrier = _caller;
+			publicVariable "d_sm_bb_carrier";
+		},
+		/* 9 code executed on interruption */	{},
+		/* 10 arguments */					[],
+		/* 11 action duration */			4,
+		/* 12 priority */					-1,
+		/* 13 remove on completion */		true,
+		/* 14 show unconscious */			false
+	] call bis_fnc_holdActionAdd;
+};
+
+if (_type == 7) exitWith {
+	[
+		/* 0 object */						_obj,
+		/* 1 action title */				localize "STR_DOM_MISSIONSTRING_2152",
+		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
+		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
+		/* 4 condition to show */			"alive _target && {!(missionNamespace getVariable ['d_sm_ied_defused', false]) && {d_player_canu && {player distance2D _target <= 4}}}",
+		/* 5 condition for action */		"alive _target",
+		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2153")},
+		/* 7 code executed per tick */		{},
+		/* 8 code executed on completion */	{
+			d_sm_ied_defused = true;
+			publicVariable "d_sm_ied_defused";
+			systemChat (localize "STR_DOM_MISSIONSTRING_2154");
+		},
+		/* 9 code executed on interruption */	{},
+		/* 10 arguments */					[],
+		/* 11 action duration */			12,
+		/* 12 priority */					-1,
+		/* 13 remove on completion */		true,
+		/* 14 show unconscious */			false
+	] call bis_fnc_holdActionAdd;
+};

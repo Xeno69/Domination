@@ -1,5 +1,5 @@
 // by Xeno
-//#define __DEBUG__
+#define __DEBUG__
 #include "..\x_setup.sqf"
 
 params ["_cur_sm_idx"];
@@ -11,7 +11,7 @@ if !((_cur_sm_idx - 50000) in (keys d_sm_hash)) exitWith {
 private _sm_ar = d_sm_hash get (_cur_sm_idx - 50000);
 __TRACE_1("","_sm_ar")
 
-if (toLowerANSI (_sm_ar # 1) != "tankdepot") then {
+if !(toLowerANSI (_sm_ar # 1) in ["tankdepot", "boatraid"]) then {
 	d_x_sm_pos = _sm_ar # 2;
 } else {
 	d_x_sm_pos = (_sm_ar # 2) # 0;
@@ -171,6 +171,45 @@ switch (toLowerANSI (_sm_ar # 1)) do {
 	};
 	case "scud": {
 		[d_x_sm_pos # 0, _sm_ar # 7, [d_sm_scud], false, true, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc, true, true] spawn d_fnc_sideobjects;
+	};
+	case "boatraid": {
+		private _posis = [];
+		private _dirs = [];
+		{
+			_posis pushBack (_x # 0);
+			_dirs pushBack (_x # 1);
+		} forEach (_sm_ar # 2);
+		[_posis, _dirs, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sideboatraid;
+	};
+	case "downeduav": {
+		private _radius = if (count _sm_ar > 8) then {_sm_ar # 8} else {200};
+		[d_x_sm_pos # 0, _radius, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sidedowneduav;
+	};
+	case "searescue": {
+		[d_x_sm_pos # 0, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sidesearescue;
+	};
+	case "ewjammer": {
+		private _radius = if (count _sm_ar > 8) then {_sm_ar # 8} else {1200};
+		[d_x_sm_pos # 0, _sm_ar # 7, _radius, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sideewjammer;
+	};
+	case "uplink": {
+		private _holdmins = if (count _sm_ar > 8) then {_sm_ar # 8} else {4};
+		[d_x_sm_pos # 0, _sm_ar # 7, _holdmins, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sideuplink;
+	};
+	case "blackbox": {
+		private _radius = if (count _sm_ar > 8) then {_sm_ar # 8} else {120};
+		[d_x_sm_pos # 0, _radius, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sideblackbox;
+	};
+	case "mortarpit": {
+		[d_x_sm_pos # 0, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sidemortarpit;
+	};
+	case "helipadraid": {
+		private _minutes = if (count _sm_ar > 8) then {_sm_ar # 8} else {12};
+		[d_x_sm_pos # 0, _sm_ar # 7, _minutes, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sidehelipadraid;
+	};
+	case "iedworkshop": {
+		private _radius = if (count _sm_ar > 8) then {_sm_ar # 8} else {150};
+		[d_x_sm_pos # 0, _radius, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sideiedworkshop;
 	};
 };
 

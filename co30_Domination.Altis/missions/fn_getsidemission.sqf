@@ -35,7 +35,7 @@ if (d_current_mission_counter >= d_number_side_missions || {d_current_mission_co
 	if (count d_side_missions_random > 1 && {(d_side_missions_random # 0) == _last_sm_idx}) then {
 		private _swap_idx = 1 + floor (random (count d_side_missions_random - 1));
 		d_side_missions_random set [0, d_side_missions_random # _swap_idx];
-		d_side_missions_random set [_swap_idx, _last_sm_idx];
+		d_side_missions_random set [_swap_idx, _last_sm_idx];y
 	};
 	d_current_mission_counter = 0;
 	__TRACE_1("Reshuffled side missions","d_side_missions_random")
@@ -51,7 +51,7 @@ private _cur_sm_idx = d_side_missions_random # d_current_mission_counter;
 d_current_mission_counter = d_current_mission_counter + 1;
 
 //_cur_sm_idx = _this # 0;
-//_cur_sm_idx = 50030;
+//_cur_sm_idx = 50270;
 
 __TRACE_1("","_cur_sm_idx")
 
@@ -64,7 +64,7 @@ if (_cur_sm_idx < 50000) then {
 sleep 7.012;
 [_cur_sm_idx] call d_fnc_s_sm_up;
 
-if (random 100 > 50 && {!(toLowerANSI d_x_sm_type in ["convoy", "deliver", "prisoners", "evac", "specops"])}) then {
+if (random 100 > 50 && {!(toLowerANSI d_x_sm_type in ["convoy", "deliver", "prisoners", "evac", "specops", "searescue", "boatraid"])}) then {
 	d_sm_check_trigger = [d_x_sm_pos # 0, [30, 30, 0, false], ["ANYPLAYER", "PRESENT", false], ["this", "0 spawn d_fnc_smsurprise; deleteVehicle d_sm_check_trigger", ""]] call d_fnc_createtriggerlocal;
 };
 

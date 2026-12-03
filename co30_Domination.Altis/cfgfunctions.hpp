@@ -290,6 +290,7 @@ class cfgFunctions {
 			addc(pcheck);
 			addc(userkeyselchanged);
 			addc(lastchanceclient);
+			addc(mtcounterattackclient);
 			addc(correctwname);
 			addc(addto3drawar);
 			addc(optioncontrol);
@@ -449,6 +450,8 @@ class cfgFunctions {
 			addc(trigwork);
 			addc(createtrigsm);
 			addc(smcough);
+			addc(smewjam);
+			addc(smmsg);
 			addc(remactionssm);
 			addc(smsvpos);
 			addc(clear_smtrees);
@@ -477,6 +480,15 @@ class cfgFunctions {
 			addc(sidecache);
 			addc(sidegleak);
 			addc(sideseizefarp);
+			addc(sideboatraid);
+			addc(sidedowneduav);
+			addc(sidesearescue);
+			addc(sideewjammer);
+			addc(sideuplink);
+			addc(sideblackbox);
+			addc(sidemortarpit);
+			addc(sidehelipadraid);
+			addc(sideiedworkshop);
 		};
 		class Dom_MainTarget_Events {
 			file = "missions\events";
@@ -668,6 +680,7 @@ class cfgFunctions {
 			addc(makteolpmttargets);
 			addc(serverinit);
 			addc(lastchance);
+			addc(mtcounterattack);
 			addc(aboxcreate);
 			addc(highbunker);
 			addc(checkintersects);

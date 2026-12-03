@@ -53,6 +53,15 @@
 // d_smm|671|trucks
 // d_smm|701|gleak
 // d_smm|801|scud
+// d_smm|100|boatraid  (one or more marker: d_smm|100|boatraid|boat|1, |boat|2, ...)
+// d_smm|101|downeduav  (optional: d_smm|101|downeduav|radius|250)
+// d_smm|102|searescue
+// d_smm|103|ewjammer  (optional: d_smm|103|ewjammer|radius|1500)
+// d_smm|104|uplink  (optional: d_smm|104|uplink|time|4)
+// d_smm|105|blackbox  (optional: d_smm|105|blackbox|radius|150)
+// d_smm|106|mortarpit
+// d_smm|107|helipadraid  (optional: d_smm|107|helipadraid|time|12)
+// d_smm|108|iedworkshop  (optional: d_smm|108|iedworkshop|radius|150)
 
 d_sm_hash = createHashMap;
 
@@ -61,8 +70,9 @@ private _dallsidemissions = [];
 private _smtypes = ["convoy", "stealflag", "tankdepot", "arrest", "artibase", "deliver", "evac", "radiotower", "prisoners",
 	"stealapc", "stealchopper", "stealtank", "stealplane", "specops", "eliminateofficer", "eliminategovmember", "fuelstation",
 	"transformer", "barracks", "hangar", "eliminatesniper", "cargotruck", "minesland", "minesnaval", "dataterminal", "device",
-	"sam", "cache", "trucks", "artycannon", "gleak", "farp", "scud"] apply {toLowerANSI _x};
-private _subtypes = ["start", "end", "flag", "tank", "time", "radius"] apply {toLowerANSI _x};
+	"sam", "cache", "trucks", "artycannon", "gleak", "farp", "scud",
+	"boatraid", "downeduav", "searescue", "ewjammer", "uplink", "blackbox", "mortarpit", "helipadraid", "iedworkshop"] apply {toLowerANSI _x};
+private _subtypes = ["start", "end", "flag", "tank", "time", "radius", "boat"] apply {toLowerANSI _x};
 
 private _infhelper_fnc = {
 	params ["_fidx", "_marar", "_curmar"];
@@ -617,6 +627,151 @@ __TRACE_1("","_eee")
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2075"];
 						_onesmar set [6, "2076"];
+					};
+				};
+			};
+		};
+
+		if (_smtype == "boatraid") exitWith {
+			call {
+				if (_subtype == "boat" || {_subtype isEqualTo ""}) exitWith {
+					(_onesmar # 2) pushBack [markerPos _curmar, markerDir _curmar];
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2118"];
+						_onesmar set [6, "2119"];
+					};
+				};
+			};
+		};
+
+		if (_smtype == "downeduav") exitWith {
+			call {
+				if ((_onesmar # 2) isEqualTo []) then {
+					(_onesmar # 2) pushBack (markerPos _curmar);
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2120"];
+						_onesmar set [6, "2121"];
+					};
+				};
+				if (_subtype == "radius") then {
+					if (isServer) then {
+						_onesmar pushBack (parseNumber (_marar # (_subtypeidx + 1)));
+					};
+				};
+			};
+		};
+
+		if (_smtype == "searescue") exitWith {
+			call {
+				if (_subtype isEqualTo "") exitWith {
+					if ((_onesmar # 2) isEqualTo []) then {
+						(_onesmar # 2) pushBack (markerPos _curmar);
+					};
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2125"];
+						_onesmar set [6, "2126"];
+					};
+				};
+			};
+		};
+
+		if (_smtype == "ewjammer") exitWith {
+			call {
+				if ((_onesmar # 2) isEqualTo []) then {
+					(_onesmar # 2) pushBack (markerPos _curmar);
+					_onesmar set [7, markerDir _curmar];
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2127"];
+						_onesmar set [6, "2128"];
+					};
+				};
+				if (_subtype == "radius") then {
+					if (isServer) then {
+						_onesmar pushBack (parseNumber (_marar # (_subtypeidx + 1)));
+					};
+				};
+			};
+		};
+
+		if (_smtype == "uplink") exitWith {
+			call {
+				if ((_onesmar # 2) isEqualTo []) then {
+					(_onesmar # 2) pushBack (markerPos _curmar);
+					_onesmar set [7, markerDir _curmar];
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2133"];
+						_onesmar set [6, "2134"];
+					};
+				};
+				if (_subtype == "time") then {
+					if (isServer) then {
+						_onesmar pushBack (parseNumber (_marar # (_subtypeidx + 1)));
+					};
+				};
+			};
+		};
+
+		if (_smtype == "blackbox") exitWith {
+			call {
+				if ((_onesmar # 2) isEqualTo []) then {
+					(_onesmar # 2) pushBack (markerPos _curmar);
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2138"];
+						_onesmar set [6, "2139"];
+					};
+				};
+				if (_subtype == "radius") then {
+					if (isServer) then {
+						_onesmar pushBack (parseNumber (_marar # (_subtypeidx + 1)));
+					};
+				};
+			};
+		};
+
+		if (_smtype == "mortarpit") exitWith {
+			call {
+				if (_subtype isEqualTo "") exitWith {
+					if ((_onesmar # 2) isEqualTo []) then {
+						(_onesmar # 2) pushBack (markerPos _curmar);
+					};
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2143"];
+						_onesmar set [6, "2144"];
+					};
+				};
+			};
+		};
+
+		if (_smtype == "helipadraid") exitWith {
+			call {
+				if ((_onesmar # 2) isEqualTo []) then {
+					(_onesmar # 2) pushBack (markerPos _curmar);
+					_onesmar set [7, markerDir _curmar];
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2146"];
+						_onesmar set [6, "2147"];
+					};
+				};
+				if (_subtype == "time") then {
+					if (isServer) then {
+						_onesmar pushBack (parseNumber (_marar # (_subtypeidx + 1)));
+					};
+				};
+			};
+		};
+
+		if (_smtype == "iedworkshop") exitWith {
+			call {
+				if ((_onesmar # 2) isEqualTo []) then {
+					(_onesmar # 2) pushBack (markerPos _curmar);
+					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
+						_onesmar set [5, "2150"];
+						_onesmar set [6, "2151"];
+					};
+				};
+				if (_subtype == "radius") then {
+					if (isServer) then {
+						_onesmar pushBack (parseNumber (_marar # (_subtypeidx + 1)));
 					};
 				};
 			};

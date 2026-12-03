@@ -7,6 +7,7 @@ if (time - d_last_admin_mt_end < 120) exitWith {
 };
 d_last_admin_mt_end = time;
 d_mt_radio_down = true;
+d_mt_ca_done = true;
 d_campscaptured = d_sum_camps;
 if (d_ao_markers == 1) then {
 	deleteMarker "d_m_t_rt";

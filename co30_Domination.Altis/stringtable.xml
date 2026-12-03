@@ -21069,6 +21069,7 @@
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_2050">
 <English>Illuminate main target:</English>
+<Original>Illuminate main target:</Original>
 <German>Hauptziel beleuchten:</German>
 <Italian>Illumina obiettivo principale:</Italian>
 <Spanish>Iluminación de Misión Principal:</Spanish>
@@ -23105,6 +23106,822 @@
 <Italian>Punto di raccolta</Italian>
 <Polish>Punkt zbiórki</Polish>
 <Hungarian>Gyülekezőpont</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2118">
+<English>Enemy patrol and supply boats have been spotted near the coast. Destroy all enemy target boats!</English>
+<Spanish>Se han avistado lanchas patrulleras y de suministro enemigas cerca de la costa. ¡Destruye todas las embarcaciones objetivo enemigas!</Spanish>
+<Portuguese>Barcos de patrulha e suprimentos inimigos foram avistados perto da costa. Destrua todos os barcos-alvo inimigos!</Portuguese>
+<Korean>해안 근처에서 적 순찰정과 보급선이 포착되었습니다. 모든 적 표적 선박을 파괴하십시오!</Korean>
+<Japanese>沿岸付近で敵の哨戒艇と補給艇が確認されました。すべての敵目標船舶を破壊せよ！</Japanese>
+<Original>Enemy patrol and supply boats have been spotted near the coast. Destroy all enemy target boats!</Original>
+<Russian>У побережья замечены вражеские патрульные катера и катера снабжения. Уничтожьте все вражеские цели!</Russian>
+<Chinesesimp>在海岸附近发现了敌方巡逻艇和补给船。摧毁所有敌方目标船只！</Chinesesimp>
+<Chinese>在海岸附近發現了敵方巡邏艇和補給船。摧毀所有敵方目標船隻！</Chinese>
+<French>Des vedettes de patrouille et de ravitaillement ennemies ont été repérées près de la côte. Détruisez tous les navires cibles ennemis !</French>
+<German>Feindliche Patrouillen- und Versorgungsboote wurden vor der Küste gesichtet. Zerstöre alle gegnerischen Zielboote!</German>
+<Czech>U pobřeží byly spatřeny nepřátelské hlídkové a zásobovací čluny. Zničte všechny nepřátelské cílové čluny!</Czech>
+<Italian>Imbarcazioni nemiche di pattuglia e rifornimento sono state avvistate vicino alla costa. Distruggi tutte le imbarcazioni bersaglio nemiche!</Italian>
+<Polish>W pobliżu wybrzeża zauważono wrogie łodzie patrolowe i zaopatrzeniowe. Zniszcz wszystkie wrogie łodzie będące celem!</Polish>
+<Hungarian>Ellenséges járőr- és ellátóhajókat észleltek a part közelében. Semmisítsd meg az összes ellenséges célhajót!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2119">
+<English>All enemy patrol and supply boats have been destroyed!</English>
+<Spanish>¡Todas las lanchas patrulleras y de suministro enemigas han sido destruidas!</Spanish>
+<Portuguese>Todos os barcos de patrulha e suprimentos inimigos foram destruídos!</Portuguese>
+<Korean>모든 적 순찰정과 보급선이 파괴되었습니다!</Korean>
+<Japanese>すべての敵哨戒艇および補給艇を破壊しました！</Japanese>
+<Original>All enemy patrol and supply boats have been destroyed!</Original>
+<Russian>Все вражеские патрульные катера и катера снабжения уничтожены!</Russian>
+<Chinesesimp>所有敌方巡逻艇和补给船已被摧毁！</Chinesesimp>
+<Chinese>所有敵方巡邏艇和補給船已被摧毀！</Chinese>
+<French>Toutes les vedettes de patrouille et de ravitaillement ennemies ont été détruites !</French>
+<German>Alle feindlichen Patrouillen- und Versorgungsboote wurden zerstört!</German>
+<Czech>Všechny nepřátelské hlídkové a zásobovací čluny byly zničeny!</Czech>
+<Italian>Tutte le imbarcazioni nemiche di pattuglia e rifornimento sono state distrutte!</Italian>
+<Polish>Wszystkie wrogie łodzie patrolowe i zaopatrzeniowe zostały zniszczone!</Polish>
+<Hungarian>Az összes ellenséges járőr- és ellátóhajó megsemmisült!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2120">
+<English>One of our recon UAVs went down in the marked search zone. Locate the wreckage, recover its flight data, and destroy the UAV afterwards!</English>
+<Spanish>Uno de nuestros UAV de reconocimiento se estrelló en la zona de búsqueda marcada. ¡Localiza los restos, recupera los datos de vuelo y destruye el UAV después!</Spanish>
+<Portuguese>Um de nossos UAVs de reconhecimento caiu na zona de busca marcada. Localize os destroços, recupere os dados de voo e destrua o UAV em seguida!</Portuguese>
+<Korean>아군 정찰 무인기 한 대가 표시된 수색 구역에 추락했습니다. 잔해를 찾아 비행 데이터를 회수한 뒤 무인기를 파괴하십시오!</Korean>
+<Japanese>味方の偵察UAVが指定の捜索エリアに墜落しました。残骸を発見し、飛行データを回収した後、UAVを破壊せよ！</Japanese>
+<Original>One of our recon UAVs went down in the marked search zone. Locate the wreckage, recover its flight data, and destroy the UAV afterwards!</Original>
+<Russian>Один из наших разведывательных БПЛА упал в отмеченной зоне поиска. Найдите обломки, извлеките полётные данные и затем уничтожьте БПЛА!</Russian>
+<Chinesesimp>我方一架侦察无人机在标记的搜索区域坠毁。找到残骸，回收飞行数据，然后摧毁该无人机！</Chinesesimp>
+<Chinese>我方一架偵察無人機在標記的搜索區域墜毀。找到殘骸，回收飛行資料，然後摧毀該無人機！</Chinese>
+<French>Un de nos drones de reconnaissance s'est écrasé dans la zone de recherche marquée. Localisez l'épave, récupérez ses données de vol et détruisez ensuite le drone !</French>
+<German>Eine unserer Aufklärungsdrohnen ist im markierten Suchgebiet abgestürzt. Finde das Wrack, birg die Flugdaten und zerstöre die Drohne anschließend!</German>
+<Czech>Jeden z našich průzkumných UAV se zřítil v označené pátrací zóně. Najděte vrak, získejte jeho letová data a poté UAV zničte!</Czech>
+<Italian>Uno dei nostri UAV da ricognizione è precipitato nella zona di ricerca contrassegnata. Individua il relitto, recupera i dati di volo e distruggi l'UAV subito dopo!</Italian>
+<Polish>Jeden z naszych dronów rozpoznawczych UAV rozbił się w oznaczonej strefie poszukiwań. Zlokalizuj wrak, odzyskaj dane lotu, a następnie zniszcz UAV!</Polish>
+<Hungarian>Egyik felderítő UAV-nk lezuhant a megjelölt keresési zónában. Keresd meg a roncsot, mentsd ki a repülési adatokat, majd semmisítsd meg az UAV-t!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2121">
+<English>The UAV data has been recovered and the wreckage destroyed!</English>
+<Spanish>¡Los datos del UAV han sido recuperados y los restos destruidos!</Spanish>
+<Portuguese>Os dados do UAV foram recuperados e os destroços destruídos!</Portuguese>
+<Korean>무인기 데이터를 회수하고 잔해를 파괴했습니다!</Korean>
+<Japanese>UAVのデータを回収し、残骸を破壊しました！</Japanese>
+<Original>The UAV data has been recovered and the wreckage destroyed!</Original>
+<Russian>Данные БПЛА извлечены, а обломки уничтожены!</Russian>
+<Chinesesimp>无人机数据已回收，残骸已被摧毁！</Chinesesimp>
+<Chinese>無人機資料已回收，殘骸已被摧毀！</Chinese>
+<French>Les données du drone ont été récupérées et l'épave détruite !</French>
+<German>Die Drohnendaten wurden geborgen und das Wrack zerstört!</German>
+<Czech>Data z UAV byla získána a vrak byl zničen!</Czech>
+<Italian>I dati dell'UAV sono stati recuperati e il relitto è stato distrutto!</Italian>
+<Polish>Dane UAV zostały odzyskane, a wrak zniszczony!</Polish>
+<Hungarian>Az UAV adatai kimentve, a roncs megsemmisítve!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2122">
+<English>Recover UAV Data</English>
+<Spanish>Recuperar datos del UAV</Spanish>
+<Portuguese>Recuperar dados do UAV</Portuguese>
+<Korean>무인기 데이터 회수</Korean>
+<Japanese>UAVデータを回収</Japanese>
+<Original>Recover UAV Data</Original>
+<Russian>Извлечь данные БПЛА</Russian>
+<Chinesesimp>回收无人机数据</Chinesesimp>
+<Chinese>回收無人機資料</Chinese>
+<French>Récupérer les données du drone</French>
+<German>Drohnendaten bergen</German>
+<Czech>Získat data z UAV</Czech>
+<Italian>Recupera dati UAV</Italian>
+<Polish>Odzyskaj dane UAV</Polish>
+<Hungarian>UAV-adatok kimentése</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2123">
+<English>Downloading UAV flight data...</English>
+<Spanish>Descargando datos de vuelo del UAV...</Spanish>
+<Portuguese>Baixando dados de voo do UAV...</Portuguese>
+<Korean>무인기 비행 데이터 다운로드 중...</Korean>
+<Japanese>UAVの飛行データをダウンロード中...</Japanese>
+<Original>Downloading UAV flight data...</Original>
+<Russian>Загрузка полётных данных БПЛА...</Russian>
+<Chinesesimp>正在下载无人机飞行数据...</Chinesesimp>
+<Chinese>正在下載無人機飛行資料...</Chinese>
+<French>Téléchargement des données de vol du drone...</French>
+<German>Lade Drohnendaten herunter...</German>
+<Czech>Stahování letových dat z UAV...</Czech>
+<Italian>Download dei dati di volo dell'UAV in corso...</Italian>
+<Polish>Pobieranie danych lotu UAV...</Polish>
+<Hungarian>UAV repülési adatok letöltése...</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2124">
+<English>UAV data recovered! Now destroy the UAV wreckage!</English>
+<Spanish>¡Datos del UAV recuperados! ¡Ahora destruye los restos del UAV!</Spanish>
+<Portuguese>Dados do UAV recuperados! Agora destrua os destroços do UAV!</Portuguese>
+<Korean>무인기 데이터 회수 완료! 이제 무인기 잔해를 파괴하십시오!</Korean>
+<Japanese>UAVデータを回収しました！今すぐUAVの残骸を破壊せよ！</Japanese>
+<Original>UAV data recovered! Now destroy the UAV wreckage!</Original>
+<Russian>Данные БПЛА извлечены! Теперь уничтожьте обломки БПЛА!</Russian>
+<Chinesesimp>无人机数据已回收！现在摧毁无人机残骸！</Chinesesimp>
+<Chinese>無人機資料已回收！現在摧毀無人機殘骸！</Chinese>
+<French>Données du drone récupérées ! Détruisez maintenant l'épave du drone !</French>
+<German>Drohnendaten geborgen! Zerstöre nun das Drohnenwrack!</German>
+<Czech>Data z UAV získána! Nyní zničte vrak UAV!</Czech>
+<Italian>Dati UAV recuperati! Ora distruggi il relitto dell'UAV!</Italian>
+<Polish>Dane UAV odzyskane! Teraz zniszcz wrak UAV!</Polish>
+<Hungarian>UAV-adatok kimentve! Most semmisítsd meg az UAV roncsát!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2125">
+<English>Friendly aircrew went down at sea and are surrounded by enemy patrol boats. Rescue the pilots and bring them back to base!</English>
+<Spanish>Una tripulación aérea aliada se estrelló en el mar y está rodeada por lanchas patrulleras enemigas. ¡Rescata a los pilotos y llévalos de vuelta a la base!</Spanish>
+<Portuguese>Tripulantes aéreos aliados caíram no mar e estão cercados por barcos de patrulha inimigos. Resgate os pilotos e traga-os de volta à base!</Portuguese>
+<Korean>아군 항공 승무원이 해상에 추락하여 적 순찰정에 포위되었습니다. 조종사들을 구출하여 기지로 데려오십시오!</Korean>
+<Japanese>味方の航空機搭乗員が海上に墜落し、敵の哨戒艇に包囲されています。パイロットを救出し、基地へ連れ帰れ！</Japanese>
+<Original>Friendly aircrew went down at sea and are surrounded by enemy patrol boats. Rescue the pilots and bring them back to base!</Original>
+<Russian>Экипаж союзной авиации упал в море и окружён вражескими патрульными катерами. Спасите пилотов и доставьте их на базу!</Russian>
+<Chinesesimp>友军机组人员坠海并被敌方巡逻艇包围。营救飞行员并将他们带回基地！</Chinesesimp>
+<Chinese>友軍機組人員墜海並被敵方巡邏艇包圍。營救飛行員並將他們帶回基地！</Chinese>
+<French>Un équipage aérien allié s'est abîmé en mer et est encerclé par des vedettes ennemies. Secourez les pilotes et ramenez-les à la base !</French>
+<German>Befreundete Piloten sind auf See abgestürzt und von feindlichen Patrouillenbooten umzingelt. Rette die Piloten und bringe sie zurück zur Basis!</German>
+<Czech>Spojenecká letecká posádka se zřítila do moře a je obklíčena nepřátelskými hlídkovými čluny. Zachraňte piloty a dopravte je zpět na základnu!</Czech>
+<Italian>Un equipaggio aereo alleato è precipitato in mare ed è circondato da motovedette nemiche. Salva i piloti e riportali alla base!</Italian>
+<Polish>Sojusznicza załoga lotnicza rozbiła się na morzu i jest otoczona przez wrogie łodzie patrolowe. Uratuj pilotów i sprowadź ich z powrotem do bazy!</Polish>
+<Hungarian>Baráti repülőszemélyzet zuhant a tengerbe, és ellenséges járőrhajók vették őket körül. Mentsd meg a pilótákat, és hozd vissza őket a bázisra!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2126">
+<English>The downed aircrew has been rescued from sea and returned safely to base!</English>
+<Spanish>¡La tripulación derribada ha sido rescatada del mar y devuelta a salvo a la base!</Spanish>
+<Portuguese>A tripulação abatida foi resgatada do mar e levada em segurança de volta à base!</Portuguese>
+<Korean>추락한 항공 승무원을 해상에서 구출하여 안전하게 기지로 복귀시켰습니다!</Korean>
+<Japanese>墜落した搭乗員を海上から救出し、無事に基地へ帰還させました！</Japanese>
+<Original>The downed aircrew has been rescued from sea and returned safely to base!</Original>
+<Russian>Сбитый экипаж спасён из моря и благополучно доставлен на базу!</Russian>
+<Chinesesimp>坠海的机组人员已获救并安全返回基地！</Chinesesimp>
+<Chinese>墜海的機組人員已獲救並安全返回基地！</Chinese>
+<French>L'équipage abattu a été secouru en mer et ramené sain et sauf à la base !</French>
+<German>Die abgestürzten Piloten wurden aus Seenot gerettet und sicher zur Basis gebracht!</German>
+<Czech>Sestřelená posádka byla zachráněna z moře a bezpečně dopravena na základnu!</Czech>
+<Italian>L'equipaggio abbattuto è stato salvato in mare e riportato sano e salvo alla base!</Italian>
+<Polish>Zestrzelona załoga została uratowana z morza i bezpiecznie sprowadzona do bazy!</Polish>
+<Hungarian>A lezuhant repülőszemélyzetet kimentették a tengerből, és biztonságban visszatértek a bázisra!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2127">
+<English>An enemy electronic warfare jamming station is disrupting GPS and UAV connections in the area. Shut down the terminal or destroy the jammer!</English>
+<Spanish>Una estación enemiga de interferencia de guerra electrónica está perturbando las conexiones GPS y UAV en la zona. ¡Apaga el terminal o destruye el inhibidor!</Spanish>
+<Portuguese>Uma estação inimiga de interferência de guerra eletrônica está bloqueando as conexões de GPS e UAV na área. Desligue o terminal ou destrua o bloqueador!</Portuguese>
+<Korean>적 전자전 재밍 기지가 이 지역의 GPS 및 무인기 연결을 방해하고 있습니다. 터미널을 끄거나 재머를 파괴하십시오!</Korean>
+<Japanese>敵の電子戦ジャミング施設が周辺地域のGPSおよびUAV接続を妨害しています。端末を停止するか、ジャマーを破壊せよ！</Japanese>
+<Original>An enemy electronic warfare jamming station is disrupting GPS and UAV connections in the area. Shut down the terminal or destroy the jammer!</Original>
+<Russian>Вражеская станция радиоэлектронного подавления нарушает связь GPS и БПЛА в этом районе. Отключите терминал или уничтожьте станцию РЭБ!</Russian>
+<Chinesesimp>敌方电子战干扰站正在干扰该地区的 GPS 和无人机连接。关闭终端或摧毁干扰器！</Chinesesimp>
+<Chinese>敵方電子戰干擾站正在干擾該地區的 GPS 和無人機連線。關閉終端或摧毀干擾器！</Chinese>
+<French>Une station ennemie de brouillage de guerre électronique perturbe les liaisons GPS et drones dans la zone. Coupez le terminal ou détruisez le brouilleur !</French>
+<German>Eine feindliche Störsender-Anlage stört GPS und Drohnenverbindungen im Gebiet. Schalte das Terminal ab oder zerstöre den Störsender!</German>
+<Czech>Nepřátelská stanice elektronického boje ruší signál GPS a spojení s UAV v oblasti. Vypněte terminál nebo zničte rušičku!</Czech>
+<Italian>Una stazione nemica di disturbo elettronico sta interferendo con i collegamenti GPS e UAV nell'area. Disattiva il terminale o distruggi il jammer!</Italian>
+<Polish>Wroga stacja zakłócania walki elektronicznej zakłóca połączenia GPS i UAV w tym rejonie. Wyłącz terminal lub zniszcz zagłuszarkę!</Polish>
+<Hungarian>Egy ellenséges elektronikai hadviselési zavaróállomás zavarja a GPS- és UAV-kapcsolatokat a térségben. Kapcsold ki a terminált, vagy semmisítsd meg a zavarót!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2128">
+<English>The enemy EW jamming station has been neutralized!</English>
+<Spanish>¡La estación enemiga de interferencia EW ha sido neutralizada!</Spanish>
+<Portuguese>A estação inimiga de interferência EW foi neutralizada!</Portuguese>
+<Korean>적 전자전 재밍 기지가 무력화되었습니다!</Korean>
+<Japanese>敵の電子戦ジャミング施設を無力化しました！</Japanese>
+<Original>The enemy EW jamming station has been neutralized!</Original>
+<Russian>Вражеская станция РЭБ нейтрализована!</Russian>
+<Chinesesimp>敌方电子战干扰站已被清除！</Chinesesimp>
+<Chinese>敵方電子戰干擾站已被清除！</Chinese>
+<French>La station ennemie de brouillage GE a été neutralisée !</French>
+<German>Die feindliche Störsender-Anlage wurde ausgeschaltet!</German>
+<Czech>Nepřátelská rušící stanice EW byla zneškodněna!</Czech>
+<Italian>La stazione nemica di disturbo EW è stata neutralizzata!</Italian>
+<Polish>Wroga stacja zakłócania EW została zneutralizowana!</Polish>
+<Hungarian>Az ellenséges EW-zavaróállomást semlegesítették!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2129">
+<English>Disable EW Jammer</English>
+<Spanish>Desactivar inhibidor EW</Spanish>
+<Portuguese>Desativar bloqueador EW</Portuguese>
+<Korean>전자전 재머 비활성화</Korean>
+<Japanese>電子戦ジャマーを停止</Japanese>
+<Original>Disable EW Jammer</Original>
+<Russian>Отключить станцию РЭБ</Russian>
+<Chinesesimp>关闭电子战干扰器</Chinesesimp>
+<Chinese>關閉電子戰干擾器</Chinese>
+<French>Désactiver le brouilleur GE</French>
+<German>Störsender abschalten</German>
+<Czech>Vypnout rušičku EW</Czech>
+<Italian>Disattiva jammer EW</Italian>
+<Polish>Wyłącz zagłuszarkę EW</Polish>
+<Hungarian>EW-zavaró kikapcsolása</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2130">
+<English>Disabling EW jammer...</English>
+<Spanish>Desactivando inhibidor EW...</Spanish>
+<Portuguese>Desativando bloqueador EW...</Portuguese>
+<Korean>전자전 재머 비활성화 중...</Korean>
+<Japanese>電子戦ジャマーを停止中...</Japanese>
+<Original>Disabling EW jammer...</Original>
+<Russian>Отключение станции РЭБ...</Russian>
+<Chinesesimp>正在关闭电子战干扰器...</Chinesesimp>
+<Chinese>正在關閉電子戰干擾器...</Chinese>
+<French>Désactivation du brouilleur GE...</French>
+<German>Schalte Störsender ab...</German>
+<Czech>Vypínání rušičky EW...</Czech>
+<Italian>Disattivazione jammer EW in corso...</Italian>
+<Polish>Wyłączanie zagłuszarki EW...</Polish>
+<Hungarian>EW-zavaró kikapcsolása...</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2131">
+<English>EW jammer disabled!</English>
+<Spanish>¡Inhibidor EW desactivado!</Spanish>
+<Portuguese>Bloqueador EW desativado!</Portuguese>
+<Korean>전자전 재머가 비활성화되었습니다!</Korean>
+<Japanese>電子戦ジャマーを停止しました！</Japanese>
+<Original>EW jammer disabled!</Original>
+<Russian>Станция РЭБ отключена!</Russian>
+<Chinesesimp>电子战干扰器已关闭！</Chinesesimp>
+<Chinese>電子戰干擾器已關閉！</Chinese>
+<French>Brouilleur GE désactivé !</French>
+<German>Störsender erfolgreich deaktiviert!</German>
+<Czech>Rušička EW vypnuta!</Czech>
+<Italian>Jammer EW disattivato!</Italian>
+<Polish>Zagłuszarka EW wyłączona!</Polish>
+<Hungarian>EW-zavaró kikapcsolva!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2132">
+<English>WARNING: Enemy EW jamming detected! GPS and UAV links disrupted in this area.</English>
+<Spanish>ADVERTENCIA: ¡Interferencia EW enemiga detectada! Enlaces GPS y UAV perturbados en esta zona.</Spanish>
+<Portuguese>AVISO: Interferência EW inimiga detectada! Conexões de GPS e UAV perturbadas nesta área.</Portuguese>
+<Korean>경고: 적 전자전 재밍이 감지되었습니다! 이 지역의 GPS 및 무인기 연결이 방해받고 있습니다.</Korean>
+<Japanese>警告: 敵の電子戦ジャミングを検知！この地域のGPSおよびUAVリンクが妨害されています。</Japanese>
+<Original>WARNING: Enemy EW jamming detected! GPS and UAV links disrupted in this area.</Original>
+<Russian>ВНИМАНИЕ: Обнаружено вражеское подавление РЭБ! Связь GPS и БПЛА в этом районе нарушена.</Russian>
+<Chinesesimp>警告：检测到敌方电子战干扰！该区域的 GPS 和无人机链路受阻。</Chinesesimp>
+<Chinese>警告：偵測到敵方電子戰干擾！該區域的 GPS 和無人機鏈路受阻。</Chinese>
+<French>AVERTISSEMENT : Brouillage GE ennemi détecté ! Liaisons GPS et drones perturbées dans cette zone.</French>
+<German>WARNUNG: Feindliche elektronische Störung erkannt! GPS und Drohnenverbindungen sind in diesem Gebiet gestört.</German>
+<Czech>VAROVÁNÍ: Detekováno nepřátelské rušení EW! Spojení GPS a UAV je v této oblasti narušeno.</Czech>
+<Italian>ATTENZIONE: Rilevato disturbo EW nemico! Collegamenti GPS e UAV compromessi in quest'area.</Italian>
+<Polish>OSTRZEŻENIE: Wykryto wrogie zakłócanie EW! Łączność GPS i UAV w tym rejonie jest zakłócona.</Polish>
+<Hungarian>FIGYELMEZTETÉS: Ellenséges EW-zavarás észlelve! A GPS- és UAV-kapcsolatok zavartak ezen a területen.</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2133">
+<English>Activate the enemy uplink terminal and defend it against enemy counter-attacks until the data transfer is complete!</English>
+<Spanish>¡Activa el terminal de enlace enemigo y defiéndelo de los contraataques enemigos hasta que se complete la transferencia de datos!</Spanish>
+<Portuguese>Ative o terminal de uplink inimigo e defenda-o contra contra-ataques inimigos até que a transferência de dados seja concluída!</Portuguese>
+<Korean>적 업링크 터미널을 활성화하고 데이터 전송이 완료될 때까지 적의 반격으로부터 방어하십시오!</Korean>
+<Japanese>敵のアップリンク端末を起動し、データ転送が完了するまで敵の反撃から防衛せよ！</Japanese>
+<Original>Activate the enemy uplink terminal and defend it against enemy counter-attacks until the data transfer is complete!</Original>
+<Russian>Активируйте вражеский терминал связи и защищайте его от контратак противника до завершения передачи данных!</Russian>
+<Chinesesimp>激活敌方上行链路终端，并抵御敌军反击，直到数据传输完成！</Chinesesimp>
+<Chinese>啟動敵方上行鏈路終端，並抵禦敵軍反擊，直到資料傳輸完成！</Chinese>
+<French>Activez le terminal de liaison ennemi et défendez-le contre les contre-attaques ennemies jusqu'à la fin du transfert de données !</French>
+<German>Aktiviere das feindliche Uplink-Terminal und verteidige es gegen feindliche Gegenangriffe, bis die Datenübertragung abgeschlossen ist!</German>
+<Czech>Aktivujte nepřátelský uplink terminál a braňte jej proti nepřátelským protiútokům, dokud nebude přenos dat dokončen!</Czech>
+<Italian>Attiva il terminale di uplink nemico e difendilo dai contrattacchi nemici finché il trasferimento dati non è completato!</Italian>
+<Polish>Aktywuj wrogi terminal przesyłu danych i broń go przed kontratakami wroga do zakończenia transferu!</Polish>
+<Hungarian>Aktiváld az ellenséges adatkapcsolati terminált, és védd meg az ellenséges ellentámadásokkal szemben az adatátvitel befejezéséig!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2134">
+<English>Data uplink completed and enemy counter-attacks repelled!</English>
+<Spanish>¡Transferencia de datos completada y contraataques enemigos repelidos!</Spanish>
+<Portuguese>Uplink de dados concluído e contra-ataques inimigos repelidos!</Portuguese>
+<Korean>데이터 업링크가 완료되고 적의 반격을 격퇴했습니다!</Korean>
+<Japanese>データアップリンクが完了し、敵の反撃を撃退しました！</Japanese>
+<Original>Data uplink completed and enemy counter-attacks repelled!</Original>
+<Russian>Передача данных завершена, контратаки противника отбиты!</Russian>
+<Chinesesimp>数据上行传输已完成，敌军反击已被击退！</Chinesesimp>
+<Chinese>資料上行傳輸已完成，敵軍反擊已被擊退！</Chinese>
+<French>Transfert de données terminé et contre-attaques ennemies repoussées !</French>
+<German>Daten-Uplink abgeschlossen und feindliche Gegenangriffe abgewehrt!</German>
+<Czech>Přenos dat dokončen a nepřátelské protiútoky odraženy!</Czech>
+<Italian>Uplink dati completato e contrattacchi nemici respinti!</Italian>
+<Polish>Przesył danych zakończony, a kontrataki wroga odparte!</Polish>
+<Hungarian>Az adatfeltöltés befejeződött, az ellenséges ellentámadásokat visszaverték!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2135">
+<English>Start Data Uplink</English>
+<Spanish>Iniciar enlace de datos</Spanish>
+<Portuguese>Iniciar uplink de dados</Portuguese>
+<Korean>데이터 업링크 시작</Korean>
+<Japanese>データアップリンクを開始</Japanese>
+<Original>Start Data Uplink</Original>
+<Russian>Начать передачу данных</Russian>
+<Chinesesimp>开始数据上行传输</Chinesesimp>
+<Chinese>開始資料上行傳輸</Chinese>
+<French>Lancer le transfert de données</French>
+<German>Daten-Uplink starten</German>
+<Czech>Spustit přenos dat</Czech>
+<Italian>Avvia uplink dati</Italian>
+<Polish>Rozpocznij przesył danych</Polish>
+<Hungarian>Adatfeltöltés indítása</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2136">
+<English>Data uplink started! Defend the terminal against incoming enemy QRF forces!</English>
+<Spanish>¡Enlace de datos iniciado! ¡Defiende el terminal contra las fuerzas QRF enemigas entrantes!</Spanish>
+<Portuguese>Uplink de dados iniciado! Defenda o terminal contra as forças QRF inimigas que se aproximam!</Portuguese>
+<Korean>데이터 업링크가 시작되었습니다! 몰려오는 적 신속대응군(QRF)으로부터 터미널을 방어하십시오!</Korean>
+<Japanese>データアップリンク開始！接近する敵即応部隊（QRF）から端末を防衛せよ！</Japanese>
+<Original>Data uplink started! Defend the terminal against incoming enemy QRF forces!</Original>
+<Russian>Передача данных началась! Защищайте терминал от приближающихся вражеских сил быстрого реагирования!</Russian>
+<Chinesesimp>数据上行传输已开始！守卫终端，抵御来袭的敌方快速反应部队！</Chinesesimp>
+<Chinese>資料上行傳輸已開始！守衛終端，抵禦來襲的敵方快速反應部隊！</Chinese>
+<French>Transfert de données lancé ! Défendez le terminal contre les forces QRF ennemies en approche !</French>
+<German>Daten-Uplink gestartet! Verteidige das Terminal gegen anrückende Feindkräfte!</German>
+<Czech>Přenos dat spuštěn! Braňte terminál před blížícími se nepřátelskými silami rychlé reakce (QRF)!</Czech>
+<Italian>Uplink dati avviato! Difendi il terminale dalle forze QRF nemiche in arrivo!</Italian>
+<Polish>Przesył danych rozpoczęty! Broń terminala przed nadciągającymi siłami szybkiego reagowania (QRF) wroga!</Polish>
+<Hungarian>Adatfeltöltés elindítva! Védd meg a terminált a közeledő ellenséges gyorsreagálású erők (QRF) ellen!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2137">
+<English>Data uplink in progress: %1 seconds remaining!</English>
+<Spanish>Enlace de datos en curso: ¡quedan %1 segundos!</Spanish>
+<Portuguese>Uplink de dados em andamento: %1 segundos restantes!</Portuguese>
+<Korean>데이터 업링크 진행 중: %1초 남았습니다!</Korean>
+<Japanese>データアップリンク進行中: 残り %1 秒！</Japanese>
+<Original>Data uplink in progress: %1 seconds remaining!</Original>
+<Russian>Идёт передача данных: осталось %1 сек.!</Russian>
+<Chinesesimp>数据上行传输进行中：剩余 %1 秒！</Chinesesimp>
+<Chinese>資料上行傳輸進行中：剩餘 %1 秒！</Chinese>
+<French>Transfert de données en cours : %1 secondes restantes !</French>
+<German>Daten-Uplink läuft: noch %1 Sekunden!</German>
+<Czech>Probíhá přenos dat: zbývá %1 sekund!</Czech>
+<Italian>Uplink dati in corso: %1 secondi rimanenti!</Italian>
+<Polish>Trwa przesył danych: pozostało %1 s!</Polish>
+<Hungarian>Adatfeltöltés folyamatban: %1 másodperc van hátra!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2138">
+<English>Locate the crash site in the marked zone, recover the black box, and bring it back to base!</English>
+<Spanish>¡Localiza el lugar del accidente en la zona marcada, recupera la caja negra y llévala de vuelta a la base!</Spanish>
+<Portuguese>Localize o local da queda na zona marcada, recupere a caixa-preta e leve-a de volta à base!</Portuguese>
+<Korean>표시된 구역에서 추락 지점을 찾아 블랙박스를 회수하고 기지로 가져오십시오!</Korean>
+<Japanese>指定エリア内で墜落現場を特定し、ブラックボックスを回収して基地へ持ち帰れ！</Japanese>
+<Original>Locate the crash site in the marked zone, recover the black box, and bring it back to base!</Original>
+<Russian>Найдите место крушения в отмеченной зоне, заберите чёрный ящик и доставьте его на базу!</Russian>
+<Chinesesimp>在标记区域内找到坠机地点，回收黑匣子并将其带回基地！</Chinesesimp>
+<Chinese>在標記區域內找到墜機地點，回收黑盒子並將其帶回基地！</Chinese>
+<French>Localisez le site du crash dans la zone marquée, récupérez la boîte noire et ramenez-la à la base !</French>
+<German>Finde die Absturzstelle im markierten Gebiet, birg den Flugschreiber und bringe ihn zurück zur Basis!</German>
+<Czech>Najděte místo havárie v označené zóně, vyzvedněte černou skříňku a dopravte ji zpět na základnu!</Czech>
+<Italian>Individua il luogo dello schianto nella zona contrassegnata, recupera la scatola nera e riportala alla base!</Italian>
+<Polish>Zlokalizuj miejsce katastrofy w oznaczonej strefie, odzyskaj czarną skrzynkę i dostarcz ją z powrotem do bazy!</Polish>
+<Hungarian>Keresd meg a becsapódás helyét a megjelölt zónában, szerezd meg a feketedobozt, és vidd vissza a bázisra!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2139">
+<English>The black box has been recovered and delivered to base!</English>
+<Spanish>¡La caja negra ha sido recuperada y entregada en la base!</Spanish>
+<Portuguese>A caixa-preta foi recuperada e entregue na base!</Portuguese>
+<Korean>블랙박스를 회수하여 기지로 전달했습니다!</Korean>
+<Japanese>ブラックボックスを回収し、基地へ届けました！</Japanese>
+<Original>The black box has been recovered and delivered to base!</Original>
+<Russian>Чёрный ящик извлечён и доставлен на базу!</Russian>
+<Chinesesimp>黑匣子已回收并送达基地！</Chinesesimp>
+<Chinese>黑盒子已回收並送達基地！</Chinese>
+<French>La boîte noire a été récupérée et livrée à la base !</French>
+<German>Der Flugschreiber wurde geborgen und sicher zur Basis gebracht!</German>
+<Czech>Černá skříňka byla vyzvednuta a doručena na základnu!</Czech>
+<Italian>La scatola nera è stata recuperata e consegnata alla base!</Italian>
+<Polish>Czarna skrzynka została odzyskana i dostarczona do bazy!</Polish>
+<Hungarian>A feketedobozt megszerezték és leszállították a bázisra!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2140">
+<English>Pick up Black Box</English>
+<Spanish>Recoger caja negra</Spanish>
+<Portuguese>Pegar caixa-preta</Portuguese>
+<Korean>블랙박스 회수</Korean>
+<Japanese>ブラックボックスを拾う</Japanese>
+<Original>Pick up Black Box</Original>
+<Russian>Забрать чёрный ящик</Russian>
+<Chinesesimp>拾取黑匣子</Chinesesimp>
+<Chinese>拾取黑盒子</Chinese>
+<French>Ramasser la boîte noire</French>
+<German>Flugschreiber aufnehmen</German>
+<Czech>Sebrat černou skříňku</Czech>
+<Italian>Raccogli scatola nera</Italian>
+<Polish>Podnieś czarną skrzynkę</Polish>
+<Hungarian>Feketedoboz felvétele</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2141">
+<English>Black box secured! Watch out for enemy ambush forces and return to base!</English>
+<Spanish>¡Caja negra asegurada! ¡Cuidado con las emboscadas enemigas y regresa a la base!</Spanish>
+<Portuguese>Caixa-preta protegida! Cuidado com emboscadas inimigas e retorne à base!</Portuguese>
+<Korean>블랙박스 확보! 적 매복 병력을 조심하며 기지로 복귀하십시오!</Korean>
+<Japanese>ブラックボックスを確保！敵の待ち伏せに警戒しつつ基地へ帰還せよ！</Japanese>
+<Original>Black box secured! Watch out for enemy ambush forces and return to base!</Original>
+<Russian>Чёрный ящик захвачен! Остерегайтесь вражеских засад и возвращайтесь на базу!</Russian>
+<Chinesesimp>黑匣子已到手！小心敌方伏击部队，返回基地！</Chinesesimp>
+<Chinese>黑盒子已到手！小心敵方伏擊部隊，返回基地！</Chinese>
+<French>Boîte noire sécurisée ! Méfiez-vous des embuscades ennemies et retournez à la base !</French>
+<German>Flugschreiber gesichert! Achtung vor feindlichem Hinterhalt – zurück zur Basis!</German>
+<Czech>Černá skříňka zajištěna! Pozor na nepřátelské přepadení a vraťte se na základnu!</Czech>
+<Italian>Scatola nera al sicuro! Fai attenzione alle imboscate nemiche e torna alla base!</Italian>
+<Polish>Czarna skrzynka zabezpieczona! Uważaj na wrogie zasadzki i wracaj do bazy!</Polish>
+<Hungarian>Feketedoboz biztosítva! Vigyázz az ellenséges lesállásokra, és térj vissza a bázisra!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2142">
+<English>The black box carrier is down! Recover the dropped black box at the updated marker!</English>
+<Spanish>¡El portador de la caja negra ha caído! ¡Recupera la caja negra caída en el marcador actualizado!</Spanish>
+<Portuguese>O portador da caixa-preta foi abatido! Recupere a caixa-preta caída no marcador atualizado!</Portuguese>
+<Korean>블랙박스 운반병이 쓰러졌습니다! 갱신된 마커 위치에서 떨어진 블랙박스를 회수하십시오!</Korean>
+<Japanese>ブラックボックスの運搬者が倒れた！更新されたマーカー位置で落とされたブラックボックスを回収せよ！</Japanese>
+<Original>The black box carrier is down! Recover the dropped black box at the updated marker!</Original>
+<Russian>Носитель чёрного ящика выведен из строя! Подберите обронённый чёрный ящик по обновлённой метке!</Russian>
+<Chinesesimp>携带黑匣子的队员倒下了！前往更新后的标记处取回掉落的黑匣子！</Chinesesimp>
+<Chinese>攜帶黑盒子的隊員倒下了！前往更新後的標記處取回掉落的黑盒子！</Chinese>
+<French>Le porteur de la boîte noire est à terre ! Récupérez la boîte noire tombée au marqueur mis à jour !</French>
+<German>Der Träger des Flugschreibers ist gefallen! Birg den fallengelassenen Flugschreiber am aktualisierten Marker!</German>
+<Czech>Nositel černé skříňky byl vyřazen! Vyzvedněte upuštěnou černou skříňku na aktualizované značce!</Czech>
+<Italian>Il portatore della scatola nera è a terra! Recupera la scatola nera caduta presso il marcatore aggiornato!</Italian>
+<Polish>Niosący czarną skrzynkę padł! Odzyskaj upuszczoną czarną skrzynkę przy zaktualizowanym znaczniku!</Polish>
+<Hungarian>A feketedoboz hordozója elesett! Szerezd vissza az elejtett feketedobozt a frissített jelölőnél!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2143">
+<English>An active enemy mortar battery is shelling approaches in the area. Destroy all enemy mortars!</English>
+<Spanish>Una batería de morteros enemiga activa está bombardeando los accesos de la zona. ¡Destruye todos los morteros enemigos!</Spanish>
+<Portuguese>Uma bateria de morteiros inimiga ativa está bombardeando as rotas de acesso na área. Destrua todos os morteiros inimigos!</Portuguese>
+<Korean>적 박격포 포대가 이 지역 진입로에 포격을 가하고 있습니다. 모든 적 박격포를 파괴하십시오!</Korean>
+<Japanese>敵の迫撃砲中隊が周辺への進入路を砲撃しています。すべての敵迫撃砲を破壊せよ！</Japanese>
+<Original>An active enemy mortar battery is shelling approaches in the area. Destroy all enemy mortars!</Original>
+<Russian>Действующая вражеская миномётная батарея обстреливает подступы в этом районе. Уничтожьте все вражеские миномёты!</Russian>
+<Chinesesimp>一支活跃的敌方迫击炮连正在炮击该区域的通道。摧毁所有敌方迫击炮！</Chinesesimp>
+<Chinese>一支活躍的敵方迫擊砲連正在砲擊該區域的通道。摧毀所有敵方迫擊砲！</Chinese>
+<French>Une batterie de mortiers ennemie active bombarde les approches dans la zone. Détruisez tous les mortiers ennemis !</French>
+<German>Eine aktive feindliche Mörserstellung beschießt das Umland. Zerstöre alle feindlichen Mörser!</German>
+<Czech>Aktivní nepřátelská minometná baterie ostřeluje přístupy v oblasti. Zničte všechny nepřátelské minomety!</Czech>
+<Italian>Una batteria di mortai nemica attiva sta bombardando gli accessi nella zona. Distruggi tutti i mortai nemici!</Italian>
+<Polish>Aktywna wroga bateria moździerzy ostrzeliwuje podejścia w tym rejonie. Zniszcz wszystkie wrogie moździerze!</Polish>
+<Hungarian>Egy aktív ellenséges aknavető-üteg lövi a térség megközelítési útvonalait. Semmisítsd meg az összes ellenséges aknavetőt!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2144">
+<English>The enemy mortar battery has been destroyed!</English>
+<Spanish>¡La batería de morteros enemiga ha sido destruida!</Spanish>
+<Portuguese>A bateria de morteiros inimiga foi destruída!</Portuguese>
+<Korean>적 박격포 포대가 파괴되었습니다!</Korean>
+<Japanese>敵の迫撃砲中隊を破壊しました！</Japanese>
+<Original>The enemy mortar battery has been destroyed!</Original>
+<Russian>Вражеская миномётная батарея уничтожена!</Russian>
+<Chinesesimp>敌方迫击炮连已被摧毁！</Chinesesimp>
+<Chinese>敵方迫擊砲連已被摧毀！</Chinese>
+<French>La batterie de mortiers ennemie a été détruite !</French>
+<German>Die feindliche Mörserstellung wurde zerstört!</German>
+<Czech>Nepřátelská minometná baterie byla zničena!</Czech>
+<Italian>La batteria di mortai nemica è stata distrutta!</Italian>
+<Polish>Wroga bateria moździerzy została zniszczona!</Polish>
+<Hungarian>Az ellenséges aknavető-üteg megsemmisült!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2145">
+<English>WARNING: Incoming enemy mortar fire near your position!</English>
+<Spanish>ADVERTENCIA: ¡Fuego de mortero enemigo entrante cerca de tu posición!</Spanish>
+<Portuguese>AVISO: Fogo de morteiro inimigo se aproximando perto da sua posição!</Portuguese>
+<Korean>경고: 현재 위치 인근으로 적 박격포탄이 날아오고 있습니다!</Korean>
+<Japanese>警告: 現在位置の付近に敵の迫撃砲弾が飛来中！</Japanese>
+<Original>WARNING: Incoming enemy mortar fire near your position!</Original>
+<Russian>ВНИМАНИЕ: Вражеский миномётный обстрел рядом с вашей позицией!</Russian>
+<Chinesesimp>警告：你的位置附近有敌方迫击炮火来袭！</Chinesesimp>
+<Chinese>警告：你的位置附近有敵方迫擊砲火來襲！</Chinese>
+<French>AVERTISSEMENT : Tirs de mortier ennemis en approche près de votre position !</French>
+<German>WARNUNG: Feindlicher Mörserbeschuss in deiner Nähe im Anflug!</German>
+<Czech>VAROVÁNÍ: Blíží se nepřátelská minometná palba poblíž vaší pozice!</Czech>
+<Italian>ATTENZIONE: Fuoco di mortaio nemico in arrivo vicino alla tua posizione!</Italian>
+<Polish>OSTRZEŻENIE: Nadlatuje wrogi ogień moździerzowy w pobliżu twojej pozycji!</Polish>
+<Hungarian>FIGYELMEZTETÉS: Ellenséges aknavetőtűz érkezik a pozíciód közelébe!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2146">
+<English>Enemy attack helicopters are refueling at a forward helipad. Destroy them on the ground with satchel charges before they take off!</English>
+<Spanish>Helicópteros de ataque enemigos están repostando en un helipuerto avanzado. ¡Destrúyelos en tierra con cargas explosivas antes de que despeguen!</Spanish>
+<Portuguese>Helicópteros de ataque inimigos estão reabastecendo em um heliponto avançado. Destrua-os no solo com cargas explosivas antes que decolem!</Portuguese>
+<Korean>적 공격 헬기가 전방 헬기장에서 급유 중입니다. 이륙하기 전에 폭발물로 지상에서 파괴하십시오!</Korean>
+<Japanese>敵の攻撃ヘリコプターが前線ヘリパッドで給油中です。離陸する前に爆薬を使って地上で破壊せよ！</Japanese>
+<Original>Enemy attack helicopters are refueling at a forward helipad. Destroy them on the ground with satchel charges before they take off!</Original>
+<Russian>Вражеские ударные вертолёты заправляются на передовой вертолётной площадке. Уничтожьте их на земле с помощью взрывчатки до взлёта!</Russian>
+<Chinesesimp>敌方武装直升机正在前沿停机坪加油。在它们起飞前用炸药包将其摧毁在地面上！</Chinesesimp>
+<Chinese>敵方武裝直升機正在前沿停機坪加油。在它們起飛前用炸藥包將其摧毀在地面上！</Chinese>
+<French>Des hélicoptères d'attaque ennemis font le plein sur un héliport avancé. Détruisez-les au sol avec des charges explosives avant qu'ils ne décollent !</French>
+<German>Feindliche Kampfhubschrauber werden an einem vorgeschobenen Landeplatz betankt. Zerstöre sie am Boden mit Sprengladungen, bevor sie starten!</German>
+<Czech>Nepřátelské bitevní vrtulníky doplňují palivo na předsunutém heliportu. Zničte je na zemi pomocí výbušnin, než vzlétnou!</Czech>
+<Italian>Elicotteri d'attacco nemici stanno facendo rifornimento in un eliporto avanzato. Distruggili a terra con cariche esplosive prima che decollino!</Italian>
+<Polish>Wrogie śmigłowce szturmowe tankują na wysuniętym lądowisku. Zniszcz je na ziemi za pomocą ładunków wybuchowych, zanim wystartują!</Polish>
+<Hungarian>Ellenséges támadó helikopterek tankolnak egy előretolt leszállóhelyen. Semmisítsd meg őket a földön robbanótöltetekkel, mielőtt felszállnak!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2147">
+<English>All enemy attack helicopters were destroyed on the ground!</English>
+<Spanish>¡Todos los helicópteros de ataque enemigos fueron destruidos en tierra!</Spanish>
+<Portuguese>Todos os helicópteros de ataque inimigos foram destruídos no solo!</Portuguese>
+<Korean>모든 적 공격 헬기가 지상에서 파괴되었습니다!</Korean>
+<Japanese>すべての敵攻撃ヘリコプターを地上で破壊しました！</Japanese>
+<Original>All enemy attack helicopters were destroyed on the ground!</Original>
+<Russian>Все вражеские ударные вертолёты уничтожены на земле!</Russian>
+<Chinesesimp>所有敌方武装直升机均已在地面被摧毁！</Chinesesimp>
+<Chinese>所有敵方武裝直升機均已在地面被摧毀！</Chinese>
+<French>Tous les hélicoptères d'attaque ennemis ont été détruits au sol !</French>
+<German>Alle feindlichen Kampfhubschrauber wurden am Boden zerstört!</German>
+<Czech>Všechny nepřátelské bitevní vrtulníky byly zničeny na zemi!</Czech>
+<Italian>Tutti gli elicotteri d'attacco nemici sono stati distrutti a terra!</Italian>
+<Polish>Wszystkie wrogie śmigłowce szturmowe zostały zniszczone na ziemi!</Polish>
+<Hungarian>Az összes ellenséges támadó helikoptert megsemmisítették a földön!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2148">
+<English>WARNING: Enemy attack helicopters at the forward pad will launch in %1 minutes!</English>
+<Spanish>ADVERTENCIA: ¡Los helicópteros de ataque enemigos en el helipuerto avanzado despegarán en %1 minutos!</Spanish>
+<Portuguese>AVISO: Helicópteros de ataque inimigos no heliponto avançado decolarão em %1 minutos!</Portuguese>
+<Korean>경고: 전방 헬기장의 적 공격 헬기가 %1분 후 이륙합니다!</Korean>
+<Japanese>警告: 前線ヘリパッドの敵攻撃ヘリコプターが %1 分後に離陸します！</Japanese>
+<Original>WARNING: Enemy attack helicopters at the forward pad will launch in %1 minutes!</Original>
+<Russian>ВНИМАНИЕ: Вражеские ударные вертолёты на передовой площадке взлетят через %1 мин.!</Russian>
+<Chinesesimp>警告：前沿停机坪的敌方武装直升机将在 %1 分钟后起飞！</Chinesesimp>
+<Chinese>警告：前沿停機坪的敵方武裝直升機將在 %1 分鐘後起飛！</Chinese>
+<French>AVERTISSEMENT : Les hélicoptères d'attaque ennemis de l'héliport avancé décolleront dans %1 minutes !</French>
+<German>WARNUNG: Feindliche Kampfhubschrauber starten in %1 Minuten!</German>
+<Czech>VAROVÁNÍ: Nepřátelské bitevní vrtulníky na předsunutém heliportu vzlétnou za %1 min!</Czech>
+<Italian>ATTENZIONE: Gli elicotteri d'attacco nemici all'eliporto avanzato decolleranno tra %1 minuti!</Italian>
+<Polish>OSTRZEŻENIE: Wrogie śmigłowce szturmowe z wysuniętego lądowiska wystartują za %1 min!</Polish>
+<Hungarian>FIGYELMEZTETÉS: Az előretolt leszállóhelyen lévő ellenséges támadó helikopterek %1 perc múlva felszállnak!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2149">
+<English>The enemy attack helicopters managed to take off and launched a counter-strike!</English>
+<Spanish>¡Los helicópteros de ataque enemigos lograron despegar y lanzaron un contraataque!</Spanish>
+<Portuguese>Os helicópteros de ataque inimigos conseguiram decolar e lançaram um contra-ataque!</Portuguese>
+<Korean>적 공격 헬기가 이륙에 성공하여 반격을 개시했습니다!</Korean>
+<Japanese>敵の攻撃ヘリコプターが離陸し、反撃を開始しました！</Japanese>
+<Original>The enemy attack helicopters managed to take off and launched a counter-strike!</Original>
+<Russian>Вражеские ударные вертолёты успели взлететь и нанесли ответный удар!</Russian>
+<Chinesesimp>敌方武装直升机成功起飞并发起了反击！</Chinesesimp>
+<Chinese>敵方武裝直升機成功起飛並發起了反擊！</Chinese>
+<French>Les hélicoptères d'attaque ennemis ont réussi à décoller et ont lancé une contre-attaque !</French>
+<German>Die feindlichen Kampfhubschrauber sind gestartet und haben einen Gegenschlag begonnen!</German>
+<Czech>Nepřátelským bitevním vrtulníkům se podařilo vzlétnout a zahájily protiúder!</Czech>
+<Italian>Gli elicotteri d'attacco nemici sono riusciti a decollare e hanno lanciato un contrattacco!</Italian>
+<Polish>Wrogie śmigłowce szturmowe zdołały wystartować i rozpoczęły kontratak!</Polish>
+<Hungarian>Az ellenséges támadó helikopterek felszálltak, és ellencsapást indítottak!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2150">
+<English>An enemy IED workshop is hidden inside the search zone. Locate and defuse the main explosive device without detonating it. Watch out for booby traps!</English>
+<Spanish>Un taller enemigo de IED está oculto dentro de la zona de búsqueda. Localiza y desactiva el artefacto explosivo principal sin detonarlo. ¡Cuidado con las trampas explosivas!</Spanish>
+<Portuguese>Uma oficina inimiga de IED está escondida dentro da zona de busca. Localize e desarme o dispositivo explosivo principal sem detoná-lo. Cuidado com armadilhas explosivas!</Portuguese>
+<Korean>수색 구역 안에 적 급조폭발물(IED) 제작소가 숨겨져 있습니다. 주 폭발물을 폭발시키지 않고 찾아 해체하십시오. 부비트랩에 주의하십시오!</Korean>
+<Japanese>捜索エリア内に敵のIED製造拠点が隠されています。起爆させずに主爆発物を発見して解除せよ。ブービートラップに注意！</Japanese>
+<Original>An enemy IED workshop is hidden inside the search zone. Locate and defuse the main explosive device without detonating it. Watch out for booby traps!</Original>
+<Russian>В зоне поиска скрыта вражеская мастерская по изготовлению СВУ. Найдите и обезвредьте главное взрывное устройство, не допустив его детонации. Остерегайтесь мин-ловушек!</Russian>
+<Chinesesimp>搜索区域内隐藏着一处敌方简易爆炸装置（IED）工坊。找到并拆除主爆炸装置，切勿引爆。小心诡雷！</Chinesesimp>
+<Chinese>搜索區域內隱藏著一處敵方簡易爆炸裝置（IED）工坊。找到並拆除主爆炸裝置，切勿引爆。小心詭雷！</Chinese>
+<French>Un atelier ennemi d'IED est caché dans la zone de recherche. Localisez et désamorcez l'engin explosif principal sans le faire exploser. Attention aux pièges explosifs !</French>
+<German>Eine feindliche IED-Werkstatt ist im Suchgebiet versteckt. Finde und entschärfe den Haupt-Sprengsatz, ohne ihn zur Explosion zu bringen. Vorsicht vor Sprengfallen!</German>
+<Czech>Uvnitř pátrací zóny je ukryta nepřátelská dílna na výrobu IED. Najděte a zneškodněte hlavní výbušné zařízení, aniž by explodovalo. Pozor na nástražné pasti!</Czech>
+<Italian>Un laboratorio nemico di IED è nascosto nella zona di ricerca. Individua e disinnesca l'ordigno esplosivo principale senza farlo detonare. Fai attenzione alle trappole esplosive!</Italian>
+<Polish>W strefie poszukiwań ukryty jest wrogi warsztat IED. Zlokalizuj i rozbrój główny ładunek wybuchowy, nie doprowadzając do jego detonacji. Uważaj na pułapki minowe!</Polish>
+<Hungarian>A keresési zónában egy ellenséges IED-műhely rejtőzik. Keresd meg és hatástalanítsd a fő robbanószerkezetet anélkül, hogy felrobbanna. Vigyázz a csapdákra!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2151">
+<English>The IED workshop has been neutralized and the main explosive device defused!</English>
+<Spanish>¡El taller de IED ha sido neutralizado y el artefacto explosivo principal desactivado!</Spanish>
+<Portuguese>A oficina de IED foi neutralizada e o dispositivo explosivo principal desarmado!</Portuguese>
+<Korean>IED 제작소가 무력화되고 주 폭발물이 해체되었습니다!</Korean>
+<Japanese>IED製造拠点を無力化し、主爆発物を解除しました！</Japanese>
+<Original>The IED workshop has been neutralized and the main explosive device defused!</Original>
+<Russian>Мастерская СВУ ликвидирована, главное взрывное устройство обезврежено!</Russian>
+<Chinesesimp>IED 工坊已被清除，主爆炸装置已拆除！</Chinesesimp>
+<Chinese>IED 工坊已被清除，主爆炸裝置已拆除！</Chinese>
+<French>L'atelier d'IED a été neutralisé et l'engin explosif principal désamorcé !</French>
+<German>Die IED-Werkstatt wurde ausgehoben und der Haupt-Sprengsatz entschärft!</German>
+<Czech>Dílna na IED byla zneškodněna a hlavní výbušné zařízení bylo deaktivováno!</Czech>
+<Italian>Il laboratorio di IED è stato neutralizzato e l'ordigno esplosivo principale disinnescato!</Italian>
+<Polish>Warsztat IED został zneutralizowany, a główny ładunek wybuchowy rozbrojony!</Polish>
+<Hungarian>Az IED-műhelyt felszámolták, a fő robbanószerkezetet hatástalanították!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2152">
+<English>Defuse Main IED</English>
+<Spanish>Desactivar IED principal</Spanish>
+<Portuguese>Desarmar IED principal</Portuguese>
+<Korean>주 IED 해체</Korean>
+<Japanese>主IEDを解除</Japanese>
+<Original>Defuse Main IED</Original>
+<Russian>Обезвредить главное СВУ</Russian>
+<Chinesesimp>拆除主 IED</Chinesesimp>
+<Chinese>拆除主 IED</Chinese>
+<French>Désamorcer l'IED principal</French>
+<German>Haupt-Sprengsatz entschärfen</German>
+<Czech>Zneškodnit hlavní IED</Czech>
+<Italian>Disinnesca IED principale</Italian>
+<Polish>Rozbrój główny IED</Polish>
+<Hungarian>Fő IED hatástalanítása</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2153">
+<English>Defusing main explosive device...</English>
+<Spanish>Desactivando el artefacto explosivo principal...</Spanish>
+<Portuguese>Desarmando o dispositivo explosivo principal...</Portuguese>
+<Korean>주 폭발물 해체 중...</Korean>
+<Japanese>主爆発物を解除中...</Japanese>
+<Original>Defusing main explosive device...</Original>
+<Russian>Обезвреживание главного взрывного устройства...</Russian>
+<Chinesesimp>正在拆除主爆炸装置...</Chinesesimp>
+<Chinese>正在拆除主爆炸裝置...</Chinese>
+<French>Désamorçage de l'engin explosif principal...</French>
+<German>Entschärfe Haupt-Sprengsatz...</German>
+<Czech>Zneškodňování hlavního výbušného zařízení...</Czech>
+<Italian>Disinnesco dell'ordigno esplosivo principale in corso...</Italian>
+<Polish>Rozbrajanie głównego ładunku wybuchowego...</Polish>
+<Hungarian>Fő robbanószerkezet hatástalanítása...</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2154">
+<English>Main explosive device defused!</English>
+<Spanish>¡Artefacto explosivo principal desactivado!</Spanish>
+<Portuguese>Dispositivo explosivo principal desarmado!</Portuguese>
+<Korean>주 폭발물이 해체되었습니다!</Korean>
+<Japanese>主爆発物を解除しました！</Japanese>
+<Original>Main explosive device defused!</Original>
+<Russian>Главное взрывное устройство обезврежено!</Russian>
+<Chinesesimp>主爆炸装置已拆除！</Chinesesimp>
+<Chinese>主爆炸裝置已拆除！</Chinese>
+<French>Engin explosif principal désamorcé !</French>
+<German>Haupt-Sprengsatz erfolgreich entschärft!</German>
+<Czech>Hlavní výbušné zařízení zneškodněno!</Czech>
+<Italian>Ordigno esplosivo principale disinnescato!</Italian>
+<Polish>Główny ładunek wybuchowy rozbrojony!</Polish>
+<Hungarian>A fő robbanószerkezet hatástalanítva!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2155">
+<English>The main IED detonated prematurely — side mission failed!</English>
+<Spanish>El IED principal detonó prematuramente — ¡misión secundaria fallida!</Spanish>
+<Portuguese>O IED principal detonou prematuramente — missão secundária fracassada!</Portuguese>
+<Korean>주 IED가 조기에 폭발했습니다 — 보조 임무 실패!</Korean>
+<Japanese>主IEDが早期に爆発しました — サイドミッション失敗！</Japanese>
+<Original>The main IED detonated prematurely — side mission failed!</Original>
+<Russian>Главное СВУ сработало преждевременно — дополнительное задание провалено!</Russian>
+<Chinesesimp>主 IED 提前引爆——支线任务失败！</Chinesesimp>
+<Chinese>主 IED 提前引爆——支線任務失敗！</Chinese>
+<French>L'IED principal a explosé prématurément — échec de la mission secondaire !</French>
+<German>Der Haupt-Sprengsatz ist vorzeitig detoniert – Nebenmission gescheitert!</German>
+<Czech>Hlavní IED předčasně explodovalo — vedlejší mise selhala!</Czech>
+<Italian>L'IED principale è detonata prematuramente — missione secondaria fallita!</Italian>
+<Polish>Główny IED eksplodował przedwcześnie — misja poboczna nieudana!</Polish>
+<Hungarian>A fő IED idő előtt felrobbant — a mellékküldetés sikertelen!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2156">
+<English>The uplink terminal was destroyed before transfer completed — side mission failed!</English>
+<Spanish>El terminal de enlace fue destruido antes de completar la transferencia — ¡misión secundaria fallida!</Spanish>
+<Portuguese>O terminal de uplink foi destruído antes da conclusão da transferência — missão secundária fracassada!</Portuguese>
+<Korean>전송이 완료되기 전에 업링크 터미널이 파괴되었습니다 — 보조 임무 실패!</Korean>
+<Japanese>転送完了前にアップリンク端末が破壊されました — サイドミッション失敗！</Japanese>
+<Original>The uplink terminal was destroyed before transfer completed — side mission failed!</Original>
+<Russian>Терминал связи был уничтожен до завершения передачи — дополнительное задание провалено!</Russian>
+<Chinesesimp>上行链路终端在传输完成前被摧毁——支线任务失败！</Chinesesimp>
+<Chinese>上行鏈路終端在傳輸完成前被摧毀——支線任務失敗！</Chinese>
+<French>Le terminal de liaison a été détruit avant la fin du transfert — échec de la mission secondaire !</French>
+<German>Das Uplink-Terminal wurde vor Abschluss der Übertragung zerstört – Nebenmission gescheitert!</German>
+<Czech>Uplink terminál byl zničen před dokončením přenosu — vedlejší mise selhala!</Czech>
+<Italian>Il terminale di uplink è stato distrutto prima del completamento del trasferimento — missione secondaria fallita!</Italian>
+<Polish>Terminal przesyłu danych został zniszczony przed zakończeniem transferu — misja poboczna nieudana!</Polish>
+<Hungarian>Az adatkapcsolati terminál megsemmisült az átvitel befejezése előtt — a mellékküldetés sikertelen!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2157">
+<English>The UAV wreckage was destroyed before its data could be recovered — side mission failed!</English>
+<Spanish>Los restos del UAV fueron destruidos antes de recuperar sus datos — ¡misión secundaria fallida!</Spanish>
+<Portuguese>Os destroços do UAV foram destruídos antes que seus dados pudessem ser recuperados — missão secundária fracassada!</Portuguese>
+<Korean>데이터를 회수하기 전에 무인기 잔해가 파괴되었습니다 — 보조 임무 실패!</Korean>
+<Japanese>データを回収する前にUAVの残骸が破壊されました — サイドミッション失敗！</Japanese>
+<Original>The UAV wreckage was destroyed before its data could be recovered — side mission failed!</Original>
+<Russian>Обломки БПЛА были уничтожены до извлечения данных — дополнительное задание провалено!</Russian>
+<Chinesesimp>无人机残骸在数据回收前被摧毁——支线任务失败！</Chinesesimp>
+<Chinese>無人機殘骸在資料回收前被摧毀——支線任務失敗！</Chinese>
+<French>L'épave du drone a été détruite avant la récupération de ses données — échec de la mission secondaire !</French>
+<German>Das Drohnenwrack wurde zerstört, bevor die Daten geborgen werden konnten – Nebenmission gescheitert!</German>
+<Czech>Vrak UAV byl zničen dříve, než mohla být získána jeho data — vedlejší mise selhala!</Czech>
+<Italian>Il relitto dell'UAV è stato distrutto prima di poter recuperare i dati — missione secondaria fallita!</Italian>
+<Polish>Wrak UAV został zniszczony przed odzyskaniem danych — misja poboczna nieudana!</Polish>
+<Hungarian>Az UAV roncsa megsemmisült az adatok kimentése előtt — a mellékküldetés sikertelen!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2158">
+<English>Coop Main Target counter-attack:</English>
+<Spanish>Contraataque en objetivo principal (Coop):</Spanish>
+<Portuguese>Contra-ataque no alvo principal (Coop):</Portuguese>
+<Korean>협동 주 목표 반격:</Korean>
+<Japanese>Coop 主目標での反撃:</Japanese>
+<Original>Coop Main Target counter-attack:</Original>
+<Russian>Контратака на главную цель (Coop):</Russian>
+<Chinesesimp>合作模式主要目标反击：</Chinesesimp>
+<Chinese>合作模式主要目標反擊：</Chinese>
+<French>Contre-attaque sur objectif principal (Coop) :</French>
+<German>Coop-Gegenoffensive am Hauptziel:</German>
+<Czech>Protiútok na hlavní cíl (Coop):</Czech>
+<Italian>Contrattacco su obiettivo principale (Coop):</Italian>
+<Polish>Kontratak na cel główny (Coop):</Polish>
+<Hungarian>Kooperatív főcélpont ellentámadás:</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2159">
+<English>Disabled</English>
+<Spanish>Desactivado</Spanish>
+<Portuguese>Desativado</Portuguese>
+<Korean>비활성화</Korean>
+<Japanese>無効</Japanese>
+<Original>Disabled</Original>
+<Russian>Отключено</Russian>
+<Chinesesimp>禁用</Chinesesimp>
+<Chinese>禁用</Chinese>
+<French>Désactivé</French>
+<German>Deaktiviert</German>
+<Czech>Vypnuto</Czech>
+<Italian>Disattivato</Italian>
+<Polish>Wyłączone</Polish>
+<Hungarian>Letiltva</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2160">
+<English>Random (40% chance)</English>
+<Spanish>Aleatorio (40% de probabilidad)</Spanish>
+<Portuguese>Aleatório (40% de chance)</Portuguese>
+<Korean>무작위 (40% 확률)</Korean>
+<Japanese>ランダム (確率40%)</Japanese>
+<Original>Random (40% chance)</Original>
+<Russian>Случайно (шанс 40%)</Russian>
+<Chinesesimp>随机（40% 概率）</Chinesesimp>
+<Chinese>隨機（40% 機率）</Chinese>
+<French>Aléatoire (40% de chance)</French>
+<German>Zufällig (40% Chance)</German>
+<Czech>Náhodně (40% šance)</Czech>
+<Italian>Casuale (40% di probabilità)</Italian>
+<Polish>Losowo (40% szans)</Polish>
+<Hungarian>Véletlenszerű (40% esély)</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2161">
+<English>Always</English>
+<Spanish>Siempre</Spanish>
+<Portuguese>Sempre</Portuguese>
+<Korean>항상</Korean>
+<Japanese>常時</Japanese>
+<Original>Always</Original>
+<Russian>Всегда</Russian>
+<Chinesesimp>总是</Chinesesimp>
+<Chinese>總是</Chinese>
+<French>Toujours</French>
+<German>Immer</German>
+<Czech>Vždy</Czech>
+<Italian>Sempre</Italian>
+<Polish>Zawsze</Polish>
+<Hungarian>Mindig</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2162">
+<English>ALERT! Enemy counter-attack incoming on %1! Hold the town for %2 seconds!</English>
+<Spanish>¡ALERTA! ¡Contraataque enemigo en camino hacia %1! ¡Mantén la ciudad durante %2 segundos!</Spanish>
+<Portuguese>ALERTA! Contra-ataque inimigo chegando em %1! Mantenha a cidade por %2 segundos!</Portuguese>
+<Korean>경보! %1 방면으로 적의 반격이 시작되었습니다! %2초 동안 마을을 사수하십시오!</Korean>
+<Japanese>警報！%1 に敵の反撃が接近中！%2 秒間、街を防衛せよ！</Japanese>
+<Original>ALERT! Enemy counter-attack incoming on %1! Hold the town for %2 seconds!</Original>
+<Russian>ТРЕВОГА! Вражеская контратака на %1! Удерживайте город %2 секунд!</Russian>
+<Chinesesimp>警报！敌军正在向 %1 发起反击！坚守城镇 %2 秒！</Chinesesimp>
+<Chinese>警報！敵軍正在向 %1 發起反擊！堅守城鎮 %2 秒！</Chinese>
+<French>ALERTE ! Contre-attaque ennemie en approche sur %1 ! Tenez la ville pendant %2 secondes !</French>
+<German>ALARM! Feindliche Gegenoffensive auf %1 im Anflug! Haltet das Ziel für %2 Sekunden!</German>
+<Czech>POPLACH! Blíží se nepřátelský protiútok na %1! Udržte město po dobu %2 sekund!</Czech>
+<Italian>ALLARME! Contrattacco nemico in arrivo su %1! Difendi la città per %2 secondi!</Italian>
+<Polish>ALARM! Nadciąga wrogi kontratak na %1! Utrzymaj miasto przez %2 sekund!</Polish>
+<Hungarian>RIADÓ! Ellenséges ellentámadás közeledik %1 ellen! Tartsátok meg a várost %2 másodpercig!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2163">
+<English>Counter-attack on %1: %2s</English>
+<Spanish>Contraataque en %1: %2s</Spanish>
+<Portuguese>Contra-ataque em %1: %2s</Portuguese>
+<Korean>%1 반격 방어: %2초</Korean>
+<Japanese>%1 への反撃: %2秒</Japanese>
+<Original>Counter-attack on %1: %2s</Original>
+<Russian>Контратака на %1: %2с</Russian>
+<Chinesesimp>%1 反击倒计时：%2秒</Chinesesimp>
+<Chinese>%1 反擊倒數：%2秒</Chinese>
+<French>Contre-attaque sur %1 : %2s</French>
+<German>Gegenoffensive auf %1: %2s</German>
+<Czech>Protiútok na %1: %2s</Czech>
+<Italian>Contrattacco su %1: %2s</Italian>
+<Polish>Kontratak na %1: %2s</Polish>
+<Hungarian>Ellentámadás %1 ellen: %2s</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2164">
+<English>Enemy counter-attack on %1 repelled! Target secured!</English>
+<Spanish>¡Contraataque enemigo en %1 repelido! ¡Objetivo asegurado!</Spanish>
+<Portuguese>Contra-ataque inimigo em %1 repelido! Alvo protegido!</Portuguese>
+<Korean>%1에서의 적 반격을 격퇴했습니다! 목표 확보!</Korean>
+<Japanese>%1 での敵の反撃を撃退しました！目標を確保！</Japanese>
+<Original>Enemy counter-attack on %1 repelled! Target secured!</Original>
+<Russian>Вражеская контратака на %1 отбита! Цель захвачена!</Russian>
+<Chinesesimp>敌军对 %1 的反击已被击退！目标已确保！</Chinesesimp>
+<Chinese>敵軍對 %1 的反擊已被擊退！目標已確保！</Chinese>
+<French>Contre-attaque ennemie sur %1 repoussée ! Objectif sécurisé !</French>
+<German>Feindliche Gegenoffensive auf %1 abgewehrt! Hauptziel gesichert!</German>
+<Czech>Nepřátelský protiútok na %1 odražen! Cíl zajištěn!</Czech>
+<Italian>Contrattacco nemico su %1 respinto! Obiettivo messo in sicurezza!</Italian>
+<Polish>Wrogi kontratak na %1 odparty! Cel zabezpieczony!</Polish>
+<Hungarian>A(z) %1 elleni ellenséges ellentámadás visszaverve! Célpont biztosítva!</Hungarian>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2165">
+<English>Enemy forces recaptured a camp in %1! Retake all camps to hold off the counter-attack!</English>
+<Spanish>¡Las fuerzas enemigas han recapturado un campamento en %1! ¡Recupera todos los campamentos para repeler el contraataque!</Spanish>
+<Portuguese>As forças inimigas recapturaram um acampamento em %1! Retome todos os acampamentos para conter o contra-ataque!</Portuguese>
+<Korean>적군이 %1의 초소를 재탈환했습니다! 반격을 저지하려면 모든 초소를 되찾으십시오!</Korean>
+<Japanese>敵部隊が %1 の陣地を奪還しました！反撃を阻止するため、すべての陣地を奪い返せ！</Japanese>
+<Original>Enemy forces recaptured a camp in %1! Retake all camps to hold off the counter-attack!</Original>
+<Russian>Вражеские силы отбили лагерь в %1! Верните все лагеря, чтобы отразить контратаку!</Russian>
+<Chinesesimp>敌军夺回了 %1 的一处阵地！夺回所有阵地以击退反击！</Chinesesimp>
+<Chinese>敵軍奪回了 %1 的一處陣地！奪回所有陣地以擊退反擊！</Chinese>
+<French>Les forces ennemies ont repris un camp à %1 ! Reprenez tous les camps pour repousser la contre-attaque !</French>
+<German>Feindkräfte haben ein Lager in %1 zurückerobert! Erobert alle Lager zurück, um die Gegenoffensive abzuwehren!</German>
+<Czech>Nepřátelské síly znovu obsadily tábor v %1! Dobyjte zpět všechny tábory, abyste odrazili protiútok!</Czech>
+<Italian>Le forze nemiche hanno riconquistato un campo a %1! Riconquista tutti i campi per respingere il contrattacco!</Italian>
+<Polish>Siły wroga odbiły obóz w %1! Odbij wszystkie obozy, aby odeprzeć kontratak!</Polish>
+<Hungarian>Az ellenséges erők visszafoglaltak egy tábort %1 területén! Foglaljátok vissza az összes tábort az ellentámadás visszaveréséhez!</Hungarian>
 </Key>
 </Container>
 </Package>

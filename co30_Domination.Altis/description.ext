@@ -329,6 +329,8 @@ class CfgRemoteExec {
 		class d_fnc_selectleader {allowedTargets = 2;};
 		class d_fnc_acurator {allowedTargets = 2;};
 		class d_fnc_createrpoint {allowedTargets = 2;};
+		class d_fnc_smmsg {allowedTargets = 1;};
+		class d_fnc_mtcounterattackclient {allowedTargets = 1;};
 #ifdef __TT__
 		class d_fnc_plcheckkillblufor {allowedTargets = 2;};
 		class d_fnc_plcheckkillopfor {allowedTargets = 2;};
@@ -635,6 +637,13 @@ class Params {
 		default = 0;
 		// never, low, medium, always, always multiple events, always multiple events with guerrillas, always guerrillas, all (all non pre-emptive events)
 		texts[] = {"$STR_DOM_MISSIONSTRING_418","$STR_DOM_MISSIONSTRING_399","$STR_DOM_MISSIONSTRING_399B","$STR_DOM_MISSIONSTRING_418B","$STR_DOM_MISSIONSTRING_418C","$STR_DOM_MISSIONSTRING_418C_GUERR","$STR_DOM_MISSIONSTRING_418C_GUERR_DEFENSE_ONLY","$STR_DOM_MISSIONSTRING_ALL"};
+	};
+
+	class d_mt_counterattack {
+		title = "$STR_DOM_MISSIONSTRING_2158";
+		values[] = {0,1,2};
+		default = 1;
+		texts[] = {"$STR_DOM_MISSIONSTRING_2159","$STR_DOM_MISSIONSTRING_2160","$STR_DOM_MISSIONSTRING_2161"};
 	};
 	
 	class d_with_ranked {

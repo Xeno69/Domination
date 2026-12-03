@@ -1,6 +1,8 @@
 4.76
 
-- Added: German, Czech, Italian, Polish and Hungarian translations (thanks Claude)
+- Added: German, Czech, Italian, Polish and Hungarian translations (thanks to Claude and Gemini)
+- Added: New sidemissions types (Altis Blufor only): boat raid, downed uav, sea rescue, ew jammer, uplink, blackbox, mortar pit, helipad raid, ied workshop
+- Added: Main target counterattack
 - Changed: Side missions restart (random) once all are done
-- Fixed: Missing translations translated by Claude
+- Fixed: Missing translations translated by Claude and Gemini
 - Fixed: forceFollowRoad causes some issues on some third party maps

@@ -57,7 +57,7 @@ if (_uidx == -1) then {
 	} else {
 		if (d_respawnatsql in [0,2] && {_data == "D_SQL_D"}) then {
 			// d_respawnatsql == 2 always show button, otherwise only show if isleader == false (a squadmate)
-			__TRACE("1","d_respawnatsql")
+			__TRACE_1("1","d_respawnatsql")
 			if (d_respawnatsql == 0) then {
 				if (leader (group player) != player && {!(player getVariable ["xr_isleader", false]) && {[leader (group player)] call d_fnc_iseligibletospawnnewunit}}) then {
 					// the squad leader is eligible as a spawn target

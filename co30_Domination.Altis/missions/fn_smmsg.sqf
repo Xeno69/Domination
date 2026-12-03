@@ -1,0 +1,22 @@
+// by Antigravity (Domination expansion)
+//#define __DEBUG__
+#include "..\x_setup.sqf"
+
+if (!hasInterface || {isStreamFriendlyUIEnabled}) exitWith {};
+
+params ["_strkey", ["_arg1", ""], ["_arg2", ""], ["_do_hint", false]];
+
+private _txt = call {
+	if (_arg1 isEqualTo "") exitWith {
+		localize _strkey
+	};
+	if (_arg2 isEqualTo "") exitWith {
+		format [localize _strkey, _arg1]
+	};
+	format [localize _strkey, _arg1, _arg2]
+};
+
+[1, _txt] call d_fnc_sideorsyschat;
+if (_do_hint) then {
+	hintSilent _txt;
+};

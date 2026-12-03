@@ -23,6 +23,16 @@ if (!isNil "d_f_check_trigger") then {
 if (!isNil "d_current_trigger_helper") then {
 	deleteVehicle d_current_trigger_helper;
 };
+if (!isNil "d_current_trigger_ca") then {
+	deleteVehicle d_current_trigger_ca;
+	d_current_trigger_ca = nil;
+};
+if (!isNil "d_mt_ca_handle" && {!scriptDone d_mt_ca_handle}) then {
+	terminate d_mt_ca_handle;
+	d_mt_ca_handle = nil;
+};
+d_mt_ca_running = false;
+[-1, 180, "", false] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
 if (!isNil "d_camps_workaround_handle") then {
 	terminate d_camps_workaround_handle;
 	d_camps_workaround_handle = nil;

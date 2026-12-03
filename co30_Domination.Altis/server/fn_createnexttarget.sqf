@@ -89,16 +89,21 @@ while {!d_update_target} do {sleep 2.123};
 __TRACE("!d_update_target done")
 
 #ifndef __TT__
-_tsar = call {
+d_mt_ca_running = false;
+d_mt_ca_done = (d_mt_counterattack == 0) || {d_mt_counterattack == 1 && {random 100 >= 40}};
+private _base_cond = call {
 	if (d_ao_check_for_ai == 0) exitWith {
-		["d_mt_radio_down && {d_sum_camps > 0 && {d_campscaptured == d_sum_camps}}", "0 = 0 spawn d_fnc_target_clear", ""]
+		"d_mt_radio_down && {d_sum_camps > 0 && {d_campscaptured == d_sum_camps}}"
 	};
 	if (d_ao_check_for_ai == 1) exitWith {
-		["d_mt_radio_down && {d_sum_camps > 0 && {d_campscaptured == d_sum_camps && {'Car' countType thislist <= d_car_count_for_target_clear && {'Tank' countType thislist <= d_tank_count_for_target_clear && {'Man' countType thislist <= d_man_count_for_target_clear}}}}}", "0 = 0 spawn d_fnc_target_clear", ""]
+		"d_mt_radio_down && {d_sum_camps > 0 && {d_campscaptured == d_sum_camps && {'Car' countType thislist <= d_car_count_for_target_clear && {'Tank' countType thislist <= d_tank_count_for_target_clear && {'Man' countType thislist <= d_man_count_for_target_clear}}}}}"
 	};
-	if (d_ao_check_for_ai == 2) exitWith {
-		["d_mt_radio_down && {'Car' countType thislist <= d_car_count_for_target_clear && {'Tank' countType thislist <= d_tank_count_for_target_clear && {'Man' countType thislist <= d_man_count_for_target_clear}}}", "0 = 0 spawn d_fnc_target_clear", ""]
-	};
+	"d_mt_radio_down && {'Car' countType thislist <= d_car_count_for_target_clear && {'Tank' countType thislist <= d_tank_count_for_target_clear && {'Man' countType thislist <= d_man_count_for_target_clear}}}"
+};
+_tsar = [format ["%1 && {d_mt_ca_done}", _base_cond], "0 = 0 spawn d_fnc_target_clear", ""];
+if (!d_mt_ca_done) then {
+	private _tsar_ca = [format ["%1 && {!d_mt_ca_running && {!d_mt_ca_done}}", _base_cond], "d_mt_ca_running = true; d_mt_ca_handle = 0 spawn d_fnc_mtcounterattack", ""];
+	d_current_trigger_ca = [d_cur_tgt_pos, [d_cur_target_radius + 50, d_cur_target_radius + 50, 0, false], [d_enemy_side, "PRESENT", false], _tsar_ca] call d_fnc_createtriggerlocal;
 };
 #else
 //_tsar = ["d_mt_radio_down && {d_sum_camps > 0 && {d_campscaptured_w == d_sum_camps || {d_campscaptured_e == d_sum_camps}}} && {('Car' countType thislist <= d_car_count_for_target_clear)} && {('Tank' countType thislist <= d_tank_count_for_target_clear)} && {('Man' countType thislist <= d_man_count_for_target_clear)}", "0 = 0 spawn d_fnc_target_clear", ""];

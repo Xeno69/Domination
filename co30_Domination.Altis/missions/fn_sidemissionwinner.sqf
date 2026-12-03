@@ -18,6 +18,17 @@ if (!isNil "d_sm_curptrig_script") then {
 	terminate d_sm_curptrig_script;
 	d_sm_curptrig_script = nil;
 };
+d_sm_ew_in_zone = false;
+if (!isNil "d_sm_ew_pp_ar") then {
+	{
+		_x ppEffectEnable false;
+		ppEffectDestroy _x;
+	} forEach d_sm_ew_pp_ar;
+	d_sm_ew_pp_ar = nil;
+	if (missionNamespace getVariable ["d_sm_ew_was_gps", true]) then {
+		showGPS true;
+	};
+};
 
 d_cur_sm_txt = localize "STR_DOM_MISSIONSTRING_712";
 
@@ -86,6 +97,10 @@ if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 		case -1000: {localize "STR_DOM_MISSIONSTRING_1840"};
 		case -1100: {localize "STR_DOM_MISSIONSTRING_1848"};
 		case -1200: {localize "STR_DOM_MISSIONSTRING_1851"};
+		case -1300: {localize "STR_DOM_MISSIONSTRING_2149"};
+		case -1400: {localize "STR_DOM_MISSIONSTRING_2155"};
+		case -1500: {localize "STR_DOM_MISSIONSTRING_2156"};
+		case -1600: {localize "STR_DOM_MISSIONSTRING_2157"};
 		default {""};
 	};
 	if (_s isNotEqualTo "") then {
