@@ -807,7 +807,7 @@ if (d_with_bis_dynamicgroups == 0) then {
 		(findDisplay 46) displayAddEventHandler ["KeyUp", {call d_fnc_keyup_dyng}];
 	};
 } else {
-	_dsp46 displayAddEventHandler ["KeyDown", {call d_fnc_keydown_dyng}];
+	_dsp46 displayAddEventHandler ["KeyDown", {call d_fnc_kd_dyng}];
 	_dsp46 displayAddEventHandler ["KeyUp", {call d_fnc_keyup_dyng}];
 };
 

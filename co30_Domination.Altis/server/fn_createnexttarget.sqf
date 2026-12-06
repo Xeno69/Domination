@@ -90,7 +90,7 @@ __TRACE("!d_update_target done")
 
 #ifndef __TT__
 d_mt_ca_running = false;
-d_mt_ca_done = (d_mt_counterattack == 0) || {d_mt_counterattack == 1 && {random 100 >= 40}};
+d_mt_ca_done = (d_mt_counterattack == 0) || {d_mt_counterattack == 1 && {random 100 >= 30}};
 private _base_cond = call {
 	if (d_ao_check_for_ai == 0) exitWith {
 		"d_mt_radio_down && {d_sum_camps > 0 && {d_campscaptured == d_sum_camps}}"

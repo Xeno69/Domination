@@ -77,7 +77,7 @@ if (d_database_found) then {
 				_dbresult = ["missionsttGet", [tolower worldname]] call d_fnc_queryconfig;
 			};
 			if (d_db_type == 2) exitWith {
-				_pn_missionsave = missionProfileNamespace getVariable "dom_missionsavett";
+				private _pn_missionsave = missionProfileNamespace getVariable "dom_missionsavett";
 				if (!isNil "_pn_missionsave") then {
 					__TRACE_1("new","_pn_missionsave")
 					private _wn = tolower worldname;

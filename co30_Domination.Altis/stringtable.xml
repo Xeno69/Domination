@@ -23822,21 +23822,21 @@
 <Hungarian>Letiltva</Hungarian>
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_2160">
-<English>Random (40% chance)</English>
-<Spanish>Aleatorio (40% de probabilidad)</Spanish>
-<Portuguese>Aleatório (40% de chance)</Portuguese>
-<Korean>무작위 (40% 확률)</Korean>
-<Japanese>ランダム (確率40%)</Japanese>
-<Original>Random (40% chance)</Original>
-<Russian>Случайно (шанс 40%)</Russian>
-<Chinesesimp>随机（40% 概率）</Chinesesimp>
-<Chinese>隨機（40% 機率）</Chinese>
-<French>Aléatoire (40% de chance)</French>
-<German>Zufällig (40% Chance)</German>
-<Czech>Náhodně (40% šance)</Czech>
-<Italian>Casuale (40% di probabilità)</Italian>
-<Polish>Losowo (40% szans)</Polish>
-<Hungarian>Véletlenszerű (40% esély)</Hungarian>
+<English>Random (30% chance)</English>
+<Spanish>Aleatorio (30% de probabilidad)</Spanish>
+<Portuguese>Aleatório (30% de chance)</Portuguese>
+<Korean>무작위 (30% 확률)</Korean>
+<Japanese>ランダム (確率30%)</Japanese>
+<Original>Random (30% chance)</Original>
+<Russian>Случайно (шанс 30%)</Russian>
+<Chinesesimp>随机（30% 概率）</Chinesesimp>
+<Chinese>隨機（30% 機率）</Chinese>
+<French>Aléatoire (30% de chance)</French>
+<German>Zufällig (30% Chance)</German>
+<Czech>Náhodně (30% šance)</Czech>
+<Italian>Casuale (30% di probabilità)</Italian>
+<Polish>Losowo (30% szans)</Polish>
+<Hungarian>Véletlenszerű (30% esély)</Hungarian>
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_2161">
 <English>Always</English>

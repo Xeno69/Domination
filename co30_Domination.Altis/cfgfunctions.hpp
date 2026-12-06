@@ -375,6 +375,7 @@ class cfgFunctions {
 			addc(isflatempty);
 			addc(iscoveredposition);
 			addc(delproj);
+			addc(showhud);
 		};
 		class Dom_ext_Scripts {
 			file = "scripts";
