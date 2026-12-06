@@ -49,6 +49,25 @@ if (d_sm_resolved) exitWith {
 
 [_terminal, 3] call BIS_fnc_dataTerminalAnimate;
 _terminal allowDamage true;
+d_sm_uplink_destroyed = false;
+_terminal setVariable ["d_term_dmg", 0];
+_terminal addEventHandler ["HandleDamage", {
+	params ["_obj", "", "_dmg"];
+	if (_dmg > 0) then {
+		private _tot = (_obj getVariable ["d_term_dmg", 0]) + _dmg;
+		_obj setVariable ["d_term_dmg", _tot];
+		if (_tot >= 2.0) then {d_sm_uplink_destroyed = true};
+	};
+	0
+}];
+_terminal addEventHandler ["Explosion", {
+	params ["_obj", "_dmg"];
+	if (_dmg > 0.2) then {
+		private _tot = (_obj getVariable ["d_term_dmg", 0]) + (_dmg * 1.5);
+		_obj setVariable ["d_term_dmg", _tot];
+		if (_tot >= 2.0) then {d_sm_uplink_destroyed = true};
+	};
+}];
 
 ["STR_DOM_MISSIONSTRING_2136"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
 
@@ -98,7 +117,7 @@ private _notified_30 = false;
 [_poss, true] call _spawn_qrf_wave;
 _wave_stage = 1;
 
-while {time < _end_time && {alive _terminal && {!d_sm_resolved}}} do {
+while {time < _end_time && {!d_sm_uplink_destroyed && {alive _terminal && {!d_sm_resolved}}}} do {
 	private _rem = round (_end_time - time);
 	private _progress = (time - _start_time) / _hold_secs;
 
@@ -124,7 +143,11 @@ while {time < _end_time && {alive _terminal && {!d_sm_resolved}}} do {
 };
 
 if (!d_sm_resolved) then {
-	if (!alive _terminal) then {
+	if (d_sm_uplink_destroyed || {!alive _terminal}) then {
+		if (!isNull _terminal) then {
+			createVehicle ["SmallSecondary", getPosATL _terminal, [], 0, "CAN_COLLIDE"];
+			deleteVehicle _terminal;
+		};
 		d_sm_winner = -1500;
 	} else {
 		[_terminal, 0] call BIS_fnc_dataTerminalAnimate;
@@ -132,6 +155,7 @@ if (!d_sm_resolved) then {
 	};
 };
 
+d_sm_uplink_destroyed = nil;
 d_sm_uplink_started = nil;
 publicVariable "d_sm_uplink_started";
 

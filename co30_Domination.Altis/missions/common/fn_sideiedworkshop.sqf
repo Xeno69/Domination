@@ -111,6 +111,21 @@ for "_i" from 0 to (_num_mines - 1) do {
 
 d_sm_ied_defused = false;
 publicVariable "d_sm_ied_defused";
+d_sm_ied_destroyed = false;
+_ied setVariable ["d_ied_dmg", 0];
+_ied addEventHandler ["HandleDamage", {
+	params ["_obj", "", "_dmg"];
+	if (_dmg > 0) then {
+		private _tot = (_obj getVariable ["d_ied_dmg", 0]) + _dmg;
+		_obj setVariable ["d_ied_dmg", _tot];
+		if (_tot >= 0.5) then {d_sm_ied_destroyed = true};
+	};
+	0
+}];
+_ied addEventHandler ["Explosion", {
+	params ["", "_dmg"];
+	if (_dmg > 0.15) then {d_sm_ied_destroyed = true};
+}];
 [_ied, 7] remoteExecCall ["d_fnc_addactionssm", [0, -2] select isDedicated, _ied];
 
 private _ied_mar = ["d_sm_ied_marker", _poss, "ELLIPSE", "ColorRed", [_radius, _radius], "", 0, "", "BDiagonal", 0.4] call d_fnc_CreateMarkerGlobal;
@@ -121,7 +136,7 @@ private _cmnpos =+ _poss;
 private _cursize = _radius;
 private _curalpha = 0.5;
 
-while {!d_sm_ied_defused && {alive _ied && {!d_sm_resolved}}} do {
+while {!d_sm_ied_defused && {!d_sm_ied_destroyed && {alive _ied && {!d_sm_resolved}}}} do {
 	if (_curmtime < 4 && {time > (_mtimes # _curmtime)}) then {
 		_cmnpos = _cmnpos getPos [(_cmnpos distance2D _ied) / 2, _cmnpos getDir _ied];
 		_ied_mar setMarkerAlphaLocal _curalpha;
@@ -141,11 +156,13 @@ if (!d_sm_resolved) then {
 		d_sm_winner = 2;
 	} else {
 		// Premature destruction triggers secondary blast -> mission failed
+		if (!isNull _ied) then {deleteVehicle _ied};
 		createVehicle ["Bo_GBU12_LGB", _ied_pos, [], 0, "CAN_COLLIDE"];
 		d_sm_winner = -1400;
 	};
 };
 
+d_sm_ied_destroyed = nil;
 d_sm_ied_defused = nil;
 publicVariable "d_sm_ied_defused";
 

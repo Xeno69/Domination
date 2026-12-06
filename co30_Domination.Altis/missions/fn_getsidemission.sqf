@@ -35,7 +35,7 @@ if (d_current_mission_counter >= d_number_side_missions || {d_current_mission_co
 	if (count d_side_missions_random > 1 && {(d_side_missions_random # 0) == _last_sm_idx}) then {
 		private _swap_idx = 1 + floor (random (count d_side_missions_random - 1));
 		d_side_missions_random set [0, d_side_missions_random # _swap_idx];
-		d_side_missions_random set [_swap_idx, _last_sm_idx];y
+		d_side_missions_random set [_swap_idx, _last_sm_idx];
 	};
 	d_current_mission_counter = 0;
 	__TRACE_1("Reshuffled side missions","d_side_missions_random")

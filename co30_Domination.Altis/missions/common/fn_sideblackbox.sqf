@@ -58,7 +58,6 @@ if (_createinf) then {
 private _ambush_spawned = false;
 private _delivered = false;
 private _last_carrier_pos = +_bb_pos;
-private _sm_mar_name = format ["d_XMISSIONM%1", d_cur_sm_idx + 1];
 
 while {!_delivered && {!d_sm_resolved}} do {
 	if (!isNull d_sm_bb_carrier) then {
@@ -108,6 +107,7 @@ while {!_delivered && {!d_sm_resolved}} do {
 			_bbox = [_last_carrier_pos] call _spawn_bbox;
 			d_sm_bb_carrier = objNull;
 			publicVariable "d_sm_bb_carrier";
+			private _sm_mar_name = format ["d_XMISSIONM%1", d_cur_sm_idx + 1];
 			if (markerPos _sm_mar_name isNotEqualTo [0, 0, 0]) then {
 				_sm_mar_name setMarkerPos _last_carrier_pos;
 			};

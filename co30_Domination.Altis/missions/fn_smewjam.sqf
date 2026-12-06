@@ -30,7 +30,7 @@ _pp_chrom ppEffectEnable true;
 _pp_chrom ppEffectAdjust [0.008, 0.008, true];
 _pp_chrom ppEffectCommit 0.8;
 
-while {(missionNamespace getVariable ["d_sm_ew_in_zone", false]) && {!isNil "d_sm_curptrigger" && {!(missionNamespace getVariable ["d_sm_ew_disabled", false])}}} do {
+while {(missionNamespace getVariable ["d_sm_ew_in_zone", false]) && {!isNil "d_sm_curptrigger" && {!(missionNamespace getVariable ["d_sm_ew_disabled", true])}}} do {
 	if (shownGPS) then {
 		showGPS false;
 	};

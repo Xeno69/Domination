@@ -13,5 +13,5 @@ if (_type == 0) exitWith {
 
 if (_type == 1) exitWith {
 	_pos params ["_jpos", "_jrad"];
-	d_sm_curptrigger = [_jpos, [_jrad, _jrad, 0, false, 500], ["ANYPLAYER", "PRESENT", true], ["player in thislist && {!(missionNamespace getVariable ['d_sm_ew_disabled', false])}", "d_sm_ew_in_zone = true; d_sm_curptrig_script = 0 spawn d_fnc_smewjam", "d_sm_ew_in_zone = false;"]] call d_fnc_createtriggerlocal;
+	d_sm_curptrigger = [_jpos, [_jrad, _jrad, 0, false, 500], ["ANYPLAYER", "PRESENT", true], ["player in thislist && {!(missionNamespace getVariable ['d_sm_ew_disabled', true])}", "d_sm_ew_in_zone = true; d_sm_curptrig_script = 0 spawn d_fnc_smewjam", "d_sm_ew_in_zone = false;"]] call d_fnc_createtriggerlocal;
 };

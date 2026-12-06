@@ -809,8 +809,8 @@
 <Japanese>ジャンプできません。次のジャンプまであと%1分%2秒待つ必要があります！！！</Japanese>
 <Original>You can not jump. You have to wait %1 minutes and %2 seconds for your next jump!!!</Original>
 <Russian>Вы не можете совершить прыжок. Ждите %1 минут %2 секунд для повторной попытки!!!</Russian>
-<Chinesesimp>你暂时不能跳伞。需要等待 %1 分钟后进行跳伞！！！</Chinesesimp>
-<Chinese>你暫時不能跳傘. 需要等待 %1 分鐘後進行跳傘‧</Chinese>
+<Chinesesimp>你暂时不能跳伞。需要等待 %1 分钟 %2 秒后才能再次跳伞！！！</Chinesesimp>
+<Chinese>你暫時不能跳傘。需要等待 %1 分鐘 %2 秒後才能再次跳傘！！！</Chinese>
 <French>Vous ne pouvez pas sauter. Vous devez attendre %1 minutes et %2 secondes pour votre prochain saut !!!</French>
 <German>Du kannst nicht springen. Du musst %1 Minuten und %2 Sekunden auf deinen nächsten Sprung warten!!!</German>
 <Czech>Nemůžete skočit. Na další skok musíte počkat %1 min. a %2 s!!!</Czech>
@@ -1966,7 +1966,7 @@
 <Original>Dist attached to surface: %1</Original>
 <Russian>Расстояние груза до земли: %1м</Russian>
 <Chinesesimp>表面附着距离: %1</Chinesesimp>
-<Chinese>吊掛車輛距離地面距離‧</Chinese>
+<Chinese>吊掛車輛距離地面距離：%1</Chinese>
 <French>Distance de cargaison au sol: %1m</French>
 <German>Abstand zur Oberfläche: %1</German>
 <Czech>Vzdál. připojení k povrchu: %1</Czech>
@@ -2203,8 +2203,8 @@
 <Japanese>MHQを再び展開/撤収するには%1秒待つ必要があります！</Japanese>
 <Original>Wait %1 seconds before you can deploy/undeploy the MHQ again!</Original>
 <Russian>Ждите %1 секунд прежде чем свернуть/развернуть КШМ снова!</Russian>
-<Chinesesimp>等几秒再重新 部署/取消部署 基地车（MHQ）！</Chinesesimp>
-<Chinese>等幾秒再重新 部署/取消部署 基地車!</Chinese>
+<Chinesesimp>请等待 %1 秒后再重新部署/取消部署基地车（MHQ）！</Chinesesimp>
+<Chinese>請等待 %1 秒後再重新部署/取消部署基地車（MHQ）！</Chinese>
 <French>Attendez %1 secondes avant de pouvoir déployer/annuler le déploiement du MHQ à nouveau!</French>
 <German>Warte %1 Sekunden, bevor du das MHQ erneut auf-/abbauen kannst!</German>
 <Czech>Počkejte %1 s, než budete moci MHQ znovu rozmístit/sbalit!</Czech>
@@ -2916,7 +2916,7 @@
 <Korean>%1 (전개완료)</Korean>
 <Japanese>%1 (展開済み)</Japanese>
 <Original>%1 (Deployed)</Original>
-<Russian>%2 (Развернута)</Russian>
+<Russian>%1 (Развернута)</Russian>
 <Chinesesimp>%1 (已展开)</Chinesesimp>
 <Chinese>%1 (已展開)</Chinese>
 <French>%1 (Deployé)</French>
@@ -4750,7 +4750,7 @@
 <Spanish>%2 desplazado cerca del objetivo principal (%1 metros), el combustible se le retira para evitar llegar cerca de la MP (Se volverá a llenar una vez hecho el objetivo principal)</Spanish>
 <Portuguese>%2 movido para fechar ao objetivo principal (%1 metros), o combustível sacou para impedir conseguindo para fechar ao MT (Will ser refilled uma vez o objetivo principal está fato)!</Portuguese>
 <Korean>%2 이(가) 주 목표 가까이 이동하였습니다 (%1 미터), MT로 너무 가까워지는 것을 방지하기위해 기름이 제거 되었습니다. (주 미션이 완수되면 다시 채워집니다)</Korean>
-<Japanese>%2が主目標の近くに移動しました( %2 m)、これ以上目標に接近するのを防ぐために燃料供給が停止されました!（主目標が攻略されると復活します）</Japanese>
+<Japanese>%2が主目標の近くに移動しました( %1 m)、これ以上目標に接近するのを防ぐために燃料供給が停止されました!（主目標が攻略されると復活します）</Japanese>
 <Original>%2 moved to close to the main target (%1 meters), fuel removed to prevent getting to close to the MT (Will be refilled once main target is done)!</Original>
 <Russian>%2 подъехала близко к главной цели (%1 метров), топливо слито. Будет восстановлено, когда главная цель будет захвачена!</Russian>
 <Chinesesimp>%2 已经移动到了主目标近处(%1 米)， 为了防止距离过近油料已为 0 ！(主目标任务完成后油料将恢复)</Chinesesimp>
@@ -5483,9 +5483,9 @@
 <Korean>양측 모두 %1 킬포인트를 달성하여, 양측다 %2 메인포인트를 획득하였습니다.</Korean>
 <Japanese>両チーム%1キルポイント。\n両チームに%2メインポイント追加</Japanese>
 <Original>Both teams have %1 kill points.\nBoth teams get %2 main points.</Original>
-<Russian>Обе команды имеют %1 очков за убийства.\n\n Обе команды получают %3 очков.</Russian>
-<Chinesesimp>主线任务完成,红蓝双方胜利并获得了 %1 击杀点数。\n双方都获得 %3 主攻点数。</Chinesesimp>
-<Chinese>主要目標完成,紅藍雙方勝利並獲得了 %1 擊殺點數.\n雙方都獲得 %3 主攻點數‧</Chinese>
+<Russian>Обе команды имеют %1 очков за убийства.\nОбе команды получают %2 основных очков.</Russian>
+<Chinesesimp>两支队伍均获得了 %1 击杀点数。\n双方都获得 %2 主攻点数。</Chinesesimp>
+<Chinese>兩支隊伍均獲得了 %1 擊殺點數。\n雙方都獲得 %2 主攻點數。</Chinese>
 <French>Les deux équipes ont %1 points de mort.n\Les deux équipes obtiennent %2 points principaux.</French>
 <German>Beide Teams haben %1 Kill-Punkte.\nBeide Teams erhalten %2 Hauptpunkte.</German>
 <Czech>Oba týmy mají %1 bodů za zabití.\nOba týmy dostávají %2 hlavních bodů.</Czech>
@@ -5634,7 +5634,7 @@
 <Spanish>%1 no desplegado...\n%2</Spanish>
 <Portuguese>%1 não despregado...\n%2</Portuguese>
 <Korean>%1이(가) 전개되지 않았습니다...\n%2</Korean>
-<Japanese>%1は展開されていません...</Japanese>
+<Japanese>%1は展開されていません...\n%2</Japanese>
 <Original>%1 not deployed...\n%2</Original>
 <Russian>%1 не развернута...\n%2</Russian>
 <Chinesesimp>%1 没有展开...\n%2</Chinesesimp>
@@ -5775,7 +5775,7 @@
 <Russian>Компас: %1 (%2)</Russian>
 <Chinesesimp>方向: %1 (%2)</Chinesesimp>
 <Chinese>方位: %1 (%2)</Chinese>
-<French>Direction: %1</French>
+<French>Direction : %1 (%2)</French>
 <German>Richtung: %1 (%2)</German>
 <Czech>Směr: %1 (%2)</Czech>
 <Italian>Direzione: %1 (%2)</Italian>
@@ -6010,7 +6010,7 @@
 <Korean>%1 이(가) %3 세력으로 재접속하였습니다. 이 유저는 과거 %2 세력이였습니다. 주의하십시오.</Korean>
 <Japanese>%1は%3チームに再接続しました。\n以前は%2チームでプレイしていました。気を付けて!!!</Japanese>
 <Original>%1 reconnected as %3 team member.\nHe played for the %2 team before, attention!!!</Original>
-<Russian>Игрок %1 перезашел за другую сторону. \n Он играл за команду %2, будьте внимательны!!!</Russian>
+<Russian>Игрок %1 перезашел за команду %3.\nРанее он играл за команду %2, будьте внимательны!!!</Russian>
 <Chinesesimp>%1 重新连接并成为 %3 小队成员。\n他之前在 %2 小队，请注意！！！</Chinesesimp>
 <Chinese>%1 重新連接並成為 %3 小隊成員.\n他之前在 %2 小隊,請注意!!!</Chinese>
 <French>%1 s'est reconnecté en tant que membre de l'équipe %3.\nIl a joué pour l'équipe %2 avant, attention!!!</French>
@@ -6707,7 +6707,7 @@
 <Korean>이미 %1 명의 AI가 귀관의 산하에 배치 되었습니다.</Korean>
 <Japanese>すでに%1人のAIユニットが配属されています!!!</Japanese>
 <Original>You have already %1 AI units under your control!</Original>
-<Russian>У вас достаточно ИИ бойцов под контролем!</Russian>
+<Russian>У вас уже под контролем %1 ИИ бойцов!</Russian>
 <Chinesesimp>你已经有 %1 个AI由你控制！</Chinesesimp>
 <Chinese>你已經有 %1 個AI由你控制!</Chinese>
 <French>Vous avez déjà %1 unités IA sous votre contrôle!</French>
@@ -8234,7 +8234,7 @@
 <English>Find and eliminate the local governor of %1</English>
 <Spanish>Encuentre y elimine al gobernador local de %1</Spanish>
 <Portuguese>Encontra e eliminar o governador local de %1</Portuguese>
-<Korean>지역관리를 찾아 사살하십시오.</Korean>
+<Korean>%1의 지역 관리를 찾아 사살하십시오.</Korean>
 <Japanese>%1の地方知事を探して排除しろ!</Japanese>
 <Original>Find and eliminate the local governor of %1</Original>
 <Russian>Найдите и уничтожьте губернатора города %1!</Russian>
@@ -8494,7 +8494,7 @@
 <Original>You get %1 extra life(s) and %2 points for reviving another player</Original>
 <Russian>Вы получаете %1 жизнь(и) и %2 (очк) за спасение брата по оружию</Russian>
 <Chinesesimp>你救治了其他玩家获得了奖励的 %1 条生命和 %2 点数</Chinesesimp>
-<Chinese>你救護了其他玩家獲得了獎勵的 % 1條生命和 %2 點數</Chinese>
+<Chinese>你救護了其他玩家獲得了獎勵的 %1 條生命和 %2 點數</Chinese>
 <French>Vous obtenez %1 vie(s) supplémentaire et %2 points pour avoir réanimer un autre joueur</French>
 <German>Du erhältst %1 Extraleben und %2 Punkte für die Wiederbelebung eines anderen Spielers</German>
 <Czech>Za oživení jiného hráče dostáváte %1 bonusový život/životy a %2 bodů</Czech>
@@ -8747,7 +8747,7 @@
 <Korean>플레이어 %1 이(가) 어드민 슬롯에 로그인 하지 않아 자동으로 킥되었습니다, ArmA Key: %2</Korean>
 <Japanese>%1 は管理スロットでログインしなかったため、自動的にキックされました。 ArmA Key: %2</Japanese>
 <Original>Player %1 was kicked automatically because he didn't log on in the admin slot, ArmA Key: %2</Original>
-<Russian>Игрок %1 автокикнут потому что занял барское место, ArmA Key: %3</Russian>
+<Russian>Игрок %1 автокикнут потому что занял барское место, ArmA Key: %2</Russian>
 <Chinesesimp>由于无法登陆管理员预留位置玩家 %1 被踢出了服务器，ArmA Key: %2</Chinesesimp>
 <Chinese>由於無法登陸管理員預留位置玩家 %1 被踢出了服務器, ArmA Key: %2</Chinese>
 <French>Le joueur %1 a été automatiquement éjecté pour ne pas se connecter en tant qu'administrateur, Clé ArmA: %2</French>
@@ -8764,7 +8764,7 @@
 <Korean>플레이어 %1 이(가) 치트 툴 사용으로 인해 자동으로 킥되었습니다, ArmA Key: %2</Korean>
 <Japanese>%1 はチートツールを使ったため、自動的にキックされました。 ArmA Key: %2</Japanese>
 <Original>Player %1 was kicked automatically because he uses cheat tools, ArmA Key: %2</Original>
-<Russian>Игрок %1 автокикнут из-за использования ЧИТОВ!, ArmA Key: %3</Russian>
+<Russian>Игрок %1 автокикнут из-за использования ЧИТОВ!, ArmA Key: %2</Russian>
 <Chinesesimp>玩家 %1 因为作弊被踢出了服务器，ArmA Key: %2</Chinesesimp>
 <Chinese>玩家 %1 因為作弊被踢出了服務器, ArmA Key: %2</Chinese>
 <French>Le joueur %1 a été kické automatiquement parce qu'il utilise des outils de triche, Clé ArmA : %2</French>
@@ -12502,7 +12502,7 @@
 <Spanish>%1 batería de artillería disponible</Spanish>
 <Portuguese>%1 artilharia disponível</Portuguese>
 <Korean>%1 포병대 대기중</Korean>
-<Japanese>砲兵待機中</Japanese>
+<Japanese>%1 砲兵待機中</Japanese>
 <Original>%1 artillery available</Original>
 <Russian>%1 артиллерия готова</Russian>
 <Chinesesimp>%1 有炮兵支援了</Chinesesimp>
@@ -12555,7 +12555,7 @@
 <Korean>효력사 %1발 발포, 착탄까지 %2초!</Korean>
 <Japanese>砲兵 第%1射発射、着弾まで%2秒...</Japanese>
 <Original>Artillery salvo %1 on the way, ETA %2 seconds...</Original>
-<Russian>Приблезительное Время Подлета Снаряда %2 секунд...</Russian>
+<Russian>Артиллерийский залп %1 в пути, подлетное время %2 секунд...</Russian>
 <Chinesesimp>炮火齐射 %1 已经发射，预计到达时间 %2 秒...</Chinesesimp>
 <Chinese>炮火齊射 %1 已經發射,預計到達時間 %2 秒...</Chinese>
 <French>Salve d'artillerie n%1 en route, ETA %2 secondes...</French>
@@ -12895,7 +12895,7 @@
 <Korean>%1 팀이 메인미션을 완수하였기에 %2 포인트를 얻었습니다.</Korean>
 <Japanese>%1チームは主目標を攻略。%2ポイントを獲得</Japanese>
 <Original>The %1 team solved the main target mission and gets %2 points.</Original>
-<Russian>Команда %1 захватила город и получает % очков.</Russian>
+<Russian>Команда %1 выполнила задачу в городе и получает %2 очков.</Russian>
 <Chinesesimp>%1 小队解决了主目标任务得到了 %2 点数。</Chinesesimp>
 <Chinese>%1 小隊解決了主目標任務得到了%2點數.</Chinese>
 <French>L'équipe %1 a résolu la mission cible principale et obtient %2 points.</French>
@@ -12912,7 +12912,7 @@
 <Korean>%1팀이 메인미션의 통신탑을 파괴하였기에 %2을 얻었습니다.</Korean>
 <Japanese>%1チームは主目標の電波塔を破壊。%2ポイントを獲得</Japanese>
 <Original>The %1 team destroyed the main target radio tower and gets %2 points.</Original>
-<Russian>Команда %1 уничтожила антенну в городе и получает % очков.</Russian>
+<Russian>Команда %1 уничтожила антенну в городе и получает %2 очков.</Russian>
 <Chinesesimp>%1 小队解决了主目标的通讯塔得到了 %2 点数。</Chinesesimp>
 <Chinese>%1 小隊解決了主目標的通訊塔得到了%2點數.</Chinese>
 <French>L'équipe %1 a détruit la tour radio cible principale et obtient %2 points.</French>
@@ -13085,7 +13085,7 @@
 <Russian>Внимание, запрашиваем %1 удар. %2 залпа по координатам %3!</Russian>
 <Chinesesimp>Crossroad, 请求 %1 支援打击。 %2 齐射，坐标 %3！</Chinesesimp>
 <Chinese>Crossroad, 請求 %1 支援打擊. %2 齊射坐標 %3!</Chinese>
-<French>Crossroad, Bombardement demandé, coordonnées% 3, type de munitions% 1, nombre de tirs% 2!</French>
+<French>Crossroad, bombardement %1 demandé. %2 salves aux coordonnées %3 !</French>
 <German>Crossroad, fordere %1-Schlag an. %2 Salven auf Gitter %3!</German>
 <Czech>Crossroad, žádáme o palbu %1. %2 salv na čtverec %3!</Czech>
 <Italian>Crossroad, richiediamo attacco %1. %2 salve sulla griglia %3!</Italian>
@@ -13150,7 +13150,7 @@
 <Korean>탄약상자 최대 생성수 (%1)에 도달하였습니다. 이용하고있는 탄약상자를 재사용하십시오.</Korean>
 <Japanese>弾薬箱の最大数（%1）が既にロードされています...投下された弾薬箱を拾い上げてください...</Japanese>
 <Original>Maximum number ammo boxes (%1) already loaded... Please pick up a dropped box...</Original>
-<Russian>Достигнуто максимальное количество ящиков на карте...соберите брошенные ящики...</Russian>
+<Russian>Максимальное количество ящиков с боеприпасами (%1) уже загружено... Соберите брошенные ящики...</Russian>
 <Chinesesimp>最大弹药箱数量 (%1) 已经装载。 请拾起掉下的箱子...</Chinesesimp>
 <Chinese>最大彈藥箱數量 (%1) 已經裝載. 請拾起掉下的箱子...</Chinese>
 <French>Nombre maximum de caisses de munitions (%1) déjà chargées... Veuillez ramasser une caisse larguée...</French>
@@ -13356,7 +13356,7 @@
 <Original>Domination action menus are available when you press the Teamswitch key (%1)\nTurn off 3D user markers with User key (%2) When empty no key is assigned\nPut in and take out earplugs with user markers with User key (%3) When empty no key is assigned</Original>
 <Russian>ДЛЯ ВКЛЮЧЕНИЯ МЕНЮ НАСТРОЕК НАЖМИТЕ (%1)\nTurn off 3D user markers with User key (%2) When empty no key is assigned\nPut in and take out earplugs with user markers with User key (%3) When empty no key is assigned</Russian>
 <Chinesesimp>按(%1)键打开游戏互动菜单！！！\n按(%2)键关闭3D用户标记，为空时没有分配按键！！！\n按(%3)键戴上或取下耳塞标记，为空时没有分配按键！！！</Chinesesimp>
-<Chinese>按(%1)鍵打開遊戲互動菜單</Chinese>
+<Chinese>按隊伍切換鍵（%1）打開 Domination 互動選單\n按自訂鍵（%2）關閉 3D 使用者標記（若為空則未指派按鍵）\n按自訂鍵（%3）戴上或取下耳塞（若為空則未指派按鍵）</Chinese>
 <French>Le menu Action de Domination est disponible en appuyant sur la touche (%1)\nDésactiver les marqueurs utilisateur 3D avec la touche Utilisateur (%2) Lorsqu'elle est vide, aucune touche n'est attribuée\nInsérez et retirez les bouchons d'oreille avec la touche Utilisateur (%3) Lorsqu'elle est vide, aucune clé n'est attribuée </French>
 <German>Die Domination-Aktionsmenüs sind verfügbar, wenn du die Teamwechsel-Taste (%1) drückst\nSchalte 3D-Benutzermarkierungen mit der Benutzertaste (%2) aus. Wenn leer, ist keine Taste zugewiesen\nGehörschutz einsetzen und herausnehmen mit der Benutzertaste (%3). Wenn leer, ist keine Taste zugewiesen</German>
 <Czech>Akční menu Domination jsou dostupná po stisku klávesy pro přepnutí týmu (%1)\n3D uživatelské značky vypnete uživatelskou klávesou (%2). Když je prázdná, není přiřazena žádná klávesa\nBerušky do uší nasadíte a vyndáte uživatelskou klávesou (%3). Když je prázdná, není přiřazena žádná klávesa</Czech>
@@ -15151,7 +15151,7 @@
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_1713">
 <English>You don't have enough points to request CAS. You need %2 points for CAS, your current score is %1</English>
-<Spanish>Usted no tiene suficientes puntos para solicitar CAS. Es necesario %2 puntos por dinero en efectivo, su puntuación actual es 1%</Spanish>
+<Spanish>No tienes suficientes puntos para solicitar CAS. Necesitas %2 puntos para CAS, tu puntuación actual es %1</Spanish>
 <Portuguese>Não tem bastantees pontos para pedir CAS. Precisa %2 pontos a favor CAS, vossa pontuação atual é %1</Portuguese>
 <Korean>CAS를 요청하기에 포인트가 부족합니다. CAS를 요청하기 위해서는 %2 포인트가 필요하며, 현재 %1 포인트 만큼 갖고있습니다.</Korean>
 <Japanese>航空支援をリクエストするのに十分なポイントがありません。 %2 ポイントが必要です。現在のスコアは %1 です</Japanese>
@@ -15576,7 +15576,7 @@
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_1740">
 <English>%1 was destroyed!!!</English>
-<Spanish>% 1 fue destruido !!!</Spanish>
+<Spanish>¡%1 fue destruido!</Spanish>
 <Portuguese>%1 foi destruído !!!</Portuguese>
 <Korean>%1 이(가) 파괴되었습니다!!!</Korean>
 <Japanese>%1は破壊されました!!!</Japanese>
@@ -20322,7 +20322,7 @@
 <Key ID="STR_DOM_MISSIONSTRING_2023">
 <English>No empty cargo positions in %1...</English>
 <Spanish>No hay posiciones de carga libres en %1...</Spanish>
-<Portuguese>Normal</Portuguese>
+<Portuguese>Não há posições de carga livres em %1...</Portuguese>
 <Korean>%1 화물 장소가 비어있지 않습니다...</Korean>
 <Japanese>%1に空いている積載位置がありません...</Japanese>
 <Original>No empty cargo positions in %1...</Original>
@@ -21393,7 +21393,7 @@
 <Key ID="STR_DOM_MISSIONSTRING_2067">
 <English>%1 has forgiven teamkilling! Don't do it again!</English>
 <Spanish>¡%1 ha perdonado el teamkill! ¡No lo vuelva a hacer!</Spanish>
-<Portuguese>Sim</Portuguese>
+<Portuguese>%1 perdoou o teamkill! Não faça isso novamente!</Portuguese>
 <Korean>%1 이(가) 팀킬을 용서 받았습니다! 다시 하지 마십시오!</Korean>
 <Japanese>%1がチームキルを許しました！二度としないでください！</Japanese>
 <Original>%1 has forgiven teamkilling! Don't do it again!</Original>
@@ -23890,21 +23890,21 @@
 <Hungarian>Ellentámadás %1 ellen: %2s</Hungarian>
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_2164">
-<English>Enemy counter-attack on %1 repelled! Target secured!</English>
-<Spanish>¡Contraataque enemigo en %1 repelido! ¡Objetivo asegurado!</Spanish>
-<Portuguese>Contra-ataque inimigo em %1 repelido! Alvo protegido!</Portuguese>
-<Korean>%1에서의 적 반격을 격퇴했습니다! 목표 확보!</Korean>
-<Japanese>%1 での敵の反撃を撃退しました！目標を確保！</Japanese>
-<Original>Enemy counter-attack on %1 repelled! Target secured!</Original>
-<Russian>Вражеская контратака на %1 отбита! Цель захвачена!</Russian>
-<Chinesesimp>敌军对 %1 的反击已被击退！目标已确保！</Chinesesimp>
-<Chinese>敵軍對 %1 的反擊已被擊退！目標已確保！</Chinese>
-<French>Contre-attaque ennemie sur %1 repoussée ! Objectif sécurisé !</French>
-<German>Feindliche Gegenoffensive auf %1 abgewehrt! Hauptziel gesichert!</German>
-<Czech>Nepřátelský protiútok na %1 odražen! Cíl zajištěn!</Czech>
-<Italian>Contrattacco nemico su %1 respinto! Obiettivo messo in sicurezza!</Italian>
-<Polish>Wrogi kontratak na %1 odparty! Cel zabezpieczony!</Polish>
-<Hungarian>A(z) %1 elleni ellenséges ellentámadás visszaverve! Célpont biztosítva!</Hungarian>
+<English>Enemy counter-attack on %1 repelled! Clear any remaining enemy forces to secure the target!</English>
+<Spanish>¡Contraataque enemigo en %1 repelido! ¡Elimina las fuerzas enemigas restantes para asegurar el objetivo!</Spanish>
+<Portuguese>Contra-ataque inimigo em %1 repelido! Elimine quaisquer forças inimigas restantes para assegurar o alvo!</Portuguese>
+<Korean>%1에서의 적 반격을 격퇴했습니다! 남은 적군을 소탕하여 목표를 확보하십시오!</Korean>
+<Japanese>%1 での敵の反撃を撃退しました！残存する敵部隊を掃討し、目標を確保せよ！</Japanese>
+<Original>Enemy counter-attack on %1 repelled! Clear any remaining enemy forces to secure the target!</Original>
+<Russian>Вражеская контратака на %1 отбита! Уничтожьте оставшиеся силы противника, чтобы захватить цель!</Russian>
+<Chinesesimp>敌军对 %1 的反击已被击退！清除剩余敌军以确保目标安全！</Chinesesimp>
+<Chinese>敵軍對 %1 的反擊已被擊退！清除剩餘敵軍以確保目標安全！</Chinese>
+<French>Contre-attaque ennemie sur %1 repoussée ! Éliminez les forces ennemies restantes pour sécuriser l'objectif !</French>
+<German>Feindliche Gegenoffensive auf %1 abgewehrt! Beseitige verbleibende Feindkräfte, um das Hauptziel zu sichern!</German>
+<Czech>Nepřátelský protiútok na %1 odražen! Zlikvidujte zbývající nepřátelské síly k zajištění cíle!</Czech>
+<Italian>Contrattacco nemico su %1 respinto! Elimina le forze nemiche rimanenti per mettere in sicurezza l'obiettivo!</Italian>
+<Polish>Wrogi kontratak na %1 odparty! Zlikwiduj pozostałe siły wroga, aby zabezpieczyć cel!</Polish>
+<Hungarian>A(z) %1 elleni ellenséges ellentámadás visszaverve! Semmisítsd meg a megmaradt ellenséges erőket a célpont biztosításához!</Hungarian>
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_2165">
 <English>Enemy forces recaptured a camp in %1! Retake all camps to hold off the counter-attack!</English>
@@ -23926,17 +23926,17 @@
 <Key ID="STR_DOM_MISSIONSTRING_2166">
 <English>Cruise missile strikes:</English>
 <German>Cruise-Missile-Angriffe:</German>
-<Spanish>Ataque de misiles de crucero:</Spanish>
-<Portuguese>Ataque de mísseis de cruzeiro:</Portuguese>
-<French>Attaque de missiles de croisière :</French>
+<Spanish>Ataques de misiles de crucero:</Spanish>
+<Portuguese>Ataques de mísseis de cruzeiro:</Portuguese>
+<French>Attaques de missiles de croisière :</French>
 <Russian>Удары крылатыми ракетами:</Russian>
 <Italian>Attacchi di missili da crociera:</Italian>
-<Czech>Útoky cruise raket:</Czech>
+<Czech>Útoky řízenými střelami:</Czech>
 <Polish>Ataki pocisków manewrujących:</Polish>
-<Hungarian>Cirkutáló rakéta csapások:</Hungarian>
+<Hungarian>Cirkálórakéta-csapások:</Hungarian>
 <Chinesesimp>巡航导弹袭击：</Chinesesimp>
 <Chinese>巡航飛彈襲擊：</Chinese>
-<Japanese>巡航ミ사일攻撃：</Japanese>
+<Japanese>巡航ミサイル攻撃：</Japanese>
 <Korean>순항 미사일 공격:</Korean>
 <Original>Cruise missile strikes:</Original>
 </Key>
@@ -23948,12 +23948,12 @@
 <French>ALERTE ! Missile de croisière en approche près de %1 ! Impact dans environ %2 secondes !</French>
 <Russian>ТРЕВОГА! Вражеская крылатая ракета приближается в районе %1! Попадание примерно через %2 секунд!</Russian>
 <Italian>ALLARME! Missile da crociera in avvicinamento vicino a %1! Impatto in circa %2 secondi!</Italian>
-<Czech>POPLACH! Nepřátelská cruise raketa se blíží poblíž %1! Dopad za přibližně %2 vteřin!</Czech>
+<Czech>POPLACH! Nepřátelská řízená střela se blíží poblíž %1! Dopad za přibližně %2 vteřin!</Czech>
 <Polish>ALARM! Wrogi pocisk manewrujący zbliża się w pobliżu %1! Uderzenie za około %2 sekund!</Polish>
-<Hungarian>RIADÓ! Ellenséges cirkutáló rakéta közeledik %1 közelében! Becsapódás kb. %2 másodperc múlva!</Hungarian>
+<Hungarian>RIADÓ! Ellenséges cirkálórakéta közeledik %1 közelében! Becsapódás kb. %2 másodperc múlva!</Hungarian>
 <Chinesesimp>警报！敌方巡航导弹正在靠近 %1！约 %2 秒后命中！</Chinesesimp>
 <Chinese>警報！敵方巡航飛彈正在靠近 %1！約 %2 秒後命中！</Chinese>
-<Japanese>警報！%1 付近を巡航ミ사일が接近中！約 %2 秒後に着弾！</Japanese>
+<Japanese>警報！%1 付近に巡航ミサイルが接近中！約 %2 秒後に着弾！</Japanese>
 <Korean>경보! %1 인근에서 적 순항 미사일이 접근 중! 약 %2초 후 충돌!</Korean>
 <Original>ALERT! Cruise missile inbound near %1! Impact in approximately %2 seconds!</Original>
 </Key>

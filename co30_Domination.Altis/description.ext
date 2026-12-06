@@ -331,6 +331,8 @@ class CfgRemoteExec {
 		class d_fnc_createrpoint {allowedTargets = 2;};
 		class d_fnc_smmsg {allowedTargets = 1;};
 		class d_fnc_mtcounterattackclient {allowedTargets = 1;};
+		class d_fnc_headshot_notify {allowedTargets = 1;};
+		class d_fnc_unitgesture {allowedTargets = 2;};
 #ifdef __TT__
 		class d_fnc_plcheckkillblufor {allowedTargets = 2;};
 		class d_fnc_plcheckkillopfor {allowedTargets = 2;};
