@@ -645,6 +645,13 @@ class Params {
 		default = 1;
 		texts[] = {"$STR_DOM_MISSIONSTRING_2159","$STR_DOM_MISSIONSTRING_2160","$STR_DOM_MISSIONSTRING_2161"};
 	};
+
+	class d_cruisestrike {
+		title = "$STR_DOM_MISSIONSTRING_2166";
+		values[] = {0,1,2};
+		default = 1;
+		texts[] = {"$STR_DOM_MISSIONSTRING_2159","$STR_DOM_MISSIONSTRING_2168","$STR_DOM_MISSIONSTRING_2169"};
+	};
 	
 	class d_with_ranked {
 		title = "$STR_DOM_MISSIONSTRING_1112";

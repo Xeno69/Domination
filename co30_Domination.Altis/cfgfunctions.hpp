@@ -682,6 +682,7 @@ class cfgFunctions {
 			addc(serverinit);
 			addc(lastchance);
 			addc(mtcounterattack);
+			addc(cruisestrike);
 			addc(aboxcreate);
 			addc(highbunker);
 			addc(checkintersects);

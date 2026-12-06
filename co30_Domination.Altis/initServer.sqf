@@ -193,4 +193,7 @@ if (isDedicated) then {
 };
 #endif
 
+// Cruise missile strikes on player vehicles near the main target (config: mission parameter d_cruisestrike)
+0 spawn d_fnc_cruisestrike;
+
 diag_log [diag_frameno, diag_ticktime, time, "MPF initServer.sqf processed"];

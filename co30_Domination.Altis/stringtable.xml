@@ -23923,6 +23923,74 @@
 <Polish>Siły wroga odbiły obóz w %1! Odbij wszystkie obozy, aby odeprzeć kontratak!</Polish>
 <Hungarian>Az ellenséges erők visszafoglaltak egy tábort %1 területén! Foglaljátok vissza az összes tábort az ellentámadás visszaveréséhez!</Hungarian>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2166">
+<English>Cruise missile strikes:</English>
+<German>Cruise-Missile-Angriffe:</German>
+<Spanish>Ataque de misiles de crucero:</Spanish>
+<Portuguese>Ataque de mísseis de cruzeiro:</Portuguese>
+<French>Attaque de missiles de croisière :</French>
+<Russian>Удары крылатыми ракетами:</Russian>
+<Italian>Attacchi di missili da crociera:</Italian>
+<Czech>Útoky cruise raket:</Czech>
+<Polish>Ataki pocisków manewrujących:</Polish>
+<Hungarian>Cirkutáló rakéta csapások:</Hungarian>
+<Chinesesimp>巡航导弹袭击：</Chinesesimp>
+<Chinese>巡航飛彈襲擊：</Chinese>
+<Japanese>巡航ミ사일攻撃：</Japanese>
+<Korean>순항 미사일 공격:</Korean>
+<Original>Cruise missile strikes:</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2167">
+<English>ALERT! Cruise missile inbound near %1! Impact in approximately %2 seconds!</English>
+<German>ALARM! Feindliche Cruise Missile im Anflug in der Nähe von %1! Einschlag in etwa %2 Sekunden!</German>
+<Spanish>¡ALERTA! ¡Misil de crucero en camino cerca de %1! ¡Impacto en aproximadamente %2 segundos!</Spanish>
+<Portuguese>ALERTA! Míssil de cruzeiro se aproximando perto de %1! Impacto em aproximadamente %2 segundos!</Portuguese>
+<French>ALERTE ! Missile de croisière en approche près de %1 ! Impact dans environ %2 secondes !</French>
+<Russian>ТРЕВОГА! Вражеская крылатая ракета приближается в районе %1! Попадание примерно через %2 секунд!</Russian>
+<Italian>ALLARME! Missile da crociera in avvicinamento vicino a %1! Impatto in circa %2 secondi!</Italian>
+<Czech>POPLACH! Nepřátelská cruise raketa se blíží poblíž %1! Dopad za přibližně %2 vteřin!</Czech>
+<Polish>ALARM! Wrogi pocisk manewrujący zbliża się w pobliżu %1! Uderzenie za około %2 sekund!</Polish>
+<Hungarian>RIADÓ! Ellenséges cirkutáló rakéta közeledik %1 közelében! Becsapódás kb. %2 másodperc múlva!</Hungarian>
+<Chinesesimp>警报！敌方巡航导弹正在靠近 %1！约 %2 秒后命中！</Chinesesimp>
+<Chinese>警報！敵方巡航飛彈正在靠近 %1！約 %2 秒後命中！</Chinese>
+<Japanese>警報！%1 付近を巡航ミ사일が接近中！約 %2 秒後に着弾！</Japanese>
+<Korean>경보! %1 인근에서 적 순항 미사일이 접근 중! 약 %2초 후 충돌!</Korean>
+<Original>ALERT! Cruise missile inbound near %1! Impact in approximately %2 seconds!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2168">
+<English>Rare (every 20-35 min)</English>
+<German>Selten (alle 20-35 Min.)</German>
+<Spanish>Raro (cada 20-35 min)</Spanish>
+<Portuguese>Raro (a cada 20-35 min)</Portuguese>
+<French>Rare (toutes les 20-35 min)</French>
+<Russian>Редко (каждые 20-35 мин)</Russian>
+<Italian>Raro (ogni 20-35 min)</Italian>
+<Czech>Vzácné (každých 20-35 min)</Czech>
+<Polish>Rzadko (co 20-35 min)</Polish>
+<Hungarian>Ritkán (20-35 percenként)</Hungarian>
+<Chinesesimp>罕见（每 20-35 分钟）</Chinesesimp>
+<Chinese>罕見（每 20-35 分鐘）</Chinese>
+<Japanese>稀（20～35分ごと）</Japanese>
+<Korean>드물게 (20-35분마다)</Korean>
+<Original>Rare (every 20-35 min)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2169">
+<English>Regular (every 10-20 min)</English>
+<German>Regelmäßig (alle 10-20 Min.)</German>
+<Spanish>Regular (cada 10-20 min)</Spanish>
+<Portuguese>Regular (a cada 10-20 min)</Portuguese>
+<French>Régulier (toutes les 10-20 min)</French>
+<Russian>Регулярно (каждые 10-20 мин)</Russian>
+<Italian>Regolare (ogni 10-20 min)</Italian>
+<Czech>Pravidelné (každých 10-20 min)</Czech>
+<Polish>Regularnie (co 10-20 min)</Polish>
+<Hungarian>Rendszeresen (10-20 percenként)</Hungarian>
+<Chinesesimp>定期（每 10-20 分钟）</Chinesesimp>
+<Chinese>定期（每 10-20 分鐘）</Chinese>
+<Japanese>通常（10～20分ごと）</Japanese>
+<Korean>일반 (10-20분마다)</Korean>
+<Original>Regular (every 10-20 min)</Original>
+</Key>
 </Container>
 </Package>
 </Project>
