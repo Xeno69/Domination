@@ -132,7 +132,7 @@ class D_ATCRadarDialog {
 			idc = -1;
 			x = ATC_X + (safeZoneW * 0.008);
 			y = ATC_Y + (safeZoneH * 0.002);
-			w = ATC_W * 0.17;
+			w = ATC_W * 0.165;
 			h = ATC_HDR_H - (safeZoneH * 0.004);
 			font = "PuristaSemibold";
 			sizeEx = ATC_FONT_L;
@@ -142,23 +142,31 @@ class D_ATCRadarDialog {
 		};
 		class ZoomStatusTxt: RscText {
 			idc = 7807;
-			x = ATC_X + ATC_W * 0.18;
+			x = ATC_X + ATC_W * 0.180;
 			y = ATC_Y + (safeZoneH * 0.006);
-			w = ATC_W * 0.14;
+			w = ATC_W * 0.155;
 			h = ATC_HDR_H - (safeZoneH * 0.012);
 			style = ST_CENTER;
 			font = "PuristaSemibold";
-			sizeEx = ATC_FONT_S;
+			sizeEx = ATC_FONT_M;
 			shadow = 0;
-			colorText[] = {0.54, 0.86, 1.0, 1};
-			colorBackground[] = __D_BG_CARD;
+			colorText[] = {0.72, 0.95, 1.0, 1};
+			colorBackground[] = {0.025, 0.060, 0.095, 0.96};
 			text = "ZOOM 1.0x";
+		};
+		class ZoomStatusFrame: RscFrame {
+			idc = -1;
+			x = ATC_X + ATC_W * 0.180;
+			y = ATC_Y + (safeZoneH * 0.006);
+			w = ATC_W * 0.155;
+			h = ATC_HDR_H - (safeZoneH * 0.012);
+			colorText[] = {0.38, 0.78, 1.0, 0.92};
 		};
 		class OperatorStatusTxt: RscText {
 			idc = 7801;
-			x = ATC_X + ATC_W * 0.33;
+			x = ATC_X + ATC_W * 0.345;
 			y = ATC_Y + (safeZoneH * 0.002);
-			w = ATC_W * 0.20;
+			w = ATC_W * 0.185;
 			h = ATC_HDR_H - (safeZoneH * 0.004);
 			font = "PuristaSemibold";
 			sizeEx = ATC_FONT_M;

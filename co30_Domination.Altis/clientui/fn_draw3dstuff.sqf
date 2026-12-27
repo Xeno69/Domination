@@ -132,9 +132,7 @@ if (d_cur_tgt_pos isNotEqualTo [] && {d_currentcamps isNotEqualTo []}) then {
 					"\A3\Ui_f\data\IGUI\Cfg\HoldActions\progress\progress_24_ca.paa"
 				};
 				if (d_force_isstreamfriendlyui != 1) then {
-					private _basePos = ASLToAGL (visiblePositionASL _x);
-					_drawPos = _basePos vectorAdd [0, 0, 7.0 + (_distp * 0.04)];
-					drawLine3D [_basePos vectorAdd [0, 0, 0.5], _drawPos vectorAdd [0, 0, -0.8], [_col # 0, _col # 1, _col # 2, _alpha * 0.72], 3];
+					_drawPos = ASLToAGL ((visiblePositionASL _x) vectorAdd [0, 0, 7.0 + (_distp * 0.04)]);
 					drawIcon3D [_ico, _col, _drawPos, _icoSize, _icoSize, 0, _campLbl, 1, _txtSize, "RobotoCondensedBold"];
 				};
 			};

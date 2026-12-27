@@ -7,53 +7,68 @@ class d_TransferScoreDialog {
 	class controlsBackground {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
-		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1872);
+		__DDIALOG_BGN($STR_DOM_MISSIONSTRING_1872);
 		class LeftCard: D_RscCardBG {
-			x = 0.05; y = 0.09;
-			w = 0.31; h = 0.80;
+			x = "0.060 * safezoneW + safezoneX";
+			y = "0.100 * safezoneH + safezoneY";
+			w = "0.310 * safezoneW";
+			h = "0.820 * safezoneH";
 		};
 		class LeftFrame: D_RscFrame {
-			x = 0.05; y = 0.09;
-			w = 0.31; h = 0.80;
+			x = "0.060 * safezoneW + safezoneX";
+			y = "0.100 * safezoneH + safezoneY";
+			w = "0.310 * safezoneW";
+			h = "0.820 * safezoneH";
 		};
 		class RightCard: D_RscCardBG {
-			x = 0.38; y = 0.09;
-			w = 0.57; h = 0.80;
+			x = "0.386 * safezoneW + safezoneX";
+			y = "0.100 * safezoneH + safezoneY";
+			w = "0.554 * safezoneW";
+			h = "0.820 * safezoneH";
 		};
 		class RightFrame: D_RscFrame {
-			x = 0.38; y = 0.09;
-			w = 0.57; h = 0.80;
+			x = "0.386 * safezoneW + safezoneX";
+			y = "0.100 * safezoneH + safezoneY";
+			w = "0.554 * safezoneW";
+			h = "0.820 * safezoneH";
 		};
 	};
 	class controls {
-		__CANCELCLOSEB(-1);
+		__CANCELCLOSEB3(-1);
 		class SelectPlayerComboCaption: D_RscSectionHeader {
-			x = 0.08; y = 0.11;
-			w = 0.25; h = 0.042;
-			sizeEx = 0.032;
+			x = "0.080 * safezoneW + safezoneX";
+			y = "0.126 * safezoneH + safezoneY";
+			w = "0.270 * safezoneW";
+			h = "0.044 * safezoneH";
+			sizeEx = "0.026 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1220";
 		};
 		class UnitsCombo: RscUIComboBox {
 			idc = 1001;
-			x = 0.08; y = 0.165;
-			w = 0.25; h = 0.04;
-			sizeEx = 0.032;
+			x = "0.080 * safezoneW + safezoneX";
+			y = "0.184 * safezoneH + safezoneY";
+			w = "0.270 * safezoneW";
+			h = "0.044 * safezoneH";
+			sizeEx = "0.026 * safezoneH";
 		};
 		class ExecTransferButton: D_RscButtonPrimary {
 			idc = 1007;
 			style = 2;
 			text = "$STR_DOM_MISSIONSTRING_1873"; 
 			action = "if (d_transscore > 0) then {0 spawn d_fnc_tranfserscoremsgdialog} else {closeDialog 0}";
-			x = 0.68; y = 0.79; w = 0.24;
+			x = "0.660 * safezoneW + safezoneX";
+			y = "0.828 * safezoneH + safezoneY";
+			w = "0.250 * safezoneW";
+			h = "0.054 * safezoneH";
 		};
 		class AmmountSlider {
 			idc = 1008; 
 			type = CT_SLIDER; 
 			style = 1024; 
-			x = 0.45; 
-			y = 0.4; 
-			w = 0.38; 
-			h = 0.03; 
+			x = "0.470 * safezoneW + safezoneX"; 
+			y = "0.440 * safezoneH + safezoneY"; 
+			w = "0.380 * safezoneW"; 
+			h = "0.036 * safezoneH"; 
 			color[] = {0.72, 0.80, 0.88, 0.90}; 
 			coloractive[] = __D_ACCENT_RGB;
 			onSliderPosChanged = "_this call d_fnc_tsdsliderposchanged";
@@ -61,48 +76,51 @@ class d_TransferScoreDialog {
 		class LeftText: D_RscLabel {
 			idc = 1020;
 			style = ST_RIGHT;
-			sizeEx = 0.032;
-			x = 0.39; y = 0.392; w = 0.055; h = 0.032;
+			sizeEx = "0.026 * safezoneH";
+			x = "0.400 * safezoneW + safezoneX";
+			y = "0.436 * safezoneH + safezoneY";
+			w = "0.062 * safezoneW";
+			h = "0.040 * safezoneH";
 			text = "";
 		};
 		class RightText: LeftText {
 			idc = 1021;
 			style = ST_LEFT;
-			x = 0.835;
+			x = "0.858 * safezoneW + safezoneX";
 		};
 		class CurrentScoreCaption: D_RscLabel {
-			x = 0.45;
-			y = 0.16;
-			w = 0.24;
-			h = 0.06;
-			sizeEx = 0.038;
+			x = "0.430 * safezoneW + safezoneX";
+			y = "0.180 * safezoneH + safezoneY";
+			w = "0.260 * safezoneW";
+			h = "0.054 * safezoneH";
+			sizeEx = "0.030 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1874";
 		};
 		class CurrentScoreText: D_RscValue {
 			idc = 1009;
-			x = 0.70;
-			y = 0.16;
-			w = 0.22;
-			h = 0.06;
-			sizeEx = 0.038;
+			x = "0.700 * safezoneW + safezoneX";
+			y = "0.180 * safezoneH + safezoneY";
+			w = "0.210 * safezoneW";
+			h = "0.054 * safezoneH";
+			sizeEx = "0.030 * safezoneH";
 			text = "";
 		};
 		class NewScoreCaption: CurrentScoreCaption {
-			y = 0.23;
+			y = "0.256 * safezoneH + safezoneY";
 			text = "$STR_DOM_MISSIONSTRING_1875";
 		};
 		class NewScoreText: CurrentScoreText {
 			idc = 1010;
-			y = 0.23;
+			y = "0.256 * safezoneH + safezoneY";
 			text = "";
 		};
 		class TransferScoreCaption: CurrentScoreCaption {
-			y = 0.50;
+			y = "0.540 * safezoneH + safezoneY";
 			text = "$STR_DOM_MISSIONSTRING_1876";
 		};
 		class TransferScoreText: CurrentScoreText {
 			idc = 1011;
-			y = 0.50;
+			y = "0.540 * safezoneH + safezoneY";
 			text = "";
 		};
 	};

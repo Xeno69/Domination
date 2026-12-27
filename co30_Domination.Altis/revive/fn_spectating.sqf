@@ -48,14 +48,12 @@ private _disp = uiNamespace getVariable "xr_SpectDlg";
 #define __dspctrl(ctrlid) (_disp displayCtrl ctrlid)
 #define __spectdlg1006e ((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006)
 if (!_withresp) then {
-	__dspctrl(1020) ctrlShow false;
-	__dspctrl(1021) ctrlShow false;
-	__dspctrl(1005) ctrlShow false;
-	__dspctrl(1006) ctrlShow false;
+	{__dspctrl(_x) ctrlShow false} forEach [1020, 1021, 1005, 1006, 1025, 1026, 1027, 1028];
 } else {
+	xr_u_ott = -1;
 	if (xr_respawn_available) then {
 		__spectdlg1006e ctrlSetText (localize "STR_DOM_MISSIONSTRING_922");
-		__spectdlg1006e ctrlSetTextColor [1,1,0,1];
+		__spectdlg1006e ctrlSetTextColor [0.32, 0.96, 0.50, 1];
 		__spectdlg1006e ctrlCommit 0;
 	};
 };
@@ -147,6 +145,7 @@ if (!xr_pl_no_lifes) then {
 	camUseNVG false;
 	call xr_fnc_nearplayercheckui;
 } else {
+	{__dspctrl(_x) ctrlShow false} forEach [9994, 9995, 9996, 9997, 9998, 9999];
 	__dspctrl(9998) ctrlEnable false;
 	__dspctrl(9998) ctrlSetText "";
 	__dspctrl(100102) ctrlEnable false;

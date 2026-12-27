@@ -40,6 +40,14 @@ private _fnc_showMtHint = {
 	} else {
 		hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t>", format [localize "STR_DOM_MISSIONSTRING_204", _tgtName]];
 	};
+	if (!isNil "d_mt_hint_clear_handle" && {!scriptDone d_mt_hint_clear_handle}) then {
+		terminate d_mt_hint_clear_handle;
+	};
+	d_mt_hint_clear_handle = [[8, 10] select _isFort] spawn {
+		scriptName "spawn_mt_hint_clear";
+		sleep (_this # 0);
+		hintSilent "";
+	};
 };
 
 if (!d_still_in_intro) then {

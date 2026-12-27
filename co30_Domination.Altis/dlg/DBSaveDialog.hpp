@@ -7,29 +7,37 @@ class D_DBSaveDialog {
 	class controlsBackground {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
-		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1746);
+		__DDIALOG_BGN($STR_DOM_MISSIONSTRING_1746);
 		class SaveCard: D_RscCardBG {
-			x = 0.05; y = 0.08;
-			w = 0.90; h = 0.85;
+			x = "0.100 * safezoneW + safezoneX";
+			y = "0.095 * safezoneH + safezoneY";
+			w = "0.800 * safezoneW";
+			h = "0.830 * safezoneH";
 		};
 		class SaveFrame: D_RscFrame {
-			x = 0.05; y = 0.08;
-			w = 0.90; h = 0.85;
+			x = "0.100 * safezoneW + safezoneX";
+			y = "0.095 * safezoneH + safezoneY";
+			w = "0.800 * safezoneW";
+			h = "0.830 * safezoneH";
 		};
 	};
 	class controls {
-		__CANCELCLOSEB(-1);
+		__CANCELCLOSEB3(-1);
 		class SaveNameCaption: D_RscSectionHeader {
-			x = 0.08; y = 0.11;
-			w = 0.84; h = 0.06;
-			sizeEx = 0.044;
+			x = "0.125 * safezoneW + safezoneX";
+			y = "0.120 * safezoneH + safezoneY";
+			w = "0.750 * safezoneW";
+			h = "0.048 * safezoneH";
+			sizeEx = "0.030 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1747";
 		};
 		class EditBox: D_RscEdit {
 			idc = 100;
-			x = 0.08; y = 0.20;
-			w = 0.60; h = 0.09;
-			sizeEx = 0.055;
+			x = "0.125 * safezoneW + safezoneX";
+			y = "0.184 * safezoneH + safezoneY";
+			w = "0.520 * safezoneW";
+			h = "0.064 * safezoneH";
+			sizeEx = "0.036 * safezoneH";
 			text = "";
 			OnKeyDown = "if (ctrlText ((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 100) != '') then {((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 101) ctrlEnable true} else {((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 101) ctrlEnable false}";
 			default = true;
@@ -39,17 +47,26 @@ class D_DBSaveDialog {
 			style = 2;
 			text = "$STR_DOM_MISSIONSTRING_1748"; 
 			action = "[ctrlText ((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 100), player] remoteExec ['d_fnc_saveprogress2db', 2];closeDialog 0";
-			x = 0.71; y = 0.21; w = 0.21; h = 0.07;
+			x = "0.665 * safezoneW + safezoneX";
+			y = "0.184 * safezoneH + safezoneY";
+			w = "0.210 * safezoneW";
+			h = "0.064 * safezoneH";
 		};
 		class SavedNamesCaption: D_RscSectionHeader {
-			x = 0.08; y = 0.33; w = 0.60; h = 0.05;
-			sizeEx = 0.034;
+			x = "0.125 * safezoneW + safezoneX";
+			y = "0.282 * safezoneH + safezoneY";
+			w = "0.750 * safezoneW";
+			h = "0.044 * safezoneH";
+			sizeEx = "0.026 * safezoneH";
 			text = "Saved games in database";
 		};
 		class SavedNames: D_RscListBox {
 			idc = 102;
-			x = 0.08; y = 0.40;
-			w = 0.60; h = 0.50;
+			x = "0.125 * safezoneW + safezoneX";
+			y = "0.338 * safezoneH + safezoneY";
+			w = "0.750 * safezoneW";
+			h = "0.560 * safezoneH";
+			sizeEx = "0.028 * safezoneH";
 			onLBSelChanged = "_this call d_fnc_dbsave_lbchanged";
 		};
 	};

@@ -7,66 +7,85 @@ class D_MarkArtilleryDialog {
 	class controlsBackground {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
-		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1524);
+		__DDIALOG_BGN($STR_DOM_MISSIONSTRING_1524);
 		class MapFrame: D_RscFrame {
-			x = 0.03; y = 0.07;
-			w = 0.62; h = 0.85;
+			x = "0.022 * safezoneW + safezoneX";
+			y = "0.076 * safezoneH + safezoneY";
+			w = "0.650 * safezoneW";
+			h = "0.874 * safezoneH";
 		};
 		class ArtyPanelCard: D_RscCardBG {
-			x = 0.665; y = 0.07;
-			w = 0.32; h = 0.85;
+			x = "0.684 * safezoneW + safezoneX";
+			y = "0.076 * safezoneH + safezoneY";
+			w = "0.294 * safezoneW";
+			h = "0.874 * safezoneH";
 		};
 		class ArtyPanelFrame: D_RscFrame {
-			x = 0.665; y = 0.07;
-			w = 0.32; h = 0.85;
+			x = "0.684 * safezoneW + safezoneX";
+			y = "0.076 * safezoneH + safezoneY";
+			w = "0.294 * safezoneW";
+			h = "0.874 * safezoneH";
 		};
 	};
 	class controls {
 		class SalvosText: D_RscSectionHeader {
 			idc = 11009;
-			x = 0.68; y = 0.44;
-			w = 0.29; h = 0.042;
-			sizeEx = 0.03;
+			x = "0.700 * safezoneW + safezoneX";
+			y = "0.400 * safezoneH + safezoneY";
+			w = "0.262 * safezoneW";
+			h = "0.042 * safezoneH";
+			sizeEx = "0.026 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1243";
 		};
-		class FireSeriesCombo:RscUIComboBox {
+		class FireSeriesCombo: RscUIComboBox {
 			idc = 889;
-			x = 0.68; y = 0.50;
-			w = 0.29; h = 0.038;
-			sizeEx = 0.032;
-		};		
-		class ArtyTypeCombo:FireSeriesCombo {
+			x = "0.700 * safezoneW + safezoneX";
+			y = "0.456 * safezoneH + safezoneY";
+			w = "0.262 * safezoneW";
+			h = "0.042 * safezoneH";
+			sizeEx = "0.026 * safezoneH";
+		};
+		class ArtyTypeCombo: FireSeriesCombo {
 			idc = 888;
-			y = 0.185;
+			y = "0.184 * safezoneH + safezoneY";
 			onLBSelChanged = "[_this] call d_fnc_artytypeselchanged2";
 		};
 		class ETA_text: D_RscValue {
 			idc = 900;
 			text = "$STR_DOM_MISSIONSTRING_1458";
-			x = 0.68; y = 0.60;
-			w = 0.29; h = 0.06;
-			sizeEx = 0.032;
+			x = "0.700 * safezoneW + safezoneX";
+			y = "0.560 * safezoneH + safezoneY";
+			w = "0.262 * safezoneW";
+			h = "0.052 * safezoneH";
+			sizeEx = "0.028 * safezoneH";
 		};
 		class ArtyRequestButton: D_RscButtonDanger {
 			idc = 890;
 			style = 2;
 			text = "$STR_DOM_MISSIONSTRING_1244b";
 			action = "call d_fnc_firearty2;closeDialog 0";
-			x = 0.68; y = 0.70; w = 0.29;
+			x = "0.700 * safezoneW + safezoneX";
+			y = "0.878 * safezoneH + safezoneY";
+			w = "0.262 * safezoneW";
+			h = "0.052 * safezoneH";
 		};
 		class Ordnance: D_RscSectionHeader {
-			x = 0.68; y = 0.125;
-			w = 0.29; h = 0.042;
-			sizeEx = 0.03;
+			x = "0.700 * safezoneW + safezoneX";
+			y = "0.128 * safezoneH + safezoneY";
+			w = "0.262 * safezoneW";
+			h = "0.042 * safezoneH";
+			sizeEx = "0.026 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1245";
 		};
 		class Map: D_RscMapControl {
 			idc = 11111;
 			colorBackground[] = {0.9, 0.9, 0.9, 0.9};
-			x = 0.03; y = 0.07;
-			w = 0.62; h = 0.85;
+			x = "0.022 * safezoneW + safezoneX";
+			y = "0.076 * safezoneH + safezoneY";
+			w = "0.650 * safezoneW";
+			h = "0.874 * safezoneH";
 			showCountourInterval = false;
 		};
-		__CANCELCLOSEB(-1);
+		__CANCELCLOSEB3(-1);
 	};
 };

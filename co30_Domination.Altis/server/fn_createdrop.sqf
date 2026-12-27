@@ -18,7 +18,7 @@ deleteMarker #d_drop_marker
 
 if (!isServer) exitWith {};
 
-params ["_drop_type", "_drop_pos", "_player"];
+params ["_drop_type", "_drop_pos", "_player", ["_pside", sideUnknown]];
 
 // if a custom type was passed then substitute with correct classname
 if (_drop_type in d_x_drop_array_custom_types) then {
@@ -141,16 +141,16 @@ if (_may_exit) exitWith {
 	__del;
 };
 
-[_chopper, _drop_type, _player, _drop_pos, _mname] spawn {
+[_chopper, _drop_type, _player, _drop_pos, _mname, _pside] spawn {
 	scriptName "spawn_x_createdrop_spawndrop";
-	params ["_chopper", "_drop_type", "_player", "_drop_pos", "_mname"];
+	params ["_chopper", "_drop_type", "_player", "_drop_pos", "_mname", "_pside"];
 	
 	sleep 1.512;
 	private _vec = objNull;
 	private _is_ammo = false;
 	private _para = objNull;
 	private _chopposx = getPos _chopper;
-	_chopposx set [2, (_chopposx # 2) - 10];
+	_chopposx set [2, ((_chopposx # 2) - 10) max 15];
 	if (_drop_type isKindOf "ReammoBox_F") then {
 		_is_ammo = true;
 		_para = createVehicle [d_cargo_chute, _chopposx, [], 0, "FLY"];
@@ -167,7 +167,7 @@ if (_may_exit) exitWith {
 		_para setVelocity (velocity _chopper);
 		addToRemainsCollector [_vec];
 	};
-	[_vec, _drop_pos, d_drop_radius, _drop_type, _para, _is_ammo, _this # 3] spawn d_fnc_mando_chute;
+	[_vec, _drop_pos, d_drop_radius, _drop_type, _para, _is_ammo, _pside] spawn d_fnc_mando_chute;
 	
 	if (!isNil "_player" && {!isNull _player}) then {
 		4 remoteExecCall ["d_fnc_dropansw", _player];

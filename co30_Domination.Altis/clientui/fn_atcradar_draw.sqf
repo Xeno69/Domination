@@ -1,6 +1,7 @@
-// Live phosphor-green ATC Flight Radar onDraw renderer
+// Live tactical ATC Flight Radar onDraw renderer
 #include "..\x_setup.sqf"
 
+disableSerialization;
 params ["_map"];
 
 private _basePos = missionNamespace getVariable ["d_atc_ui_basePos", [0, 0, 0]];
@@ -125,8 +126,18 @@ if (_showHostile) then {
 				if (_vSide in [west, east, independent] && {_mySide getFriend _vSide < 0.6}) then {
 					_hostiles pushBack _x;
 					private _vel = velocity _x;
-					private _pred = _pos vectorAdd [(_vel # 0) * 30, (_vel # 1) * 30, 0];
-					_map drawLine [_pos, _pred, [1.0, 0.22, 0.22, 0.75]];
+					private _vx = _vel # 0;
+					private _vy = _vel # 1;
+					private _spd2D = sqrt (_vx * _vx + _vy * _vy);
+					private _drawDir = if (_spd2D >= 2.5) then {
+						((_vx atan2 _vy) + 360) % 360
+					} else {
+						getDirVisual _x
+					};
+					if (_spd2D >= 2.5) then {
+						private _pred = _pos getPos [_spd2D * 30, _drawDir];
+						_map drawLine [_pos, _pred, [1.0, 0.22, 0.22, 0.75]];
+					};
 
 					private _ico = if (_x isKindOf "Plane") then {
 						"\A3\ui_f\data\map\vehicleicons\iconplane_ca.paa"
@@ -135,9 +146,9 @@ if (_showHostile) then {
 					};
 					private _hTag = "";
 					if (_showTags) then {
-						_hTag = format ["HOSTILE | %1m | %2kmh", round (_pos # 2), round (speed _x)];
+						_hTag = format ["HOSTILE | %1m | %2kmh", round (_pos # 2), round (_spd2D * 3.6)];
 					};
-					_map drawIcon [_ico, [1.0, 0.24, 0.22, 0.96], _pos, 22, 22, getDir _x, _hTag, 1, 0.032, "RobotoCondensedBold", "right"];
+					_map drawIcon [_ico, [1.0, 0.24, 0.22, 0.96], _pos, 22, 22, _drawDir, _hTag, 1, 0.032, "RobotoCondensedBold", "right"];
 					_map drawIcon ["\A3\ui_f\data\map\markers\military\triangle_CA.paa", [1.0, 0.24, 0.22, 0.75], _pos, 28, 28, 0, "", 0];
 				};
 			};
@@ -155,14 +166,21 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 		private _v = _x;
 		private _pos = getPosATLVisual _v;
 		private _vel = velocity _v;
-		private _dir = getDir _v;
+		private _vx = _vel # 0;
+		private _vy = _vel # 1;
+		private _spd2D = sqrt (_vx * _vx + _vy * _vy);
+		private _dir = if (_spd2D >= 2.5) then {
+			((_vx atan2 _vy) + 360) % 360
+		} else {
+			getDirVisual _v
+		};
 		private _isSel = (_v == _selVeh);
 		private _ord = _v getVariable ["d_atc_order", []];
 		private _req = _v getVariable ["d_atc_req", []];
 
-		// Predicted 30s flight vector
-		if (speed _v > 8) then {
-			private _pred = _pos vectorAdd [(_vel # 0) * 30, (_vel # 1) * 30, 0];
+		// Predicted 30s flight vector (aligned with icon track direction)
+		if (_spd2D >= 2.5) then {
+			private _pred = _pos getPos [_spd2D * 30, _dir];
 			_map drawLine [_pos, _pred, [0.30, 1.0, 0.65, [0.55, 0.90] select _isSel]];
 		};
 
@@ -221,7 +239,7 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 			private _pilot = currentPilot _v;
 			private _pName = if (!isNull _pilot) then {name _pilot} else {"AIR"};
 			private _alt = round (_pos # 2);
-			private _spd = round (speed _v);
+			private _spd = round (_spd2D * 3.6);
 			private _hdg = round _dir;
 			private _hdgStr = format ["%1%2%3", ["", "0"] select (_hdg < 100), ["", "0"] select (_hdg < 10), _hdg];
 			private _st = "";
@@ -240,7 +258,7 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 } forEach _friendlyAir;
 
 // ================= 7. LIVE ZOOM & RANGE BADGE (TOP BAR, IDC 7807) =================
-private _disp = ctrlParent _map;
+private _disp = uiNamespace getVariable ["D_ATCRadarDialog", ctrlParent _map];
 if (!isNull _disp) then {
 	private _mPos = ctrlPosition _map;
 	private _scale = (ctrlMapScale _map) max 0.001;

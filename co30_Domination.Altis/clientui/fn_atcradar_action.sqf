@@ -80,17 +80,30 @@ if (_cmd == "SEND_ORDER") exitWith {
 	private _targetPos = [];
 	private _isRwyOrder = false;
 
-	if (_rwys isNotEqualTo [] && {_rwyIdx < count _rwys}) then {
-		(_rwys # _rwyIdx) params ["", "_shortLbl", "_padPos", "_padHdg", "_usesRwy"];
-		_isRwyOrder = _usesRwy;
-		if (_orderType in ["TAKEOFF", "LANDING"]) then {
-			private _hdgStr = format ["%1%2%3", ["", "0"] select (_padHdg < 100), ["", "0"] select (_padHdg < 10), _padHdg];
-			_subType = format ["%1|%2", _shortLbl, _hdgStr];
-			_targetPos = _padPos;
-		} else {
-			if (_orderType == "HOLD") then {
-				_subType = _shortLbl;
-				_targetPos = getPosATLVisual _sel;
+	private _isVtolOrHeli = (_sel isKindOf "Helicopter")
+		|| {getNumber ((configOf _sel) >> "vtol") > 0}
+		|| {_sel isKindOf "VTOL_Base_F"};
+
+	if (_orderType == "TAKEOFF" && {_isVtolOrHeli}) then {
+		// Helicopters & VTOLs take off directly from their current position (no runway required)
+		private _curHdg = round (getDir _sel);
+		private _hdgStr = format ["%1%2%3", ["", "0"] select (_curHdg < 100), ["", "0"] select (_curHdg < 10), _curHdg];
+		_subType = format ["PRESENT|%1", _hdgStr];
+		_targetPos = getPosATLVisual _sel;
+		_isRwyOrder = false;
+	} else {
+		if (_rwys isNotEqualTo [] && {_rwyIdx < count _rwys}) then {
+			(_rwys # _rwyIdx) params ["", "_shortLbl", "_padPos", "_padHdg", "_usesRwy"];
+			_isRwyOrder = _usesRwy;
+			if (_orderType in ["TAKEOFF", "LANDING"]) then {
+				private _hdgStr = format ["%1%2%3", ["", "0"] select (_padHdg < 100), ["", "0"] select (_padHdg < 10), _padHdg];
+				_subType = format ["%1|%2", _shortLbl, _hdgStr];
+				_targetPos = _padPos;
+			} else {
+				if (_orderType == "HOLD") then {
+					_subType = _shortLbl;
+					_targetPos = getPosATLVisual _sel;
+				};
 			};
 		};
 	};

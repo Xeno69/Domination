@@ -19,6 +19,10 @@
 		_this select 7 (Optional): NUMBER - Mode (0: normal (default), 1: world scenes)
 */
 
+if !(_this isEqualType []) then {
+	_this = [getPosATL player];
+};
+
 params [
 	["_tgt", objNull, [objNull, []]],
 	["_txt", "", [""]],
@@ -26,44 +30,59 @@ params [
 	["_rad", 200, [0]],
 	["_ang", random 360, [0]],
 	["_dir", round random 1, [0]],
-	["_iconsOpt", [], [[]]], // Unused in script body but kept for syntax mapping
+	["_iconsOpt", [], [[], 0]],
 	["_mode", 0, [0]]
 ];
-
-d_is_sat_on = true;
-BIS_fnc_establishingShot_fakeUAV = nil;
-
-_txt = format ["%1 %2", localize "STR_DOM_MISSIONSTRING_1515", str _tgt];
-if (count _tgt == 2) then {_tgt pushBack 0};
-
-["BIS_fnc_establishingShot",false] call BIS_fnc_blackOut;
-
-BIS_fnc_establishingShot_icons = [
-	[getText(configFile>>"CfgVehicleIcons">>getText(configFile>>"CfgVehicles">>(typeOf player)>>"icon")), [255,255,255,1], player, 1, 1, 0, d_name_pl, 0]
-];
-
-_colortouse = d_player_side call BIS_fnc_sideColor;
-{
-	BIS_fnc_establishingShot_icons pushBack [getText(configFile>>"CfgVehicleIcons">>getText(configFile>>"CfgVehicles">>(typeOf _x)>>"icon")), _colortouse, _x, 0.8, 0.8, 0, name _x, 1];
-} forEach ((allPlayers - entities "HeadlessClient_F") select {alive _x && {!(_x isKindOf "VirtualMan_F") && {d_player_side getFriend side (group _x) >= 0.6 && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}}});
-
-// Create fake UAV
-if (isNil "BIS_fnc_establishingShot_fakeUAV") then {
-	BIS_fnc_establishingShot_fakeUAV = "Camera" camCreate [10,10,10];
+if !(_iconsOpt isEqualType []) then {_iconsOpt = []};
+if (_tgt isEqualType objNull && {isNull _tgt}) then {
+	_tgt = getPosATL player;
 };
 
-BIS_fnc_establishingShot_fakeUAV cameraEffect ["INTERNAL", "BACK"];
+d_is_sat_on = true;
+BIS_fnc_establishingShot_skip = nil;
 
+if (!isNil "BIS_fnc_establishingShot_fakeUAV" && {!isNull BIS_fnc_establishingShot_fakeUAV}) then {
+	camDestroy BIS_fnc_establishingShot_fakeUAV;
+};
+BIS_fnc_establishingShot_fakeUAV = nil;
+
+private _pos = if (_tgt isEqualType objNull) then {
+	getPosATL _tgt
+} else {
+	[_tgt # 0, _tgt # 1, 0]
+};
+private _tgtGroundASL = (getTerrainHeightASL _pos) max 0;
+private _tgtASL = [_pos # 0, _pos # 1, _tgtGroundASL];
+private _orbitASL = _tgtGroundASL + _alt;
+private _grid = mapGridPosition _pos;
+
+if (_txt isEqualTo "") then {
+	_txt = format ["%1 GRID %2", localize "STR_DOM_MISSIONSTRING_1515", _grid];
+};
+
+["BIS_fnc_establishingShot", false] call BIS_fnc_blackOut;
+
+BIS_fnc_establishingShot_icons = _iconsOpt;
+
+// Create fake UAV camera
+BIS_fnc_establishingShot_fakeUAV = "Camera" camCreate [10, 10, 10];
+BIS_fnc_establishingShot_fakeUAV cameraEffect ["INTERNAL", "BACK"];
 cameraEffectEnableHUD true;
 
-private _pos = if (_tgt isEqualType objNull) then {position _tgt} else {_tgt};
-private _coords = _pos getPos [_rad, _ang];
-_coords set [2, _alt];
+d_sat_fov = 0.70;
+d_sat_orbit_paused = false;
+d_sat_orbit_dir = if (_dir == 0) then {-1} else {1};
+d_sat_orbit_ang = _ang;
+d_sat_orbit_last = diag_tickTime;
+d_sat_orbit_center = _tgtASL;
+d_sat_orbit_rad = _rad;
+d_sat_orbit_asl = _orbitASL;
 
-BIS_fnc_establishingShot_fakeUAV camPrepareTarget _tgt;
-BIS_fnc_establishingShot_fakeUAV camPreparePos _coords;
-BIS_fnc_establishingShot_fakeUAV camPrepareFOV 0.700;
-BIS_fnc_establishingShot_fakeUAV camCommitPrepared 0;
+private _initCoords = [(_pos # 0) + (sin _ang) * _rad, (_pos # 1) + (cos _ang) * _rad, _orbitASL];
+BIS_fnc_establishingShot_fakeUAV setPosASL _initCoords;
+BIS_fnc_establishingShot_fakeUAV camSetTarget _tgtASL;
+BIS_fnc_establishingShot_fakeUAV camSetFov d_sat_fov;
+BIS_fnc_establishingShot_fakeUAV camCommit 0;
 
 // Timeout the preload after 3 seconds
 BIS_fnc_establishingShot_fakeUAV camPreload 3;
@@ -84,7 +103,7 @@ _ppGrain ppEffectCommit 0;
 	scriptName "spawn_stablishingshot";
 	waitUntil {time > 0};
 	showCinemaBorder false;
-	enableEnvironment [false ,false];
+	enableEnvironment [false, false];
 };
 
 private _SITREP = [];
@@ -96,16 +115,14 @@ if (_mode == 1) then {
 	};
 } else {
 	// Compile SITREP text
-
-	private _month = if (date # 1 < 10) then {format ["0%1", str (date # 1)]} else {str (date # 1)};
-	private _day = if (date # 2 < 10) then {format ["0%1", str (date # 2)]} else {str (date # 2)};
-	private _hour = if (date # 3 < 10) then {format ["0%1", str (date # 3)]} else {str (date # 3)};
-	private _minute = if (date # 4 < 10) then {format ["0%1", str (date # 4)]} else {str (date # 4)};
+	private _d = date;
+	private _month = if (_d # 1 < 10) then {"0" + str (_d # 1)} else {str (_d # 1)};
+	private _day = if (_d # 2 < 10) then {"0" + str (_d # 2)} else {str (_d # 2)};
+	private _hour = if (_d # 3 < 10) then {"0" + str (_d # 3)} else {str (_d # 3)};
+	private _minute = if (_d # 4 < 10) then {"0" + str (_d # 4)} else {str (_d # 4)};
 
 	private _time = format ["%1%2", _hour, _minute];
-	private _date = format ["%1/%2/%3", _day, _month, str (date # 0)];
-
-	//_SITREP = format [localize "STR_A3_BIS_fnc_establishingShot_SITREP" + "||%1|%2||" + localize "STR_A3_BIS_fnc_establishingShot_Time", toUpper _txt, _date, _time];
+	private _date = format ["%1/%2/%3", _day, _month, str (_d # 0)];
 
 	_SITREP = [
 		[_date + " ", ""],
@@ -118,43 +135,117 @@ if (_mode == 1) then {
 
 	waitUntil {!isNull (findDisplay 46)};
 
-	// Remove eventhandler if it exists (only happens when restarting)
+	// Remove stale eventhandlers if they exist
 	if (!isNil {uiNamespace getVariable "BIS_fnc_establishingShot_skipEH"}) then {
 		(findDisplay 46) displayRemoveEventHandler ["KeyDown", uiNamespace getVariable "BIS_fnc_establishingShot_skipEH"];
 		uiNamespace setVariable ["BIS_fnc_establishingShot_skipEH", nil];
 	};
+	if (!isNil {uiNamespace getVariable "d_sat_mouseZEH"}) then {
+		(findDisplay 46) displayRemoveEventHandler ["MouseZChanged", uiNamespace getVariable "d_sat_mouseZEH"];
+		uiNamespace setVariable ["d_sat_mouseZEH", nil];
+	};
 
-	// Add skipping eventhandler
-	d_cur_fake_uav_timode = -1;
-	"d_sat_timode" cutRsc ["d_sat_timode","PLAIN"];
-	((uiNamespace getVariable "d_sat_timode") displayCtrl 50) ctrlSetText "Off";
-	private _skipEH = (findDisplay 46) displayAddEventHandler ["KeyDown", {
-		if (_this # 1 == 57) then {
-			(findDisplay 46) displayRemoveEventHandler ["KeyDown", uiNamespace getVariable "BIS_fnc_establishingShot_skipEH"];
-			uiNamespace setVariable ["BIS_fnc_establishingShot_skipEH", nil];
+	// Vision modes: 0=OPTICAL, 1=NVG, 2=FLIR WHOT, 3=FLIR BHOT
+	d_cur_fake_uav_timode = 0;
+	"d_sat_timode" cutRsc ["d_sat_timode", "PLAIN"];
+	waitUntil {!isNull (uiNamespace getVariable ["d_sat_timode", displayNull]) || {!d_player_canu}};
+	private _satDisp = uiNamespace getVariable ["d_sat_timode", displayNull];
+	if (!isNull _satDisp) then {
+		(_satDisp displayCtrl 50) ctrlSetText "OPTICAL";
+		(_satDisp displayCtrl 51) ctrlSetText "1.0x";
+		(_satDisp displayCtrl 52) ctrlSetText _grid;
+		(_satDisp displayCtrl 53) ctrlSetText "ACTIVE";
+	};
 
-			playSound ["click", true];
-
-			BIS_fnc_establishingShot_skip = true;
+	d_sat_fnc_updateZoom = {
+		params ["_zoomIn"];
+		if (_zoomIn) then {
+			d_sat_fov = (d_sat_fov * 0.85) max 0.07;
 		} else {
-			if (_this # 1 == 0x31) then { // N
-				d_cur_fake_uav_timode = d_cur_fake_uav_timode + 1;
-				if (d_cur_fake_uav_timode > 7) then {d_cur_fake_uav_timode = -1};
+			d_sat_fov = (d_sat_fov / 0.85) min 0.70;
+		};
+		disableSerialization;
+		private _disp = uiNamespace getVariable ["d_sat_timode", displayNull];
+		if (!isNull _disp) then {
+			private _zVal = (round ((0.70 / d_sat_fov) * 10)) / 10;
+			(_disp displayCtrl 51) ctrlSetText format ["%1x", _zVal];
+		};
+	};
+
+	private _skipEH = (findDisplay 46) displayAddEventHandler ["KeyDown", {
+		private _key = _this # 1;
+		call {
+			if (_key == 57) exitWith { // SPACE - exit
+				(findDisplay 46) displayRemoveEventHandler ["KeyDown", uiNamespace getVariable "BIS_fnc_establishingShot_skipEH"];
+				uiNamespace setVariable ["BIS_fnc_establishingShot_skipEH", nil];
 				playSound ["click", true];
-				if (d_cur_fake_uav_timode > -1) then {
-					true setCamUseTi d_cur_fake_uav_timode;
-				} else {
-					false setCamUseTi 0;
+				BIS_fnc_establishingShot_skip = true;
+			};
+			if (_key == 0x31) exitWith { // N - cycle Optical / NVG / FLIR WHOT / FLIR BHOT
+				d_cur_fake_uav_timode = (d_cur_fake_uav_timode + 1) mod 4;
+				playSound ["click", true];
+				switch (d_cur_fake_uav_timode) do {
+					case 0: {
+						camUseNVG false;
+						false setCamUseTi 0;
+					};
+					case 1: {
+						false setCamUseTi 0;
+						camUseNVG true;
+					};
+					case 2: {
+						camUseNVG false;
+						true setCamUseTi 0;
+					};
+					case 3: {
+						camUseNVG false;
+						true setCamUseTi 1;
+					};
 				};
 				disableSerialization;
-				((uiNamespace getVariable "d_sat_timode") displayCtrl 50) ctrlSetText (["Off","WHOT","BHOT","HOT","HOT","RBHOT","BRHOT","WHOT","THERMAL"] select (d_cur_fake_uav_timode + 1));
+				private _disp = uiNamespace getVariable ["d_sat_timode", displayNull];
+				if (!isNull _disp) then {
+					private _c50 = _disp displayCtrl 50;
+					_c50 ctrlSetText (["OPTICAL", "NVG", "FLIR WHOT", "FLIR BHOT"] select d_cur_fake_uav_timode);
+					_c50 ctrlSetTextColor ([[0.36, 0.84, 0.96, 1], [0.32, 0.96, 0.50, 1], [0.96, 0.96, 0.98, 1], [1.0, 0.78, 0.28, 1]] select d_cur_fake_uav_timode);
+				};
+			};
+			if (_key in [0x4E, 0x0D]) exitWith { // Numpad + / +
+				[true] call d_sat_fnc_updateZoom;
+			};
+			if (_key in [0x4A, 0x0C]) exitWith { // Numpad - / -
+				[false] call d_sat_fnc_updateZoom;
+			};
+			if (_key == 0x19) exitWith { // P - toggle orbit pause
+				d_sat_orbit_paused = !d_sat_orbit_paused;
+				playSound ["click", true];
+				disableSerialization;
+				private _disp = uiNamespace getVariable ["d_sat_timode", displayNull];
+				if (!isNull _disp) then {
+					private _c53 = _disp displayCtrl 53;
+					if (d_sat_orbit_paused) then {
+						_c53 ctrlSetText "PAUSED";
+						_c53 ctrlSetTextColor [1.0, 0.76, 0.24, 1];
+					} else {
+						_c53 ctrlSetText "ACTIVE";
+						_c53 ctrlSetTextColor [0.32, 0.96, 0.50, 1];
+					};
+				};
 			};
 		};
 
-		(_this # 1 != 1);
+		(_key != 1);
 	}];
-
 	uiNamespace setVariable ["BIS_fnc_establishingShot_skipEH", _skipEH];
+
+	private _mouseZEH = (findDisplay 46) displayAddEventHandler ["MouseZChanged", {
+		private _delta = _this # 1;
+		if (_delta != 0) then {
+			[_delta > 0] call d_sat_fnc_updateZoom;
+		};
+		true
+	}];
+	uiNamespace setVariable ["d_sat_mouseZEH", _mouseZEH];
 
 	// Create vignette & tiles
 	"BIS_layerEstShot" cutRsc ["RscEstablishingShot", "PLAIN"];
@@ -170,7 +261,7 @@ if (_mode == 1) then {
 		"BIS_layerEstShot" cutRsc ["RscEstablishingShot", "PLAIN"];
 	};
 
-	waitUntil {!isNull (uiNamespace getVariable "RscEstablishingShot")};
+	waitUntil {!isNull (uiNamespace getVariable ["RscEstablishingShot", displayNull]) || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
 };
 
 __TRACE("After waitUntil 1")
@@ -180,76 +271,62 @@ waitUntil {camPreloaded BIS_fnc_establishingShot_fakeUAV || {!isNil "BIS_fnc_est
 __TRACE("After waitUntil 2")
 
 private _drawEH = -1;
+private _orbitEH = -1;
+private _sitrepHandle = scriptNull;
 
-if (isNil "BIS_fnc_establishingShot_skip") then {
+if (isNil "BIS_fnc_establishingShot_skip" && {d_player_canu}) then {
 	__TRACE("After isnil BIS_fnc_establishingShot_skip")
 	BIS_fnc_establishingShot_playing = true;
 
-	// Create logic to play sounds
-	BIS_fnc_establishingShot_logic_group = createGroup sideLogic;
-	BIS_fnc_establishingShot_logic1 = BIS_fnc_establishingShot_logic_group createUnit ["Logic", [10,10,10], [], 0, "NONE"];
-	BIS_fnc_establishingShot_logic2 = BIS_fnc_establishingShot_logic_group createUnit ["Logic", [10,10,10], [], 0, "NONE"];
-	BIS_fnc_establishingShot_logic3 = BIS_fnc_establishingShot_logic_group createUnit ["Logic", [10,10,10], [], 0, "NONE"];
-
+	// Local-only UAV ambient sounds (no global sideLogic units created over network)
 	0 spawn {
 		scriptName "BIS_fnc_establishingShot: UAV sound loop";
-
-		// Determine duration
 		private _sound = "UAV_loop";
-		private _duration = getNumber (configFile >> "CfgSounds" >> _sound >> "duration");
-
-		while {!isNull BIS_fnc_establishingShot_logic1} do {
-			BIS_fnc_establishingShot_logic1 say _sound;
-			sleep _duration;
-
-			if (!isNull BIS_fnc_establishingShot_logic2) then {
-				BIS_fnc_establishingShot_logic2 say _sound;
-				sleep _duration;
-			};
+		if !(isClass (configFile >> "CfgSounds" >> _sound)) exitWith {};
+		private _duration = (getNumber (configFile >> "CfgSounds" >> _sound >> "duration")) max 5;
+		while {isNil "BIS_fnc_establishingShot_skip" && {d_player_canu && {!isNil "d_is_sat_on"}}} do {
+			playSound _sound;
+			private _end = time + _duration;
+			waitUntil {time >= _end || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu || {isNil "d_is_sat_on"}}}};
 		};
 	};
 
 	0 spawn {
 		scriptName "BIS_fnc_establishingShot: random sounds control";
-
-		while {!isNull BIS_fnc_establishingShot_logic3} do {
-			// Choose random sound
+		while {isNil "BIS_fnc_establishingShot_skip" && {d_player_canu && {!isNil "d_is_sat_on"}}} do {
 			private _sound = format ["UAV_0%1", round (1 + random 8)];
-			private _duration = getNumber (configFile >> "CfgSounds" >> _sound >> "duration");
-
-			BIS_fnc_establishingShot_logic3 say _sound;
-
-			sleep (_duration + (5 + random 5));
+			private _duration = 5;
+			if (isClass (configFile >> "CfgSounds" >> _sound)) then {
+				_duration = (getNumber (configFile >> "CfgSounds" >> _sound >> "duration")) max 2;
+				playSound _sound;
+			};
+			private _end = time + _duration + 5 + random 5;
+			waitUntil {time >= _end || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu || {isNil "d_is_sat_on"}}}};
 		};
 	};
 
-	// Move camera in a circle
-	[_pos, _alt, _rad, _ang, _dir] spawn {
-		scriptName "BIS_fnc_establishingShot: camera control";
+	// Smooth EachFrame circular orbit at constant ASL altitude above target
+	d_do_end_rose = false;
+	d_cam_rose_target_obj = BIS_fnc_establishingShot_fakeUAV;
+	0 spawn d_fnc_cam_rose;
+	d_sat_orbit_last = diag_tickTime;
 
-		params ["_pos", "_alt", "_rad", "_ang", "_dir"];
-
-		d_do_end_rose = false;
-		d_cam_rose_target_obj = BIS_fnc_establishingShot_fakeUAV;
-		0 spawn d_fnc_cam_rose;
-		while {isNil "BIS_fnc_establishingShot_skip" && {d_player_canu}} do {
-			_ang = _ang - 0.5;
-			if (_ang < 0) then {_ang = _ang + 360};
-
-			private _coords = [_pos, _rad, if (_dir == 0) then {_ang} else {_ang * -1}] call BIS_fnc_relPos;
-			_coords set [2, _alt];
-
-			BIS_fnc_establishingShot_fakeUAV camPreparePos _coords;
-			BIS_fnc_establishingShot_fakeUAV camCommitPrepared 0.5;
-
-			waitUntil {camCommitted BIS_fnc_establishingShot_fakeUAV || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
-
-			BIS_fnc_establishingShot_fakeUAV camPreparePos _coords;
-			BIS_fnc_establishingShot_fakeUAV camCommitPrepared 0;
-			sleep 0.01;
+	_orbitEH = addMissionEventHandler ["EachFrame", {
+		private _cam = BIS_fnc_establishingShot_fakeUAV;
+		if (isNil "_cam" || {isNull _cam}) exitWith {};
+		private _now = diag_tickTime;
+		private _dt = ((_now - d_sat_orbit_last) min 0.1) max 0;
+		d_sat_orbit_last = _now;
+		if (!d_sat_orbit_paused) then {
+			d_sat_orbit_ang = (((d_sat_orbit_ang + (d_sat_orbit_dir * 2.5 * _dt)) % 360) + 360) % 360;
 		};
-		d_do_end_rose = nil;
-	};
+		private _cx = (d_sat_orbit_center # 0) + (sin d_sat_orbit_ang) * d_sat_orbit_rad;
+		private _cy = (d_sat_orbit_center # 1) + (cos d_sat_orbit_ang) * d_sat_orbit_rad;
+		_cam setPosASL [_cx, _cy, d_sat_orbit_asl];
+		_cam camSetTarget d_sat_orbit_center;
+		_cam camSetFov d_sat_fov;
+		_cam camCommit 0;
+	}];
 
 	sleep 1;
 	__TRACE("After sleep 1")
@@ -259,12 +336,12 @@ if (isNil "BIS_fnc_establishingShot_skip") then {
 #else
 		enableEnvironment [true, true];
 #endif
-		2 fadeSound 1;
+		2 fadeSound ([1, 0.2] select d_earplugs_fitted);
 
 		// Static fade-in
 		"BIS_layerStatic" cutRsc ["RscStatic", "PLAIN"];
 		waitUntil {!isNull (uiNamespace getVariable ["RscStatic_display", displayNull]) || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
-		waitUntil {isNull (uiNamespace getVariable ["RscStatic_display", displayNull])  || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
+		waitUntil {isNull (uiNamespace getVariable ["RscStatic_display", displayNull]) || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
 
 		if (isNil "BIS_fnc_establishingShot_skip" && {d_player_canu}) then {
 			// Show interlacing
@@ -285,170 +362,131 @@ if (isNil "BIS_fnc_establishingShot_skip") then {
 				};
 			};
 
-			// Show icons
-			if (BIS_fnc_establishingShot_icons isNotEqualTo []) then {
-				_drawEH = addMissionEventHandler [
-					"Draw3D",
-					{
-						{
-							/*private _icon = [_x, 0, "", [""]] call BIS_fnc_param;
-							private _color = [_x, 1, [], [[]]] call BIS_fnc_param;
-							private _target = [_x, 2, [], [[], objNull, grpNull]] call BIS_fnc_param;
-							private _sizeX = [_x, 3, 1, [1]] call BIS_fnc_param;
-							private _sizeY = [_x, 4, 1, [1]] call BIS_fnc_param;
-							private _angle = [_x, 5, random 360, [0]] call BIS_fnc_param;
-							private _text = [_x, 6, "", [""]] call BIS_fnc_param;
-							private _shadow = [_x, 7, 0, [0]] call BIS_fnc_param;*/
-							_x params ["_icon", "_color", "_target", "_sizeX", "_sizeY", "_angle", "_text", "_shadow"];
-
-							// Determine condition and position
-							private _condition = true;
-							private _position = _target;
-
-							switch (typeName _target) do {
-								// Object
-								case typeName objNull: {
-									_condition = alive _target;
-									_position = getPosATLVisual _target;
-								};
-
-								// Group
-								case typeName grpNull: {
-									_condition = (units _target) findIf {alive _x} > -1;
-									_position = getPosATLVisual leader _target;
+			// Dynamic high-contrast 3D friendly icons (deduplicated per vehicle, proper 0..1 RGBA, crisp font)
+			d_sat_side_col = d_player_side call BIS_fnc_sideColor;
+			d_sat_icon_cache = createHashMap;
+			_drawEH = addMissionEventHandler ["Draw3D", {
+				private _gpl = group player;
+				private _gLead = leader _gpl;
+				private _drawnVecs = [];
+				private _players = if (!isNil "d_allplayers") then {d_allplayers} else {allPlayers};
+				{
+					if (alive _x && {!(_x isKindOf "VirtualMan_F") && {d_player_side getFriend side (group _x) >= 0.6 && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}}) then {
+						private _vu = vehicle _x;
+						private _inVec = _vu != _x;
+						if (!_inVec || {!(_vu in _drawnVecs)}) then {
+							if (_inVec) then {_drawnVecs pushBack _vu};
+							private _tName = typeOf _vu;
+							private _ico = d_sat_icon_cache getOrDefault [_tName, ""];
+							if (_ico isEqualTo "") then {
+								_ico = getText (configFile >> "CfgVehicleIcons" >> getText (configFile >> "CfgVehicles" >> _tName >> "icon"));
+								if (_ico isEqualTo "") then {_ico = "\A3\ui_f\data\map\markers\military\dot_CA.paa"};
+								d_sat_icon_cache set [_tName, _ico];
+							};
+							private _col = call {
+								if (_x == player) exitWith {[1, 1, 1, 1]};
+								if (group _x == _gpl && {_x == _gLead}) exitWith {[1.0, 0.86, 0.34, 1]};
+								if (group _x == _gpl) exitWith {[0.44, 0.96, 0.60, 1]};
+								[d_sat_side_col # 0, d_sat_side_col # 1, d_sat_side_col # 2, 0.95]
+							};
+							private _lbl = if (_x == player) then {d_name_pl} else {name _x};
+							if (_inVec) then {
+								private _plCnt = {alive _x && {isPlayer _x}} count (crew _vu);
+								if (_plCnt > 1) then {
+									_lbl = format ["%1 (+%2)", _lbl, _plCnt - 1];
 								};
 							};
+							private _dpos = (getPosATLVisual _vu) vectorAdd [0, 0, [2.2, 3.8] select _inVec];
+							drawIcon3D [_ico, _col, _dpos, 0.9, 0.9, 0, _lbl, 1, 0.034, "RobotoCondensedBold"];
+						};
+					};
+				} forEach _players;
 
-							// Draw icon
-							if (_condition) then {
-								drawIcon3D [_icon, _color, _position, _sizeX, _sizeY, _angle, _text, _shadow];
-							};
-						} forEach BIS_fnc_establishingShot_icons;
-					}
-				];
-			};
+				// Optional caller-supplied icons
+				{
+					_x params ["_icon", "_color", "_target", "_sizeX", "_sizeY", "_angle", "_text", "_shadow"];
+					private _condition = true;
+					private _position = _target;
+					if (_target isEqualType objNull) then {
+						_condition = alive _target;
+						_position = getPosATLVisual _target;
+					} else {
+						if (_target isEqualType grpNull) then {
+							_condition = (units _target) findIf {alive _x} > -1;
+							_position = getPosATLVisual (leader _target);
+						};
+					};
+					if (_condition) then {
+						drawIcon3D [_icon, _color, _position, _sizeX, _sizeY, _angle, _text, _shadow, 0.034, "RobotoCondensedBold"];
+					};
+				} forEach BIS_fnc_establishingShot_icons;
+			}];
 
 			if (_mode == 0) then {
 				// Spawn instructions separately to allow for no delay in skipping
 				0 spawn {
 					scriptName "BIS_fnc_establishingShot: instructions control";
-
 					disableSerialization;
 
 					if (isNil "BIS_fnc_establishingShot_skip" && {d_player_canu}) then {
-						// Display instructions
 						"BIS_layerTitlecard" cutRsc ["RscDynamicText", "PLAIN"];
 
-						private _dispText = uiNamespace getVariable "BIS_dynamicText";
-						private _ctrlText = _dispText displayCtrl 9999;
+						private _dispText = uiNamespace getVariable ["BIS_dynamicText", displayNull];
+						if (!isNull _dispText) then {
+							private _ctrlText = _dispText displayCtrl 9999;
 
-						_ctrlText ctrlSetPosition [
-							0 * safeZoneW + safeZoneX,
-							0.8 * safeZoneH + safeZoneY,
-							safeZoneW,
-							safeZoneH
-						];
+							_ctrlText ctrlSetPosition [
+								0 * safeZoneW + safeZoneX,
+								0.84 * safeZoneH + safeZoneY,
+								safeZoneW,
+								0.12
+							];
 
-						// Determine appropriate key highlight
-						private _keyColor = format [
-							"<t color = '%1'>",
-							(["GUI", "BCG_RGB"] call BIS_fnc_displayColorGet) call BIS_fnc_colorRGBtoHTML
-						];
-						private _skipText = format [
-							localize "STR_DOM_MISSIONSTRING_1512",
-							"<t size = '0.75'>",
-							_keyColor,
-							"</t>",
-							"</t>"
-						];
+							private _keyColor = format [
+								"<t color = '%1'>",
+								(["GUI", "BCG_RGB"] call BIS_fnc_displayColorGet) call BIS_fnc_colorRGBtoHTML
+							];
+							private _skipText = format [
+								localize "STR_DOM_MISSIONSTRING_1512",
+								"<t size = '0.75' shadow = '1'>",
+								_keyColor,
+								"</t>",
+								"</t>"
+							];
 
-						_ctrlText ctrlSetStructuredText parseText _skipText;
-						_ctrlText ctrlSetFade 1;
-						_ctrlText ctrlCommit 0;
+							_ctrlText ctrlSetStructuredText parseText _skipText;
+							_ctrlText ctrlSetFade 1;
+							_ctrlText ctrlCommit 0;
 
-						_ctrlText ctrlSetFade 0;
-						_ctrlText ctrlCommit 1;
+							_ctrlText ctrlSetFade 0;
+							_ctrlText ctrlCommit 1;
 
-						// Wait for video to finish
-						waitUntil {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}};
+							waitUntil {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}};
 
-						// Remove instructions
-						_ctrlText ctrlSetFade 1;
-						_ctrlText ctrlCommit 0;
+							_ctrlText ctrlSetFade 1;
+							_ctrlText ctrlCommit 0;
+						};
 					};
 				};
 
 				sleep 1;
 
 				if (isNil "BIS_fnc_establishingShot_skip" && {d_player_canu}) then {
-					/*((uiNamespace getVariable "RscEstablishingShot") displayCtrl 2500) ctrlSetPosition [
-						(((safeZoneW / safeZoneH) min 1.2) / 40) + safeZoneX,
-						((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25) + safeZoneY,
-						safeZoneW,
-						safeZoneH
-					];
-
-					((uiNamespace getVariable "RscEstablishingShot") displayCtrl 2500) ctrlCommit 0;
-
-					// Split text to individual characters
-					private _SITREPArray = toArray _SITREP;
-					{_SITREPArray set [_forEachIndex, toString [_x]]} forEach _SITREPArray;
-
-					private _scrollIn = _SITREPArray spawn {
-						disableSerialization;
-
-						private _SITREPArray = _this;
-
-						private ["_SITREPCompile", "_SITREPString", "_SITREPParsed"];
-						_SITREPCompile = "";
-
-						// Make text scroll in
-						for "_i" from 0 to (count _SITREPArray - 1) do {
-							private ["_character", "_delay"];
-							_character = _SITREPArray # _i;
-							_delay = if (_character == "|") then {_character = "<br/>"; 1} else {0.01};
-
-							_SITREPCompile = _SITREPCompile + _character;
-
-							private [];
-							_SITREPString = "<t align = 'left' shadow = '1' font = 'EtelkaMonospacePro'>" + _SITREPCompile + "_</t>";
-							_SITREPParsed = parseText _SITREPString;
-
-							if (!isNull (uiNamespace getVariable "RscEstablishingShot")) then {
-								((uiNamespace getVariable "RscEstablishingShot") displayCtrl 2500) ctrlSetStructuredText _SITREPParsed;
-								((uiNamespace getVariable "RscEstablishingShot") displayCtrl 2500) ctrlCommit 0;
-							};
-
-							sleep _delay;
-						};
-
-						if (!isNull (uiNamespace getVariable "RscEstablishingShot")) then {
-							_SITREPString = "<t align = 'left' shadow = '1' font = 'EtelkaMonospacePro'>" + _SITREPCompile + "</t>";
-							_SITREPParsed = parseText _SITREPString;
-
-							((uiNamespace getVariable "RscEstablishingShot") displayCtrl 2500) ctrlSetStructuredText _SITREPParsed;
-						};
-
-						sleep 8;
-					};
-					waitUntil {scriptDone _scrollIn || {!isNil "BIS_fnc_establishingShot_skip"} || {player getVariable "xr_pluncon"} || {!alive player}};
-					*/
-					// Display SITREP
-					BIS_fnc_establishingShot_SITREP = [
+					_sitrepHandle = [
 						_SITREP,
 						0.015 * safeZoneW + safeZoneX,
 						0.015 * safeZoneH + safeZoneY,
 						false,
 						"<t align = 'left' size = '1.0' font = 'PuristaLight'>%1</t>"
 					] spawn BIS_fnc_typeText2;
+					BIS_fnc_establishingShot_SITREP = _sitrepHandle;
 
-					waitUntil {scriptDone BIS_fnc_establishingShot_SITREP || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
+					waitUntil {scriptDone _sitrepHandle || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
 
 					private _time = time + 2;
-					waitUntil {time >= _time || {isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
+					waitUntil {time >= _time || {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}}};
 
 					if (isNil "BIS_fnc_establishingShot_skip") then {
-						// Register the UAV finished
 						BIS_fnc_establishingShot_UAVDone = true;
 					};
 				};
@@ -462,40 +500,51 @@ if (_mode == 0) then {
 	waitUntil {!isNil "BIS_fnc_establishingShot_skip" || {!d_player_canu}};
 	__TRACE("After waitUntil 4")
 
-	// Remove skipping eventhandler if it wasn't removed already
+	// Remove input eventhandlers
 	if (!isNil {uiNamespace getVariable "BIS_fnc_establishingShot_skipEH"}) then {
 		(findDisplay 46) displayRemoveEventHandler ["KeyDown", uiNamespace getVariable "BIS_fnc_establishingShot_skipEH"];
 		uiNamespace setVariable ["BIS_fnc_establishingShot_skipEH", nil];
+	};
+	if (!isNil {uiNamespace getVariable "d_sat_mouseZEH"}) then {
+		(findDisplay 46) displayRemoveEventHandler ["MouseZChanged", uiNamespace getVariable "d_sat_mouseZEH"];
+		uiNamespace setVariable ["d_sat_mouseZEH", nil];
+	};
+
+	if (!isNull _sitrepHandle && {!scriptDone _sitrepHandle}) then {
+		terminate _sitrepHandle;
 	};
 
 	// Static fade-out
 	2 fadeSound 0;
 
 	"BIS_layerStatic" cutRsc ["RscStatic", "PLAIN"];
-	waitUntil {!isNull (uiNamespace getVariable ["RscStatic_display", displayNull])};
-	waitUntil {isNull (uiNamespace getVariable ["RscStatic_display", displayNull])};
+	private _stEnd = time + 1.5;
+	waitUntil {time > _stEnd || {!isNull (uiNamespace getVariable ["RscStatic_display", displayNull])}};
+	_stEnd = time + 2.0;
+	waitUntil {time > _stEnd || {isNull (uiNamespace getVariable ["RscStatic_display", displayNull])}};
 
-	// Delete sound logics and group
-	{if (!isNil _x) then {deleteVehicle (missionNamespace getVariable _x)}} forEach ["BIS_fnc_establishingShot_logic1", "BIS_fnc_establishingShot_logic2", "BIS_fnc_establishingShot_logic3"];
-	if (!isNil "BIS_fnc_establishingShot_logic_group") then {deleteGroup BIS_fnc_establishingShot_logic_group};
+	// Remove mission eventhandlers
+	if (_orbitEH != -1) then {
+		removeMissionEventHandler ["EachFrame", _orbitEH];
+	};
+	if (_drawEH != -1) then {
+		removeMissionEventHandler ["Draw3D", _drawEH];
+	};
 
 	// Remove HUD
 	optionsMenuOpened = nil;
 	optionsMenuClosed = nil;
 
-	if (!isNil "_drawEH") then {
-		removeMissionEventHandler ["Draw3D", _drawEH];
-	};
-
-	if (!isNull (uiNamespace getVariable "RscEstablishingShot")) then {
-		((uiNamespace getVariable "RscEstablishingShot") displayCtrl 2500) ctrlSetFade 1;
-		((uiNamespace getVariable "RscEstablishingShot") displayCtrl 2500) ctrlCommit 0;
+	private _estDisp = uiNamespace getVariable ["RscEstablishingShot", displayNull];
+	if (!isNull _estDisp) then {
+		(_estDisp displayCtrl 2500) ctrlSetFade 1;
+		(_estDisp displayCtrl 2500) ctrlCommit 0;
 	};
 
 	{
 		_x cutText ["", "PLAIN"];
-	} forEach ["BIS_layerEstShot", "BIS_layerStatic", "BIS_layerInterlacing"];
-	
+	} forEach ["BIS_layerEstShot", "BIS_layerStatic", "BIS_layerInterlacing", "BIS_layerTitlecard", "d_sat_timode"];
+
 #ifndef __VN__
 	enableEnvironment [false, true];
 #else
@@ -505,17 +554,33 @@ if (_mode == 0) then {
 
 	sleep 1;
 
-	BIS_fnc_establishingShot_fakeUAV cameraEffect ["TERMINATE", "BACK"];
+	camUseNVG false;
+	false setCamUseTi 0;
+	if (!isNil "BIS_fnc_establishingShot_fakeUAV" && {!isNull BIS_fnc_establishingShot_fakeUAV}) then {
+		BIS_fnc_establishingShot_fakeUAV cameraEffect ["TERMINATE", "BACK"];
+		camDestroy BIS_fnc_establishingShot_fakeUAV;
+	};
+	BIS_fnc_establishingShot_fakeUAV = nil;
 
 	ppEffectDestroy _ppColor;
 	ppEffectDestroy _ppGrain;
 
-	// Clear existing global variables
+	// Clear global variables
 	BIS_fnc_establishingShot_icons = nil;
 	BIS_fnc_establishingShot_spaceEH = nil;
 	BIS_fnc_establishingShot_skip = nil;
+	d_sat_fov = nil;
+	d_sat_orbit_paused = nil;
+	d_sat_orbit_dir = nil;
+	d_sat_orbit_ang = nil;
+	d_sat_orbit_last = nil;
+	d_sat_orbit_center = nil;
+	d_sat_orbit_rad = nil;
+	d_sat_orbit_asl = nil;
+	d_sat_side_col = nil;
+	d_sat_icon_cache = nil;
+	d_sat_fnc_updateZoom = nil;
 
-	"d_sat_timode" cutFadeOut 0;
 	d_do_end_rose = nil;
 	["BIS_fnc_establishingShot"] call BIS_fnc_blackIn;
 
@@ -523,11 +588,14 @@ if (_mode == 0) then {
 	BIS_fnc_establishingShot_playing = false;
 };
 d_is_sat_on = nil;
+camUseNVG false;
 false setCamUseTi 0;
 
-if (d_earplugs_fitted) then {
-	0 fadeSound 1;
-	0 fadeSound 0.2;
+// Restore exact player sound volume after blackIn finishes its internal fadeSound
+0 spawn {
+	scriptName "spawn_sat_restoresound";
+	sleep 1.1;
+	0.3 fadeSound ([1, 0.2] select d_earplugs_fitted);
 };
 
 true

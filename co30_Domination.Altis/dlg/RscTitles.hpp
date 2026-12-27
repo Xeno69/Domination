@@ -605,33 +605,134 @@ class d_cam_rose {
 };
 
 class d_sat_timode {
-	idd=-1;
-	movingEnable=0;
+	idd = -1;
+	movingEnable = 0;
 	duration = 1e+011;
 	fadein = 0;
 	fadeout = 0;
-	name="d_sat_timode";
+	name = "d_sat_timode";
 	onLoad = "uiNamespace setVariable ['d_sat_timode', _this select 0]";
+	onUnload = "uiNamespace setVariable ['d_sat_timode', displayNull]";
 	class controls {
+		class SatCardBG: D_RscCardBG {
+			idc = -1;
+			x = "SafeZoneX + SafeZoneW - 0.345";
+			y = "SafeZoneY + 0.14";
+			w = 0.33;
+			h = 0.258;
+			colorBackground[] = {0.032, 0.045, 0.062, 0.82};
+		};
+		class SatCardAccent: D_RscAccentBar {
+			idc = -1;
+			x = "SafeZoneX + SafeZoneW - 0.345";
+			y = "SafeZoneY + 0.14";
+			w = 0.33;
+			h = 0.004;
+		};
+		class SatCardFrame: D_RscFrame {
+			idc = -1;
+			x = "SafeZoneX + SafeZoneW - 0.345";
+			y = "SafeZoneY + 0.14";
+			w = 0.33;
+			h = 0.258;
+		};
+		class SatHeader: RscText {
+			idc = -1;
+			style = ST_LEFT;
+			font = "PuristaBold";
+			text = "SAT / UAV RECON";
+			x = "SafeZoneX + SafeZoneW - 0.333";
+			y = "SafeZoneY + 0.150";
+			w = 0.306;
+			h = 0.032;
+			sizeEx = 0.030;
+			colorText[] = __GUI_TXT_RGB;
+			shadow = 1;
+		};
+		class SatDivider1: D_RscDivider {
+			idc = -1;
+			x = "SafeZoneX + SafeZoneW - 0.333";
+			y = "SafeZoneY + 0.184";
+			w = 0.306;
+			h = 0.002;
+		};
 		class ti_caption: RscText {
-			idc=-1;
-			style="16+512";
-			lineSpacing=0.95;
+			idc = -1;
+			style = ST_LEFT;
+			font = "PuristaMedium";
 			text = "$STR_DOM_MISSIONSTRING_2020";
-			x = "SafeZoneX + SafeZoneW - 0.31";
-			y = "SafeZoneY + (SafeZoneH / 2)";
-			w = 0.3;
-			h = 0.05;
-			colorBackground[]={0,0,0,0};
-			colorText[]={1,1,1,0.45};
-			size = 0.04;
-			sizeEx = 0.04;
-			shadow = 2;
+			x = "SafeZoneX + SafeZoneW - 0.333";
+			y = "SafeZoneY + 0.194";
+			w = 0.150;
+			h = 0.030;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MUTED;
+			sizeEx = 0.028;
+			shadow = 1;
 		};
 		class ti_text: ti_caption {
 			idc = 50;
-			text="$STR_DOM_MISSIONSTRING_2021";
-			y = "SafeZoneY + (SafeZoneH / 2) + 0.05";
+			style = ST_RIGHT;
+			font = "PuristaSemibold";
+			colorText[] = {0.36, 0.84, 0.96, 1};
+			text = "OPTICAL";
+			x = "SafeZoneX + SafeZoneW - 0.183";
+			w = 0.156;
+		};
+		class zoom_caption: ti_caption {
+			text = "ZOOM:";
+			y = "SafeZoneY + 0.226";
+		};
+		class zoom_text: ti_text {
+			idc = 51;
+			colorText[] = __D_TXT_MAIN;
+			text = "1.0x";
+			y = "SafeZoneY + 0.226";
+		};
+		class grid_caption: ti_caption {
+			text = "GRID:";
+			y = "SafeZoneY + 0.258";
+		};
+		class grid_text: ti_text {
+			idc = 52;
+			colorText[] = __D_TXT_MAIN;
+			text = "---";
+			y = "SafeZoneY + 0.258";
+		};
+		class orbit_caption: ti_caption {
+			text = "ORBIT:";
+			y = "SafeZoneY + 0.290";
+		};
+		class orbit_text: ti_text {
+			idc = 53;
+			colorText[] = {0.32, 0.96, 0.50, 1};
+			text = "ACTIVE";
+			y = "SafeZoneY + 0.290";
+		};
+		class SatDivider2: D_RscDivider {
+			idc = -1;
+			x = "SafeZoneX + SafeZoneW - 0.333";
+			y = "SafeZoneY + 0.326";
+			w = 0.306;
+			h = 0.002;
+		};
+		class SatHint1: RscText {
+			idc = 54;
+			style = ST_LEFT;
+			font = "PuristaMedium";
+			text = "[N] Vision  |  [Wheel/+/-] Zoom";
+			x = "SafeZoneX + SafeZoneW - 0.333";
+			y = "SafeZoneY + 0.334";
+			w = 0.306;
+			h = 0.026;
+			sizeEx = 0.023;
+			colorText[] = __D_TXT_MUTED;
+			shadow = 1;
+		};
+		class SatHint2: SatHint1 {
+			idc = 55;
+			text = "[P] Orbit   |  [SPACE] Exit";
+			y = "SafeZoneY + 0.360";
 		};
 	};
 };

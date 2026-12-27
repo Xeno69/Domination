@@ -2,8 +2,9 @@
 //#define __DEBUG__
 //#include "..\x_macros.sqf"
 
-#define __spectdlg1005 ((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1005)
-#define __spectdlg1006 ((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006)
+#define __spectdlg1005 ((uiNamespace getVariable ["xr_SpectDlg", displayNull]) displayCtrl 1005)
+#define __spectdlg1006 ((uiNamespace getVariable ["xr_SpectDlg", displayNull]) displayCtrl 1006)
+#define __spectdlg1028 ((uiNamespace getVariable ["xr_SpectDlg", displayNull]) displayCtrl 1028)
 
 if (time >= xr_u_nextcrytime) then {
 	playSound3D [format ["%1%2%3", (xr_moansoundsar # xr_plsayer) # 0, xr_voicetype, (xr_moansoundsar # 3) # (floor (random (count (xr_moansoundsar # 3))))], player, false, getPosASL player, 1, 1, 100];
@@ -13,7 +14,36 @@ if (time >= xr_u_nextcrytime) then {
 
 private _tt = round ((player getVariable "xr_unconendtime") - time);
 if (_tt != xr_u_ott) then {
-	__spectdlg1005 ctrlSetText str _tt;
+	private _disp = uiNamespace getVariable ["xr_SpectDlg", displayNull];
+	if (!isNull _disp) then {
+		private _ttClamped = _tt max 0;
+		private _mins = floor (_ttClamped / 60);
+		private _secs = _ttClamped mod 60;
+		private _ttStr = format ["%1:%2", [str _mins, "0" + str _mins] select (_mins < 10), [str _secs, "0" + str _secs] select (_secs < 10)];
+		private _ratio = (_ttClamped / (xr_lifetime max 1)) max 0 min 1;
+		private _timerCol = call {
+			if (_ttClamped <= 20 || {_ratio <= 0.15}) exitWith {[1.0, 0.28, 0.28, 1]};
+			if (_ttClamped <= 60 || {_ratio <= 0.40}) exitWith {[1.0, 0.76, 0.24, 1]};
+			[0.36, 0.84, 0.96, 1]
+		};
+		private _tCtrl = _disp displayCtrl 1005;
+		_tCtrl ctrlSetText _ttStr;
+		_tCtrl ctrlSetTextColor _timerCol;
+		_tCtrl ctrlCommit 0;
+
+		private _pCtrl = _disp displayCtrl 1028;
+		_pCtrl progressSetPosition _ratio;
+		_pCtrl ctrlSetTextColor _timerCol;
+		_pCtrl ctrlCommit 0;
+
+		if (!xr_respawn_available && {xr_u_respawn != -1}) then {
+			private _rRem = round ((xr_u_respawn - time) max 0);
+			private _rCtrl = _disp displayCtrl 1006;
+			_rCtrl ctrlSetText format ["%1 (%2s)", localize "STR_DOM_MISSIONSTRING_1007", _rRem];
+			_rCtrl ctrlSetTextColor [0.95, 0.42, 0.42, 1];
+			_rCtrl ctrlCommit 0;
+		};
+	};
 	xr_u_ott = _tt;
 };
 
@@ -40,7 +70,7 @@ if ([xr_u_dcounter > 10 && {time > xr_u_xxstarttime}, xr_near_player_dist_respaw
 		if (d_with_autorevive == 1) then {
 			xr_respawn_available = true;
 			__spectdlg1006 ctrlSetText (localize "STR_DOM_MISSIONSTRING_922");
-			__spectdlg1006 ctrlSetTextColor [1, 1, 0, 1];
+			__spectdlg1006 ctrlSetTextColor [0.32, 0.96, 0.50, 1];
 			__spectdlg1006 ctrlCommit 0;
 		} else {
 			if (player getVariable "xr_pluncon" && {!(player getVariable ["xr_dragged", false])}) then {	
@@ -55,7 +85,7 @@ if ([xr_u_dcounter > 10 && {time > xr_u_xxstarttime}, xr_near_player_dist_respaw
 };
 if (xr_u_respawn != -1 && {!xr_respawn_available && {time >= xr_u_respawn}}) then {
 	__spectdlg1006 ctrlSetText (localize "STR_DOM_MISSIONSTRING_922");
-	__spectdlg1006 ctrlSetTextColor [1,1,0,1];
+	__spectdlg1006 ctrlSetTextColor [0.32, 0.96, 0.50, 1];
 	__spectdlg1006 ctrlCommit 0;
 	xr_respawn_available = true;
 };

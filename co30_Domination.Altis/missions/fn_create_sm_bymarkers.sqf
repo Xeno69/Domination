@@ -75,23 +75,68 @@ private _smtypes = ["convoy", "stealflag", "tankdepot", "arrest", "artibase", "d
 private _subtypes = ["start", "end", "flag", "tank", "time", "radius", "boat"] apply {toLowerANSI _x};
 
 private _infhelper_fnc = {
-	params ["_fidx", "_marar", "_curmar"];
-	["specops", parseNumber (_marar # (_fidx + 1)), "allmen", parseNumber (_marar # (_fidx + 2)), markerPos _curmar, parseNumber (_marar # (_fidx + 3)), _marar # (_fidx + 4) == "true"]
+	params ["_fidx", "_marar", "_curpos"];
+	["specops", parseNumber (_marar # (_fidx + 1)), "allmen", parseNumber (_marar # (_fidx + 2)), _curpos, parseNumber (_marar # (_fidx + 3)), _marar # (_fidx + 4) == "true"]
 };
 
 private _armorhelper_fnc = {
-	params ["_fidx", "_marar", "_curmar"];
-	["aa", parseNumber (_marar # (_fidx + 1)), "tracked_apc", parseNumber (_marar # (_fidx + 2)), "tank", parseNumber (_marar # (_fidx + 3)), markerPos _curmar, parseNumber (_marar # (_fidx + 4)), parseNumber (_marar # (_fidx + 5)), _marar # (_fidx + 6) == "true"]
+	params ["_fidx", "_marar", "_curpos"];
+	["aa", parseNumber (_marar # (_fidx + 1)), "tracked_apc", parseNumber (_marar # (_fidx + 2)), "tank", parseNumber (_marar # (_fidx + 3)), _curpos, parseNumber (_marar # (_fidx + 4)), parseNumber (_marar # (_fidx + 5)), _marar # (_fidx + 6) == "true"]
+};
+
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+
+private _sm_markers = allMapMarkers select {_x find "d_smm|" == 0};
+private _sm_entries = _sm_markers apply {[_x, markerPos _x, markerDir _x]};
+
+// Fallback position arrays for Altis when an older mission.sqm does not contain the new side mission markers (boatraid 75/76 and >= 200)
+// Coordinates converted from mission.sqm [x, z, y] -> SQF [x, y, 0]
+if (toLowerANSI worldName == "altis") then {
+	private _existing_ids = createHashMap;
+	{
+		private _parts = _x splitString "|";
+		if (count _parts > 1) then {
+			_existing_ids set [parseNumber (_parts # 1), true];
+		};
+	} forEach _sm_markers;
+
+	private _altis_fallback_sms = [
+		["d_smm|75|boatraid", [21575.699, 12743.69, 0], 265.297],
+		["d_smm|76|boatraid", [2928.2649, 18701.279, 0], 265.297],
+		["d_smm|201|downeduav", [12515.533, 18173.869, 0], 313.99994],
+		["d_smm|202|downeduav", [11497.062, 22239.344, 0], 313.99994],
+		["d_smm|210|searescue", [18580.436, 20207.01, 0], 265.297],
+		["d_smm|211|searescue", [3686.564, 16510.455, 0], 265.297],
+		["d_smm|220|ewjammer", [9357.0898, 13141.848, 0], 313.99994],
+		["d_smm|221|ewjammer", [19045.232, 11436.1, 0], 313.99994],
+		["d_smm|230|uplink", [10873.92, 9554.2178, 0], 313.99994],
+		["d_smm|231|uplink", [7218.8862, 13473.869, 0], 313.99994],
+		["d_smm|240|blackbox", [9204.4844, 14377.672, 0], 313.99994],
+		["d_smm|241|blackbox", [8654.0986, 22948.172, 0], 313.99994],
+		["d_smm|250|mortarpit", [10094.005, 14039.201, 0], 313.99994],
+		["d_smm|251|mortarpit", [14430.428, 22760.797, 0], 313.99994],
+		["d_smm|260|helipadraid", [16125.943, 20977.715, 0], 313.99994],
+		["d_smm|261|helipadraid", [18823.227, 6208.9229, 0], 313.99994],
+		["d_smm|270|iedworkshop", [19872.623, 14107.906, 0], 313.99994],
+		["d_smm|271|iedworkshop", [5091.7959, 20328.439, 0], 313.99994]
+	];
+
+	{
+		private _fb_parts = (_x # 0) splitString "|";
+		if !((parseNumber (_fb_parts # 1)) in _existing_ids) then {
+			_sm_entries pushBack _x;
+		};
+	} forEach _altis_fallback_sms;
 };
 
 #ifdef __DEBUG__
-_eee = allMapMarkers select {_x find "d_smm|" == 0};
+_eee = _sm_markers;
 __TRACE_1("","_eee")
 #endif
 
 {
-	__TRACE_1("","_x")
-	private _curmar = _x;
+	_x params ["_curmar", "_curpos", "_curdir"];
+	__TRACE_1("","_curmar")
 	private _marar = _curmar splitString "|";
 	__TRACE_1("","_marar")
 	_marar params ["", "_idx" , "_smtype"];
@@ -105,7 +150,6 @@ __TRACE_1("","_eee")
 	};
 
 	// Skip side mission types incompatible with mod/CDLC variants or missing mod-native unit/vehicle classes
-	private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
 	private _skip_sm = call {
 		if (_smtype == "helipadraid" && {d_spe || {d_ifa3 || {isServer && {
 			private _hc = if (d_gmcwg && {!isNil "d_airai_attack_chopper"} && {d_airai_attack_chopper isNotEqualTo []}) then {d_airai_attack_chopper # 0} else {missionNamespace getVariable ["d_sm_chopper", ""]};
@@ -142,7 +186,7 @@ __TRACE_1("","_eee")
 	
 	_idx = parseNumber _idx;
 	
-	if !(_idx in (keys d_sm_hash)) then {
+	if !(_idx in d_sm_hash) then {
 		_dallsidemissions pushBack (_idx + 50000);
 		private _smposis = if (_smtype == "convoy") then {
 			[[], []]
@@ -161,7 +205,7 @@ __TRACE_1("","_eee")
 			if (_marar # (_fidx + 1) == "no") then {
 				_onesmar set [3, false];
 			} else {
-				(_onesmar # 3) pushBack ([_fidx, _marar, _curmar] call _armorhelper_fnc);
+				(_onesmar # 3) pushBack ([_fidx, _marar, _curpos] call _armorhelper_fnc);
 			};
 		};
 		_fidx = _marar find "sminf";
@@ -169,7 +213,7 @@ __TRACE_1("","_eee")
 			if (_marar # (_fidx + 1) == "no") then {
 				_onesmar set [4, false];
 			} else {
-				(_onesmar # 4) pushBack ([_fidx, _marar, _curmar] call _infhelper_fnc);
+				(_onesmar # 4) pushBack ([_fidx, _marar, _curpos] call _infhelper_fnc);
 			};
 		};
 	};
@@ -178,15 +222,15 @@ __TRACE_1("","_eee")
 		if (_smtype == "convoy") exitWith {
 			call {
 				if (_subtype == "start") exitWith {
-					(_onesmar # 2) set [0, markerPos _curmar];
-					_onesmar set [7, markerDir _curmar];
+					(_onesmar # 2) set [0, _curpos];
+					_onesmar set [7, _curdir];
 					if (hasInterface) then {
 						_onesmar set [5, "1801"]; // only the number of the STR_DOM_MISSIONSTRING, so 1801 means it will localize "STR_DOM_MISSIONSTRING_1801"
 						_onesmar set [6, "753"];
 					};
 				};
 				if (_subtype == "end") exitWith {
-					(_onesmar # 2) set [1, markerPos _curmar];
+					(_onesmar # 2) set [1, _curpos];
 				};
 			};
 		};
@@ -194,7 +238,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "stealflag") exitWith {
 			call {
 				if (_subtype == "flag") exitWith {
-					(_onesmar # 2) pushBack (markerPos _curmar);
+					(_onesmar # 2) pushBack _curpos;
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "775"];
 						_onesmar set [6, "776"];
@@ -206,7 +250,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "tankdepot") exitWith {
 			call {
 				if (_subtype == "tank") exitWith {
-					(_onesmar # 2) pushBack [markerPos _curmar, markerDir _curmar];
+					(_onesmar # 2) pushBack [_curpos, _curdir];
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1810"];
 						_onesmar set [6, "767"];
@@ -218,7 +262,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "arrest") exitWith {
 			call {
 				if (_subtype isEqualTo "") exitWith {
-					(_onesmar # 2) pushBack (markerPos _curmar);
+					(_onesmar # 2) pushBack _curpos;
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1800"];
 						_onesmar set [6, "792"];
@@ -230,7 +274,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "artibase") exitWith {
 			call {
 				if (_subtype isEqualTo "") exitWith {
-					(_onesmar # 2) pushBack (markerPos _curmar);
+					(_onesmar # 2) pushBack _curpos;
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1448"];
 						_onesmar set [6, "810"];
@@ -243,8 +287,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					(_onesmar # 2) pushBack (markerPos "d_sm_loga");
-					(_onesmar # 2) pushBack (markerPos _curmar);
-					_onesmar set [7, markerDir _curmar];
+					(_onesmar # 2) pushBack _curpos;
+					_onesmar set [7, _curdir];
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1664"];
 						_onesmar set [6, "1665"];
@@ -256,8 +300,8 @@ __TRACE_1("","_eee")
 		if (_smtype == "evac") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
-					_onesmar set [7, markerDir _curmar];
+					(_onesmar # 2) pushBack _curpos;
+					_onesmar set [7, _curdir];
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1803"];
 						_onesmar set [6, "812"];
@@ -275,7 +319,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1815"];
@@ -289,7 +333,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1805"];
@@ -303,8 +347,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1809"];
@@ -318,8 +362,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1819"];
@@ -333,8 +377,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1808"];
@@ -348,8 +392,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1807"];
@@ -362,7 +406,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "specops") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
+					(_onesmar # 2) pushBack _curpos;
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1806"];
 						_onesmar set [6, "760"];
@@ -380,8 +424,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1813"];
@@ -395,8 +439,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1817"];
@@ -410,8 +454,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1814"];
@@ -425,8 +469,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "757"];
@@ -440,8 +484,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1804"];
@@ -455,8 +499,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "816"];
@@ -470,8 +514,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "814"];
@@ -485,8 +529,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "858"];
@@ -500,7 +544,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1666a"];
@@ -514,7 +558,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1666"];
@@ -528,7 +572,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1811"];
@@ -542,8 +586,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1841"];
@@ -557,8 +601,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1844"];
@@ -572,8 +616,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1846"];
@@ -587,7 +631,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "1849"];
@@ -601,8 +645,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "49"];
@@ -616,7 +660,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2010"];
@@ -630,7 +674,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2029"];
@@ -644,8 +688,8 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
-						_onesmar set [7, markerDir _curmar];
+						(_onesmar # 2) pushBack _curpos;
+						_onesmar set [7, _curdir];
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2075"];
@@ -658,7 +702,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "boatraid") exitWith {
 			call {
 				if (_subtype == "boat" || {_subtype isEqualTo ""}) exitWith {
-					(_onesmar # 2) pushBack [markerPos _curmar, markerDir _curmar];
+					(_onesmar # 2) pushBack [_curpos, _curdir];
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2118"];
 						_onesmar set [6, "2119"];
@@ -670,7 +714,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "downeduav") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
+					(_onesmar # 2) pushBack _curpos;
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2120"];
 						_onesmar set [6, "2121"];
@@ -688,7 +732,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2125"];
@@ -701,8 +745,8 @@ __TRACE_1("","_eee")
 		if (_smtype == "ewjammer") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
-					_onesmar set [7, markerDir _curmar];
+					(_onesmar # 2) pushBack _curpos;
+					_onesmar set [7, _curdir];
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2127"];
 						_onesmar set [6, "2128"];
@@ -719,8 +763,8 @@ __TRACE_1("","_eee")
 		if (_smtype == "uplink") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
-					_onesmar set [7, markerDir _curmar];
+					(_onesmar # 2) pushBack _curpos;
+					_onesmar set [7, _curdir];
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2133"];
 						_onesmar set [6, "2134"];
@@ -737,7 +781,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "blackbox") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
+					(_onesmar # 2) pushBack _curpos;
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2138"];
 						_onesmar set [6, "2139"];
@@ -755,7 +799,7 @@ __TRACE_1("","_eee")
 			call {
 				if (_subtype isEqualTo "") exitWith {
 					if ((_onesmar # 2) isEqualTo []) then {
-						(_onesmar # 2) pushBack (markerPos _curmar);
+						(_onesmar # 2) pushBack _curpos;
 					};
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2143"];
@@ -768,8 +812,8 @@ __TRACE_1("","_eee")
 		if (_smtype == "helipadraid") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
-					_onesmar set [7, markerDir _curmar];
+					(_onesmar # 2) pushBack _curpos;
+					_onesmar set [7, _curdir];
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2146"];
 						_onesmar set [6, "2147"];
@@ -786,7 +830,7 @@ __TRACE_1("","_eee")
 		if (_smtype == "iedworkshop") exitWith {
 			call {
 				if ((_onesmar # 2) isEqualTo []) then {
-					(_onesmar # 2) pushBack (markerPos _curmar);
+					(_onesmar # 2) pushBack _curpos;
 					if (hasInterface && {_onesmar # 5 isEqualTo ""}) then {
 						_onesmar set [5, "2150"];
 						_onesmar set [6, "2151"];
@@ -803,7 +847,7 @@ __TRACE_1("","_eee")
 	
 	__TRACE_1("","_onesmar");
 	d_sm_hash set [_idx, _onesmar];
-} forEach (allMapMarkers select {_x find "d_smm|" == 0});
+} forEach _sm_entries;
 
 if (isServer && {_dallsidemissions isNotEqualTo []}) then {
 	d_sm_array append _dallsidemissions;

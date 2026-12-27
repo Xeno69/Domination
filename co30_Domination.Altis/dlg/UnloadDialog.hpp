@@ -7,14 +7,18 @@ class D_UnloadDialog {
 	class controlsBackground {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
-		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1319);
+		__DDIALOG_BGN($STR_DOM_MISSIONSTRING_1319);
 		class UnloadCard: D_RscCardBG {
-			x = 0.25; y = 0.11;
-			w = 0.50; h = 0.77;
+			x = "0.180 * safezoneW + safezoneX";
+			y = "0.100 * safezoneH + safezoneY";
+			w = "0.640 * safezoneW";
+			h = "0.820 * safezoneH";
 		};
 		class UnloadFrame: D_RscFrame {
-			x = 0.25; y = 0.11;
-			w = 0.50; h = 0.77;
+			x = "0.180 * safezoneW + safezoneX";
+			y = "0.100 * safezoneH + safezoneY";
+			w = "0.640 * safezoneW";
+			h = "0.820 * safezoneH";
 		};
 	};
 	class controls {
@@ -23,27 +27,28 @@ class D_UnloadDialog {
 			style = 2;
 			text = "$STR_DOM_MISSIONSTRING_1320"; 
 			action = "call d_fnc_unloadsetcargo";
-			x = 0.35;
-			y = 0.79;
-			w = 0.30;
+			x = "0.350 * safezoneW + safezoneX";
+			y = "0.836 * safezoneH + safezoneY";
+			w = "0.300 * safezoneW";
+			h = "0.054 * safezoneH";
 		};
-		__CANCELCLOSEB(-1);
+		__CANCELCLOSEB3(-1);
 		class Unloadlistbox: D_RscListBox {
 			idc = 101115;
-			x = 0.3;
-			y = 0.21;
-			w = 0.4;
-			h = 0.54;
-			sizeEx = 0.037;
-			rowHeight = 0.06;
+			x = "0.210 * safezoneW + safezoneX";
+			y = "0.186 * safezoneH + safezoneY";
+			w = "0.580 * safezoneW";
+			h = "0.626 * safezoneH";
+			sizeEx = "0.030 * safezoneH";
+			rowHeight = "0.052 * safezoneH";
 			style = ST_LEFT;
 		};
 		class UnloadCaption: D_RscSectionHeader {
-			x = 0.30;
-			y = 0.14;
-			w = 0.40;
-			h = 0.05;
-			sizeEx = 0.031;
+			x = "0.210 * safezoneW + safezoneX";
+			y = "0.126 * safezoneH + safezoneY";
+			w = "0.580 * safezoneW";
+			h = "0.044 * safezoneH";
+			sizeEx = "0.028 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1321";
 		};
 	};

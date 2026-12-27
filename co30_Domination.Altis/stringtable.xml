@@ -24790,6 +24790,23 @@
 <Korean>ATC 레이더</Korean>
 <Original>ATC Radar</Original>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2217">
+<English>[ATC %1] %2: CLEARED FOR TAKEOFF FROM PRESENT POSITION (HDG %3°)</English>
+<German>[ATC %1] %2: STARTFREIGABE AN ORT UND STELLE ERTEILT (KURS %3°)</German>
+<Spanish>[ATC %1] %2: AUTORIZADO DESPEGUE DESDE POSICIÓN ACTUAL (RUMBO %3°)</Spanish>
+<Portuguese>[ATC %1] %2: AUTORIZADO DECOLAGEM DA POSIÇÃO ATUAL (PROA %3°)</Portuguese>
+<French>[ATC %1] %2: AUTORISÉ AU DÉCOLLAGE DEPUIS LA POSITION ACTUELLE (CAP %3°)</French>
+<Russian>[УВД %1] %2: ВЗЛЁТ С ТЕКУЩЕЙ ПОЗИЦИИ РАЗРЕШЁН (КУРС %3°)</Russian>
+<Italian>[ATC %1] %2: AUTORIZZATO AL DECOLLO DALLA POSIZIONE ATTUALE (ROTTA %3°)</Italian>
+<Czech>[ATC %1] %2: VZLET Z AKTUÁLNÍ POZICE POVOLEN (KURZ %3°)</Czech>
+<Polish>[ATC %1] %2: ZEZWOLENIE NA START Z OBECNEJ POZYCJI (KURS %3°)</Polish>
+<Hungarian>[ATC %1] %2: FELSZÁLLÁS ENGEDÉLYEZVE A JELENLEGI POZÍCIÓBÓL (IRÁNY %3°)</Hungarian>
+<Chinesesimp>[空管 %1] %2：准许从当前位置起飞（航向 %3°）</Chinesesimp>
+<Chinese>[空管 %1] %2：准許從當前位置起飛（航向 %3°）</Chinese>
+<Japanese>[ATC %1] %2: 現在位置からの離陸を許可（針路 %3°）</Japanese>
+<Korean>[ATC %1] %2: 현재 위치에서 이륙 허가 (방위 %3°)</Korean>
+<Original>[ATC %1] %2: CLEARED FOR TAKEOFF FROM PRESENT POSITION (HDG %3°)</Original>
+</Key>
 </Container>
 </Package>
 </Project>

@@ -30,17 +30,16 @@ d_x_loop_end = false;
 createDialog "xr_SpectDlg";
 private _disp = uiNamespace getVariable "xr_SpectDlg";
 if (!_withresp) then {
-	(_disp displayCtrl 1020) ctrlShow false;
-	(_disp displayCtrl 1021) ctrlShow false;
-	(_disp displayCtrl 1005) ctrlShow false;
-	(_disp displayCtrl 1006) ctrlShow false;
+	{(_disp displayCtrl _x) ctrlShow false} forEach [1020, 1021, 1005, 1006, 1025, 1026, 1027, 1028];
 } else {
+	xr_u_ott = -1;
 	if (xr_respawn_available) then {
 		((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlSetText (localize "STR_DOM_MISSIONSTRING_922");
-		((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlSetTextColor [1,1,0,1];
+		((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlSetTextColor [0.32, 0.96, 0.50, 1];
 		((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlCommit 0;
 	};
 };
+call xr_fnc_nearplayercheckui;
 
 showCinemaBorder false;
 private _nposvis = ASLToAGL (visiblePositionASL (vehicle player));

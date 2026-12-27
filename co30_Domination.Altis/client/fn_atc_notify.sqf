@@ -53,7 +53,11 @@ if (_mode == "ORDER") exitWith {
 	switch (_orderType) do {
 		case "TAKEOFF": {
 			(_subType splitString "|") params [["_rwy", "RWY"], ["_hdg", "000"]];
-			_msg = format [localize "STR_DOM_MISSIONSTRING_2206", _atcName, _vName, _rwy, _hdg];
+			_msg = if (_rwy == "PRESENT") then {
+				format [localize "STR_DOM_MISSIONSTRING_2217", _atcName, _vName, _hdg]
+			} else {
+				format [localize "STR_DOM_MISSIONSTRING_2206", _atcName, _vName, _rwy, _hdg]
+			};
 			_colHex = "#4dff77";
 			deleteMarkerLocal "d_atc_order_marker";
 		};

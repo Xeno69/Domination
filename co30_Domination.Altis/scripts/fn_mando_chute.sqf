@@ -11,101 +11,150 @@ params ["_man", "_target_pos", "_rad", "_bla", "_chuto", "_is_ammo", "_pside"];
 
 __TRACE_1("","_this")
 
-if (count _target_pos == 2) then {_target_pos pushBack 0};
-private _ang = random 360;
+if (isNull _chuto) exitWith {};
+
+_target_pos = [_target_pos # 0, _target_pos # 1, 0];
 if (_rad > 0) then {
-	_target_pos = _targetPos getPos [_rad, random 360];
+	_target_pos = _target_pos getPos [random _rad, random 360];
+	_target_pos set [2, 0];
 };
-_target_pos set [2, 0];
+private _target_ground_asl = (getTerrainHeightASL _target_pos) max 0;
 
 __TRACE_1("","_target_pos")
 
-private _deg_sec = 30;
-private _max_spd = 4;
-private _hspd = _max_spd;
-private _acc = 2;
+private _deg_sec = 90;
+private _acc = 8;
+private _vz_acc = 4;
 private _vh = 0;
-private _vz = -3;
+private _vz = -2;
 
-if (!isNull _man) then {_man allowDamage false};
+if (!isNull _man) then {
+	_man allowDamage false;
+};
 
 private _timeold = time;
+private _max_time = time + 180;
 private _dir = getDir _chuto;
+private _posASL = getPosASL _chuto;
 _chuto setDir _dir;
-_chuto setPos (_man modelToWorld [0,0,2]);
-private _posc = getPosASL _chuto;
-__TRACE_1("","_posc")
+__TRACE_1("","_posASL")
 
-//private _cone = "RoadCone_F" createVehicle [0,0,0];
-//private _cone = "Land_ClutterCutter_small_F" createVehicle [0,0,0];
-private _cone = "ArrowDesk_L_F" createVehicle [0,0,0];
+private _touchdown_agl = [2.5, 2.0] select _is_ammo;
+private _dist2D = _posASL distance2D _target_pos;
+private _cur_ground_asl = (getTerrainHeightASL _posASL) max 0;
+private _agl = (_posASL # 2) - _cur_ground_asl;
 
-hideObjectGlobal _cone;
-__TRACE_1("","_cone")
-_cone setDir _dir;
-_cone setPosASL [_posc # 0, _posc # 1, (_posc # 2) - 2];
-__TRACE_1("2","_posc")
-private _detached = false;
-__TRACE_1("","getPos _chuto select 2")
-__TRACE_1("","getPos _man select 2")
-while {alive _chuto && {((ASLtoATL getPosASL _chuto) # 2) > 5}} do {
-	private _deltatime = (time - _timeold) max 0.001;
-	__TRACE_1("","_deltatime")
+while {alive _chuto && {time < _max_time} && {_agl > _touchdown_agl || {_dist2D > 2}}} do {
+	private _deltatime = ((time - _timeold) max 0.001) min 0.2;
 	_timeold = time;
 
-	_posc = getPosASL _cone;
-	_ang = _posc getDir _target_pos;
-	__TRACE_1("","_ang")
-	if ((_target_pos distance [_posc # 0, _posc # 1, 0]) > ((ASLtoATL getPosASL _cone) # 2)) then {
-		if ((_vz + 0.5 * _deltatime) < -1.5) then {_vz = _vz + 0.5 * _deltatime};
-	} else {
-		if ((_vz - 0.5 * _deltatime) > -3) then {_vz = _vz - 0.5 * _deltatime};
+	_dist2D = _posASL distance2D _target_pos;
+	_cur_ground_asl = (getTerrainHeightASL _posASL) max 0;
+	_agl = (_posASL # 2) - _cur_ground_asl;
+	private _alt_above_target = ((_posASL # 2) - _target_ground_asl) max 0;
+
+	private _difabs = 0;
+	if (_dist2D > 0.25) then {
+		private _ang = _posASL getDir _target_pos;
+		private _dif = _ang - _dir;
+		if (_dif < -180) then {_dif = _dif + 360};
+		if (_dif > 180) then {_dif = _dif - 360};
+		_difabs = abs _dif;
+		if (_difabs > 0.01) then {
+			private _turn = _dif / _difabs;
+			_dir = (((_dir + (_turn * ((_deg_sec * _deltatime) min _difabs))) % 360) + 360) % 360;
+		};
 	};
 
-	private _dif = _ang - _dir;
-	if (_dif < 0) then {_dif = 360 + _dif};
-	if (_dif > 180) then {_dif = _dif - 360};
-	private _difabs = abs _dif;
-
-	private _turn = if (_difabs > 0.01) then {_dif / _difabs} else {0};
-	__TRACE_1("","_turn")
-
-	_dir = _dir + (_turn * ((_deg_sec * _deltatime) min _difabs));
-
-	if (_vh < _hspd) then {
-		_vh = _vh + (_acc * _deltatime);
+	// Dynamic horizontal speed: fast enough to reach target from drop distance, smoothly braking near target to prevent overshoot
+	private _t_rem = ((_alt_above_target - 10) max 5) / 2.0;
+	private _cruise_spd = ((_dist2D / _t_rem) max 6) min 25;
+	private _target_hspd = if (_dist2D <= 0.25) then {
+		0
 	} else {
-		if (_vh > _hspd) then {_vh = _vh - (_acc * _deltatime)};
+		if (_dist2D < 25) then {
+			(_dist2D * 0.6) min _cruise_spd
+		} else {
+			_cruise_spd
+		}
+	};
+	if (_difabs > 60 && {_dist2D > 5}) then {
+		_target_hspd = _target_hspd * 0.4;
 	};
 
-	_hspd = if (_difabs > 45) then {_max_spd / 3} else {_max_spd};
-	_cone setDir _dir;
-	__TRACE_1("","_vz")
-	_cone setVelocity [(sin _dir) * _vh, (cos _dir) * _vh, _vz];
-	if (!isNull _man) then {_man setDir _dir};
-	_chuto setPos (_cone modelToWorld [0 ,0, 2]);
+	if (_vh < _target_hspd) then {
+		_vh = (_vh + (_acc * _deltatime)) min _target_hspd;
+	} else {
+		if (_vh > _target_hspd) then {
+			_vh = (_vh - (_acc * _deltatime)) max _target_hspd;
+		};
+	};
+
+	// Vertical speed: maintain terrain clearance while en route, then descend smoothly onto target
+	private _target_vz = if (_dist2D > 12) then {
+		private _safe_asl = (_cur_ground_asl max _target_ground_asl) + 18;
+		if ((_posASL # 2) < _safe_asl) then {
+			((_safe_asl - (_posASL # 2)) * 0.5) min 3
+		} else {
+			if (_dist2D > (_alt_above_target * 1.5)) then {-1.5} else {-3.0}
+		}
+	} else {
+		if (_dist2D > 2 && {_agl <= 6}) then {
+			0
+		} else {
+			if (_agl > 15) then {
+				-4.0
+			} else {
+				if (_agl > 4) then {-2.5} else {-1.5}
+			}
+		}
+	};
+
+	if (_vz < _target_vz) then {
+		_vz = (_vz + (_vz_acc * _deltatime)) min _target_vz;
+	} else {
+		if (_vz > _target_vz) then {
+			_vz = (_vz - (_vz_acc * _deltatime)) max _target_vz;
+		};
+	};
+
+	private _vx = 0;
+	private _vy = 0;
+	if (_dist2D > 0.25 && {_vh > 0}) then {
+		private _step = _vh * _deltatime;
+		if (_difabs < 15 && {_step >= _dist2D}) then {
+			// Exact clamp onto target center without overshoot
+			_posASL set [0, _target_pos # 0];
+			_posASL set [1, _target_pos # 1];
+			_vh = 0;
+		} else {
+			_vx = (sin _dir) * _vh;
+			_vy = (cos _dir) * _vh;
+			_posASL set [0, (_posASL # 0) + (_vx * _deltatime)];
+			_posASL set [1, (_posASL # 1) + (_vy * _deltatime)];
+		};
+	};
+	private _min_z = _cur_ground_asl + ([0.5, 5.0] select (_dist2D > 2));
+	_posASL set [2, ((_posASL # 2) + (_vz * _deltatime)) max _min_z];
+
+	_chuto setPosASL _posASL;
 	_chuto setDir _dir;
+	_chuto setVelocity [_vx, _vy, _vz];
 
-	if (!_is_ammo && {!_detached && {(ASLtoATL getPosASL _man) # 2 <= 4}}) then {
-		detach _man;
-		_detached = true;
-		private _pos_man = ASLtoATL getPosASL _man;
-		private _helper1 = d_HeliHEmpty createVehicle [0, 0, 0];
-		_helper1 setPos [_pos_man # 0, _pos_man # 1, 0];
-		_man setPos [_pos_man # 0, _pos_man # 1, 0];
-		_man setVectorUp (vectorUp  _helper1);
-		deleteVehicle _helper1;
-	};
-	sleep 0.01;
-	__TRACE_1("","getPos _cone select 2")
-	__TRACE_1("","getPos _chuto select 2")
+	_dist2D = _posASL distance2D _target_pos;
+	_cur_ground_asl = (getTerrainHeightASL _posASL) max 0;
+	_agl = (_posASL # 2) - _cur_ground_asl;
+
+	sleep 0.02;
 };
 __TRACE("Loop over")
-private _pos_conex = getPos _cone;
-deleteVehicle _cone;
+
 if (_is_ammo) then {
+	if (!isNull _chuto) then {
+		deleteVehicle _chuto;
+	};
 	private _box = createVehicle [d_the_box, [0, 0, 0], [], 0, "NONE"];
-	_box setPos _target_pos;
+	_box setPos [_target_pos # 0, _target_pos # 1, 0];
 	clearWeaponCargoGlobal _box;
 	clearMagazineCargoGlobal _box;
 	clearBackpackCargoGlobal _box;
@@ -133,13 +182,29 @@ if (_is_ammo) then {
 	_box setVariable ["d_mname", _mname];
 #endif
 } else {
-	if (position _man # 2 <= -1) then {
-		private _pos_man = getPosATL _man;
-		_pos_man set [2, 0];
-		private _hhe = createVehicle [d_HeliHEmpty, _pos_man, [], 0, "CAN_COLLIDE"];
-		_pos_man setPos (getPosATL _hhe);
-		deleteVehicle _hhe;
+	if (!isNull _man) then {
+		detach _man;
+		if (!isNull _chuto) then {
+			deleteVehicle _chuto;
+		};
+		private _land_pos = [_posASL # 0, _posASL # 1, 0];
+		_man setPos _land_pos;
+		_man setDir _dir;
+		_man setVectorUp (surfaceNormal _land_pos);
+		_man setVelocity [0, 0, 0];
 		_man engineOn false;
+		sleep 0.5;
+		if (!isNull _man && {(getPosATL _man) # 2 < -0.5}) then {
+			private _fix_pos = getPosATL _man;
+			_fix_pos set [2, 0.2];
+			_man setPosATL _fix_pos;
+			_man setVectorUp (surfaceNormal _fix_pos);
+			_man setVelocity [0, 0, 0];
+		};
+	} else {
+		if (!isNull _chuto) then {
+			deleteVehicle _chuto;
+		};
 	};
 };
 if (!isNull _man) then {

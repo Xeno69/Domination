@@ -1,7 +1,7 @@
 //by Xeno
 //#define __DEBUG__
 #include "..\x_setup.sqf"
-if (!hasInterface || {!d_player_canu}) exitWith {};
+if (!hasInterface || {!d_player_canu || {!isNil "d_is_sat_on"}}) exitWith {};
 
 private _exitj = false;
 if (d_with_ranked || {d_database_found}) then {
@@ -16,4 +16,4 @@ if (_exitj) exitWith {};
 
 __TRACE_1("","_this")
 
-[(_this # 0) ctrlMapScreenToWorld [_this # 2, _this # 3], "", 500, 200, 360, 0, 0] spawn d_fnc_establishingShot;
+[(_this # 0) ctrlMapScreenToWorld [_this # 2, _this # 3], "", 500, 200, 360, 0, []] spawn d_fnc_establishingShot;

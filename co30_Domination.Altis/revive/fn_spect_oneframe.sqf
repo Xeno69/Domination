@@ -167,14 +167,12 @@ if ((isNil "_spectdisp" || {!ctrlShown (_spectdisp displayCtrl 1002)}) && {!xr_s
 	__dspctrl(1000) ctrlShow false;
 	__dspctrl(3000) ctrlShow false;
 	if (!xr_x_withresp) then {
-		__dspctrl(1020) ctrlShow false;
-		__dspctrl(1021) ctrlShow false;
-		__dspctrl(1005) ctrlShow false;
-		__dspctrl(1006) ctrlShow false;
+		{__dspctrl(_x) ctrlShow false} forEach [1020, 1021, 1005, 1006, 1025, 1026, 1027, 1028];
 	} else {
+		xr_u_ott = -1;
 		if (xr_respawn_available) then {
 			__spectdlg1006e ctrlSetText xr_x_loc_922;
-			__spectdlg1006e ctrlSetTextColor [1,1,0,1];
+			__spectdlg1006e ctrlSetTextColor [0.32, 0.96, 0.50, 1];
 			__spectdlg1006e ctrlCommit 0;
 		};
 	};
@@ -185,7 +183,9 @@ if ((isNil "_spectdisp" || {!ctrlShown (_spectdisp displayCtrl 1002)}) && {!xr_s
 		xr_spectcam camCommit 0;
 		cameraEffectEnableHUD true;
 		__dspctrl(1010) ctrlSetText xr_name_player;
+		call xr_fnc_nearplayercheckui;
 	} else {
+		{__dspctrl(_x) ctrlShow false} forEach [9994, 9995, 9996, 9997, 9998, 9999];
 		private _sfm = markerPos "xr_playerparkmarker";
 		private _visobj = objNull;
 		d_allplayers findIf {

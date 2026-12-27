@@ -7,36 +7,49 @@ class D_AIRecruitDialog {
 	class controlsBackground {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
-		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1235);
+		__DDIALOG_BGN($STR_DOM_MISSIONSTRING_1235);
 		class LeftRecruitCard: D_RscCardBG {
-			x = 0.06; y = 0.13;
-			w = 0.43; h = 0.65;
+			x = "0.022 * safezoneW + safezoneX";
+			y = "0.080 * safezoneH + safezoneY";
+			w = "0.470 * safezoneW";
+			h = "0.780 * safezoneH";
 		};
 		class LeftRecruitFrame: D_RscFrame {
-			x = 0.06; y = 0.13;
-			w = 0.43; h = 0.65;
+			x = "0.022 * safezoneW + safezoneX";
+			y = "0.080 * safezoneH + safezoneY";
+			w = "0.470 * safezoneW";
+			h = "0.780 * safezoneH";
 		};
 		class RightRecruitCard: D_RscCardBG {
-			x = 0.495; y = 0.13;
-			w = 0.43; h = 0.65;
+			x = "0.508 * safezoneW + safezoneX";
+			y = "0.080 * safezoneH + safezoneY";
+			w = "0.470 * safezoneW";
+			h = "0.780 * safezoneH";
 		};
 		class RightRecruitFrame: D_RscFrame {
-			x = 0.495; y = 0.13;
-			w = 0.43; h = 0.65;
+			x = "0.508 * safezoneW + safezoneX";
+			y = "0.080 * safezoneH + safezoneY";
+			w = "0.470 * safezoneW";
+			h = "0.780 * safezoneH";
 		};
 	};
 	class controls {
-		__CANCELCLOSEB(-1);
+		__CANCELCLOSEB3(-1);
 		class UnitsListBoxCaption: D_RscSectionHeader {
-			x = 0.08; y = 0.148;
-			w = 0.40; h = 0.04;
-			sizeEx = 0.029;
+			x = "0.036 * safezoneW + safezoneX";
+			y = "0.096 * safezoneH + safezoneY";
+			w = "0.442 * safezoneW";
+			h = "0.042 * safezoneH";
+			sizeEx = "0.026 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1237";
 		};
 		class UnitsListbox: D_RscListBox {
 			idc = 1000;
-			x = 0.08; y = 0.2;
-			w = 0.4; h = 0.5;
+			x = "0.036 * safezoneW + safezoneX";
+			y = "0.148 * safezoneH + safezoneY";
+			w = "0.442 * safezoneW";
+			h = "0.628 * safezoneH";
+			sizeEx = "0.028 * safezoneH";
 			style = ST_LEFT;
 			onMouseButtonDblClick = "call d_fnc_recruitbuttonaction";
 		};
@@ -44,19 +57,24 @@ class D_AIRecruitDialog {
 			idc = 1010;
 			text = "$STR_DOM_MISSIONSTRING_1238"; 
 			action = "call d_fnc_recruitbuttonaction";
-			x = 0.17; y = 0.72; w = 0.22;
+			x = "0.142 * safezoneW + safezoneX";
+			y = "0.794 * safezoneH + safezoneY";
+			w = "0.230 * safezoneW";
+			h = "0.048 * safezoneH";
 		};
 		
 		class CurUnitsListBoxCaption: UnitsListBoxCaption {
 			idc = 1030;
-			x = 0.50;
-			w = 0.40;
+			x = "0.522 * safezoneW + safezoneX";
 			text = "$STR_DOM_MISSIONSTRING_1239";
 		};
 		class CurUnitsListbox: D_RscListBox {
 			idc = 1001;
-			x = 0.5; y = 0.2;
-			w = 0.4; h = 0.5;
+			x = "0.522 * safezoneW + safezoneX";
+			y = "0.148 * safezoneH + safezoneY";
+			w = "0.442 * safezoneW";
+			h = "0.628 * safezoneH";
+			sizeEx = "0.028 * safezoneH";
 			style = ST_LEFT;
 			onMouseButtonDblClick = "call d_fnc_dismissbuttonaction";
 		};
@@ -65,14 +83,20 @@ class D_AIRecruitDialog {
 			idc = 1011;
 			text = "$STR_DOM_MISSIONSTRING_1240";
 			action = "call d_fnc_dismissbuttonaction";
-			x = 0.59; y = 0.72; w = 0.22;
+			x = "0.628 * safezoneW + safezoneX";
+			y = "0.794 * safezoneH + safezoneY";
+			w = "0.230 * safezoneW";
+			h = "0.048 * safezoneH";
 		};
 		
 		class DismissAllButton: D_RscButtonDanger {
 			idc = 1012;
 			text = "$STR_DOM_MISSIONSTRING_1241"; 
 			action = "call d_fnc_dismissallbuttonaction";
-			x = 0.34; y = 0.81; w = 0.30;
+			x = "0.350 * safezoneW + safezoneX";
+			y = "0.884 * safezoneH + safezoneY";
+			w = "0.300 * safezoneW";
+			h = "0.052 * safezoneH";
 		};
 	};
 };

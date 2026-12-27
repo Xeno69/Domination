@@ -59,30 +59,12 @@ if (_hasRunway) then {
 
 	d_atc_ui_runways pushBack [format ["RWY %1 (%2°)", _strA, _hdgAStr], format ["RWY %1", _strA], _thrA, _hdgA, true];
 	d_atc_ui_runways pushBack [format ["RWY %1 (%2°)", _strB, _hdgBStr], format ["RWY %1", _strB], _thrB, _hdgB, true];
-};
-
-// Add Helipad / Chopper Service & Jet Service pads if present on this map
-private _heliPadObj = if (d_tt_ver && {_sKey == "E"}) then {
-	missionNamespace getVariable ["d_chopper_triggerR", objNull]
 } else {
-	missionNamespace getVariable ["d_chopper_trigger", objNull]
-};
-if (!isNull _heliPadObj) then {
-	d_atc_ui_runways pushBack ["HELIPAD / SERVICE", "HELIPAD", getPosATL _heliPadObj, round (getDir _heliPadObj), false];
-} else {
+	// Fallback only for maps without a runway marker
 	d_atc_ui_runways pushBack ["BASE HELIPAD", "HELIPAD", [_basePos # 0, _basePos # 1, 0], 0, false];
 };
 
-private _jetPadObj = if (d_tt_ver && {_sKey == "E"}) then {
-	missionNamespace getVariable ["d_jet_trigger2", objNull]
-} else {
-	missionNamespace getVariable ["d_jet_trigger", objNull]
-};
-if (!isNull _jetPadObj) then {
-	d_atc_ui_runways pushBack ["JET SERVICE PAD", "JET PAD", getPosATL _jetPadObj, round (getDir _jetPadObj), false];
-};
-
-// Populate Runway/Pad combo (IDC 7830)
+// Populate Runway combo (IDC 7830)
 private _cbRwy = _disp displayCtrl 7830;
 lbClear _cbRwy;
 {
@@ -113,6 +95,7 @@ d_atc_ui_selected = objNull;
 d_atc_ui_aircraft = [];
 d_atc_ui_hostiles = [];
 d_atc_ui_targetMode = false;
+d_atc_ui_lastZoomTxt = "";
 d_atc_ui_filters = createHashMapFromArray [
 	["HOSTILE", true],
 	["GROUND", true],
@@ -215,6 +198,22 @@ while {!isNull _disp} do {
 	private _hostileCnt = count (missionNamespace getVariable ["d_atc_ui_hostiles", []]);
 	(_disp displayCtrl 7803) ctrlSetText format ["%1 | AIR: %2 | HOSTILE: %3", _timeStr, count _vehList, _hostileCnt];
 
+	// Backup refresh of top-bar zoom badge (IDC 7807) in case onDraw did not update yet
+	private _zScale = (ctrlMapScale _map) max 0.001;
+	private _zMult = 1 / _zScale;
+	private _zStr = if (_zMult >= 10) then {str (round _zMult)} else {_zMult toFixed 1};
+	private _zPos = ctrlPosition _map;
+	private _zSpan = if (count _zPos == 4 && {(_zPos # 2) > 0 && {(_zPos # 3) > 0}}) then {
+		(_map ctrlMapScreenToWorld [_zPos # 0, (_zPos # 1) + ((_zPos # 3) * 0.5)]) distance2D (_map ctrlMapScreenToWorld [(_zPos # 0) + (_zPos # 2), (_zPos # 1) + ((_zPos # 3) * 0.5)])
+	} else {
+		worldSize * _zScale
+	};
+	if (_zSpan <= 1) then {_zSpan = worldSize * _zScale};
+	private _zSpanStr = if (_zSpan >= 1000) then {format ["%1 km", (_zSpan / 1000) toFixed 1]} else {format ["%1 m", round _zSpan]};
+	private _zTxt = format ["ZOOM %1x | %2", _zStr, _zSpanStr];
+	d_atc_ui_lastZoomTxt = _zTxt;
+	(_disp displayCtrl 7807) ctrlSetText _zTxt;
+
 	// Refresh listbox (IDC 7810) while preserving current selection
 	d_atc_ui_refreshing = true;
 	private _lb = _disp displayCtrl 7810;
@@ -306,7 +305,11 @@ while {!isNull _disp} do {
 				case "TARGET": {"#ffaa3b"};
 				default {"#e6eef5"};
 			};
-			_ordStr = format ["<t color='%1'>%2 %3%4</t>", _colHex, _ot, _osub, if (_onote isNotEqualTo "") then {" - " + _onote} else {""}];
+			private _dispSub = _osub;
+			if (_ot == "TAKEOFF" && {(_osub find "PRESENT|") == 0}) then {
+				_dispSub = "PRESENT POS";
+			};
+			_ordStr = format ["<t color='%1'>%2 %3%4</t>", _colHex, _ot, _dispSub, if (_onote isNotEqualTo "") then {" - " + _onote} else {""}];
 		};
 		private _reqLine = "";
 		if (_req isNotEqualTo []) then {

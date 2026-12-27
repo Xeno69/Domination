@@ -13,17 +13,16 @@ if ((isNil "_spectdisp" || {!ctrlShown (_spectdisp displayCtrl 1002)}) && {!xr_s
 	private _disp = uiNamespace getVariable "xr_SpectDlg";
 	(_disp displayCtrl 3000) ctrlShow false;
 	if (!xr_x_withresp) then {
-		(_disp displayCtrl 1020) ctrlShow false;
-		(_disp displayCtrl 1021) ctrlShow false;
-		(_disp displayCtrl 1005) ctrlShow false;
-		(_disp displayCtrl 1006) ctrlShow false;
+		{(_disp displayCtrl _x) ctrlShow false} forEach [1020, 1021, 1005, 1006, 1025, 1026, 1027, 1028];
 	} else {
+		xr_u_ott = -1;
 		if (xr_respawn_available) then {
 			((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlSetText xr_x_loc_922;
-			((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlSetTextColor [1,1,0,1];
+			((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlSetTextColor [0.32, 0.96, 0.50, 1];
 			((uiNamespace getVariable "xr_SpectDlg") displayCtrl 1006) ctrlCommit 0;
 		};
 	};
+	call xr_fnc_nearplayercheckui;
 	xr_spectcamtarget = player;
 	xr_spectcamtargetstr = getPlayerUID player;
 	xr_spectcam camSetPos xr_no_spect_campos;
