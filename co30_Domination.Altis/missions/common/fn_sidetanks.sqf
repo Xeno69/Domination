@@ -18,10 +18,15 @@ for "_ii" from 1 to (count _posi_array) - 1 do {
 	_tank spawn {
 		scriptName "spawn_sidetanksallowdamage";
 		sleep 30;
-		_this allowDamage true;
+		if (!isNull _this) then {_this allowDamage true};
 		__TRACE_1("damage1 allowed","_this")
 	};
-	_tank setDir (_dirs # _ii);
+	private _tdir = if (count _dirs == (count _posi_array) - 1) then {
+		_dirs # (_ii - 1)
+	} else {
+		if (_ii < count _dirs) then {_dirs # _ii} else {0}
+	};
+	_tank setDir _tdir;
 	_tank setPos (_posi_array # _ii);
 	d_x_sm_vec_rem_ar pushBack _tank;
 	_tank lock true;

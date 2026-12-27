@@ -65,6 +65,19 @@
 #define __GUI_TXT_RGB {"(profilenamespace getvariable ['GUI_BCG_RGB_R',0.3843])", "(profilenamespace getvariable ['GUI_BCG_RGB_G',0.7019])", "(profilenamespace getvariable ['GUI_BCG_RGB_B',0.8862])", 1}
 #define __GUI_1_RGB {"(profilenamespace getvariable ['GUI_BCG_RGB_R',0.69])","(profilenamespace getvariable ['GUI_BCG_RGB_G',0.75])","(profilenamespace getvariable ['GUI_BCG_RGB_B',0.5])",1}
 
+#define __D_ACCENT_RGB {"(profilenamespace getvariable ['GUI_BCG_RGB_R',0.3843])", "(profilenamespace getvariable ['GUI_BCG_RGB_G',0.7019])", "(profilenamespace getvariable ['GUI_BCG_RGB_B',0.8862])", 0.95}
+#define __D_ACCENT_HOVER {"(profilenamespace getvariable ['GUI_BCG_RGB_R',0.3843])", "(profilenamespace getvariable ['GUI_BCG_RGB_G',0.7019])", "(profilenamespace getvariable ['GUI_BCG_RGB_B',0.8862])", 0.82}
+#define __D_ACCENT_PRIMARY {"(profilenamespace getvariable ['GUI_BCG_RGB_R',0.3843])", "(profilenamespace getvariable ['GUI_BCG_RGB_G',0.7019])", "(profilenamespace getvariable ['GUI_BCG_RGB_B',0.8862])", 0.62}
+#define __D_BG_PANEL {0.055, 0.070, 0.090, 0.92}
+#define __D_BG_HEADER {0.085, 0.110, 0.145, 0.97}
+#define __D_BG_FOOTER {0.040, 0.055, 0.075, 0.96}
+#define __D_BG_CARD {0.032, 0.045, 0.062, 0.88}
+#define __D_BG_CTRL {0.095, 0.125, 0.165, 0.95}
+#define __D_BG_LIST {0.025, 0.036, 0.050, 0.95}
+#define __D_BORDER_RGB {0.28, 0.36, 0.46, 0.55}
+#define __D_TXT_MAIN {0.93, 0.95, 0.98, 1}
+#define __D_TXT_MUTED {0.66, 0.74, 0.82, 0.94}
+
 #define __DOM_NVER_STR__ "Domination! 4"
 
 import RscText;
@@ -127,6 +140,138 @@ class D_RscPicture: RscPicture {
 class D_RscMapControl: RscMapControl {
 	idc = -1;
 	onDraw = "[_this, 2] call d_fnc_mapondraw";
+};
+
+class D_RscCardBG: RscText {
+	idc = -1;
+	text = "";
+	colorBackground[] = __D_BG_CARD;
+	colorText[] = {0, 0, 0, 0};
+	shadow = 0;
+};
+
+class D_RscDivider: RscText {
+	idc = -1;
+	text = "";
+	colorBackground[] = __D_BORDER_RGB;
+	colorText[] = {0, 0, 0, 0};
+	shadow = 0;
+};
+
+class D_RscAccentBar: RscText {
+	idc = -1;
+	text = "";
+	colorBackground[] = __D_ACCENT_RGB;
+	colorText[] = {0, 0, 0, 0};
+	shadow = 0;
+};
+
+class D_RscFrame: RscFrame {
+	idc = -1;
+	text = "";
+	colorText[] = __D_BORDER_RGB;
+	shadow = 0;
+};
+
+class D_RscSectionHeader: RscText {
+	idc = -1;
+	font = "PuristaSemibold";
+	colorBackground[] = {0.095, 0.130, 0.175, 0.90};
+	colorText[] = __D_TXT_MAIN;
+	shadow = 0;
+};
+
+class D_RscLabel: RscText {
+	idc = -1;
+	font = "PuristaMedium";
+	colorBackground[] = {0, 0, 0, 0};
+	colorText[] = __D_TXT_MUTED;
+	shadow = 0;
+};
+
+class D_RscValue: RscText {
+	idc = -1;
+	font = "PuristaSemibold";
+	colorBackground[] = {0, 0, 0, 0};
+	colorText[] = __GUI_TXT_RGB;
+	shadow = 0;
+};
+
+class D_RscButton: RscButton {
+	font = "PuristaMedium";
+	shadow = 0;
+	colorText[] = __D_TXT_MAIN;
+	colorDisabled[] = {0.55, 0.60, 0.65, 0.42};
+	colorBackground[] = __D_BG_CTRL;
+	colorBackgroundDisabled[] = {0.06, 0.08, 0.10, 0.55};
+	colorBackgroundActive[] = __D_ACCENT_HOVER;
+	colorFocused[] = {0.13, 0.18, 0.24, 0.98};
+	colorShadow[] = {0, 0, 0, 0.35};
+	colorBorder[] = __D_ACCENT_RGB;
+	borderSize = 0.004;
+	offsetX = 0;
+	offsetY = 0;
+	offsetPressedX = 0.001;
+	offsetPressedY = 0.001;
+	soundEnter[] = {"\A3\ui_f\data\sound\RscButton\soundEnter",0.09,1};
+	soundPush[] = {"\A3\ui_f\data\sound\RscButton\soundPush",0.09,1};
+	soundClick[] = {"\A3\ui_f\data\sound\RscButton\soundClick",0.09,1};
+	soundEscape[] = {"\A3\ui_f\data\sound\RscButton\soundEscape",0.09,1};
+};
+
+class D_RscButtonPrimary: D_RscButton {
+	font = "PuristaSemibold";
+	colorBackground[] = __D_ACCENT_PRIMARY;
+	colorBackgroundActive[] = __D_ACCENT_RGB;
+	colorFocused[] = __D_ACCENT_HOVER;
+	colorBorder[] = {1, 1, 1, 0.75};
+};
+
+class D_RscButtonDanger: D_RscButton {
+	font = "PuristaSemibold";
+	colorBackground[] = {0.36, 0.09, 0.10, 0.94};
+	colorBackgroundActive[] = {0.62, 0.14, 0.15, 0.98};
+	colorFocused[] = {0.46, 0.11, 0.12, 0.96};
+	colorBorder[] = {0.88, 0.25, 0.25, 0.95};
+};
+
+class D_RscListBox: RscListBox {
+	font = "PuristaMedium";
+	shadow = 0;
+	colorText[] = __D_TXT_MAIN;
+	colorDisabled[] = {0.6, 0.65, 0.7, 0.4};
+	colorBackground[] = __D_BG_LIST;
+	colorSelect[] = {1, 1, 1, 1};
+	colorSelect2[] = {1, 1, 1, 1};
+	colorSelectBackground[] = __D_ACCENT_HOVER;
+	colorSelectBackground2[] = __D_ACCENT_RGB;
+	colorShadow[] = {0, 0, 0, 0.4};
+};
+
+class D_RscListNBox: RscListNBox {
+	font = "PuristaMedium";
+	shadow = 0;
+	colorText[] = __D_TXT_MAIN;
+	colorDisabled[] = {0.6, 0.65, 0.7, 0.4};
+	colorBackground[] = __D_BG_LIST;
+	colorSelect[] = {1, 1, 1, 1};
+	colorSelect2[] = {1, 1, 1, 1};
+	colorSelectBackground[] = __D_ACCENT_HOVER;
+	colorSelectBackground2[] = __D_ACCENT_RGB;
+};
+
+class D_RscEdit: RscEdit {
+	font = "PuristaMedium";
+	shadow = 0;
+	colorBackground[] = __D_BG_LIST;
+	colorText[] = __D_TXT_MAIN;
+	colorSelection[] = __D_ACCENT_HOVER;
+};
+
+class D_RscSlider: RscXSliderH {
+	color[] = {0.72, 0.80, 0.88, 0.85};
+	colorActive[] = __D_ACCENT_RGB;
+	colorDisabled[] = {0.5, 0.5, 0.5, 0.35};
 };
 
 class RscButtonBase: RscShortcutButton {
@@ -237,21 +382,21 @@ class RscLinkButtonBase {
 	type = CT_BUTTON;
 	style = ST_CENTER;
 	default = false;
-	font = DEFAULTFONT;
+	font = "PuristaSemibold";
 	sizeEx = 0.029;
-	colorText[] = {1, 1, 1, 1};
-	colorFocused[] = {1, 1, 1, 0};
-	colorDisabled[] = {0, 0, 1, 0.7};
-	colorBackground[] = {1, 1, 1, 0};
-	colorBackgroundDisabled[] = {1, 1, 1, 0.5};
-	colorBackgroundActive[] = {1, 1, 1, 0};
-	offsetX = 0.003;
-	offsetY = 0.003;
-	offsetPressedX = 0.002;
-	offsetPressedY = 0.002;
-	colorShadow[] = {1, 1, 1, 0};
-	colorBorder[] = {1, 1, 1, 0};
-	borderSize = 0;
+	colorText[] = __D_TXT_MAIN;
+	colorFocused[] = __GUI_TXT_RGB;
+	colorDisabled[] = {0.55, 0.60, 0.65, 0.45};
+	colorBackground[] = {0.095, 0.130, 0.175, 0.90};
+	colorBackgroundDisabled[] = {0.06, 0.08, 0.10, 0.50};
+	colorBackgroundActive[] = __D_ACCENT_HOVER;
+	offsetX = 0;
+	offsetY = 0;
+	offsetPressedX = 0.001;
+	offsetPressedY = 0.001;
+	colorShadow[] = {0, 0, 0, 0.35};
+	colorBorder[] = __D_ACCENT_RGB;
+	borderSize = 0.004;
 	soundEnter[] = {"\A3\ui_f\data\sound\RscButton\soundEnter",0.09,1};
 	soundPush[] = {"\A3\ui_f\data\sound\RscButton\soundPush",0.09,1};
 	soundClick[] = {"\A3\ui_f\data\sound\RscButton\soundClick",0.09,1};
@@ -260,18 +405,24 @@ class RscLinkButtonBase {
 	w = 0.15; h = 0.1;
 	text = "";
 	action = "";
-	shadow = 2;
+	shadow = 0;
 };
 
 class RscUIComboBox: RscCombo {
 	type = UICOMBO;
 	idc = -1;
+	font = "PuristaMedium";
 	sizeEx = 0.025;
 	wholeHeight = 0.3;
-	colorText[] = {1,1,1,1};
+	shadow = 0;
+	colorText[] = __D_TXT_MAIN;
+	colorBackground[] = __D_BG_LIST;
+	colorSelect[] = {1, 1, 1, 1};
+	colorSelectBackground[] = __D_ACCENT_HOVER;
+	colorActive[] = __D_ACCENT_RGB;
 };
 class RscUIComboBox2: RscUIComboBox {
-		sizeEx = 0.03;
+	sizeEx = 0.03;
 };
 
 class xr_mouseHandler : RscControlsGroup {
@@ -290,59 +441,101 @@ class xr_mouseHandler : RscControlsGroup {
 	class BackGroundCaption: RscText { \
 		x = 0; y = 0; \
 		w = 1; h = 1 / 25; \
-		colorBackground[] = __GUI_BCG_RGB; \
+		colorBackground[] = __D_BG_HEADER; \
+	}; \
+	class HeaderAccentLine: D_RscAccentBar { \
+		x = 0; y = 1 / 25; \
+		w = 1; h = 0.004; \
 	}; \
 	class MainCaption: RscText { \
-		x = 0.02; y = 0; \
-		w = 0.4; h = 0.04; \
-		sizeEx = 0.04; \
-		colorBackground[] = {1, 1, 1, 0}; \
-		colorText[] = {1, 1, 1, 1}; \
+		x = 0.018; y = 0.002; \
+		w = 0.72; h = 0.036; \
+		font = "PuristaSemibold"; \
+		sizeEx = 0.036; \
+		shadow = 1; \
+		colorBackground[] = {0, 0, 0, 0}; \
+		colorText[] = __D_TXT_MAIN; \
 		text = #loc_str; \
 	}; \
 	class BackGroundMain: RscText { \
-		colorBackground[] = {0, 0, 0, 0.7}; \
+		colorBackground[] = __D_BG_PANEL; \
 		x = 0; \
-		y = (1 / 25) + 0.005; \
+		y = (1 / 25) + 0.004; \
 		w = 1; \
-		h = 1 - (2 / 25) - 0.01; \
+		h = 1 - (2 / 25) - 0.004; \
+	}; \
+	class FooterBar: RscText { \
+		x = 0; y = 1 - (1 / 25); \
+		w = 1; h = 1 / 25; \
+		colorBackground[] = __D_BG_FOOTER; \
+	}; \
+	class FooterDivider: D_RscDivider { \
+		x = 0; y = 1 - (1 / 25); \
+		w = 1; h = 0.002; \
+	}; \
+	class MainBorderFrame: D_RscFrame { \
+		x = 0; y = 0; \
+		w = 1; h = 1; \
 	}; \
 	class DomVer: RscText { \
-		x = 0.02; y = 1 - 0.04; \
-		w = 0.25; h = 0.04; \
-		sizeEx = 0.04; \
-		colorBackground[] = {1, 1, 1, 0}; \
-		colorText[] = {1, 1, 1, 1}; \
+		x = 0.018; y = 1 - 0.036; \
+		w = 0.30; h = 0.032; \
+		font = "PuristaMedium"; \
+		sizeEx = 0.026; \
+		shadow = 0; \
+		colorBackground[] = {0, 0, 0, 0}; \
+		colorText[] = {0.62, 0.70, 0.78, 0.78}; \
 		text = __DOM_NVER_STR__; \
 	}
 
 #define __DDIALOG_BGN(loc_str) \
 	class BackGroundCaption: RscText { \
 		x = "0.0124502 * safezoneW + safezoneX"; y = "0.02 * safezoneH + safezoneY"; \
-		w = "0.965724 * safezoneW"; h = "0.04 * safezoneH"; \
-		colorBackground[] = __GUI_BCG_RGB; \
+		w = "0.9751 * safezoneW"; h = "0.04 * safezoneH"; \
+		colorBackground[] = __D_BG_HEADER; \
+	}; \
+	class HeaderAccentLine: D_RscAccentBar { \
+		x = "0.0124502 * safezoneW + safezoneX"; y = "0.06 * safezoneH + safezoneY"; \
+		w = "0.9751 * safezoneW"; h = "0.004 * safezoneH"; \
 	}; \
 	class MainCaption: RscText { \
-		x = "0.0405779 * safezoneW + safezoneX"; y = "0.02 * safezoneH + safezoneY"; \
-		w = "0.543806 * safezoneW"; h = "0.04 * safezoneH"; \
-		sizeEx = 0.04; \
-		colorBackground[] = {1, 1, 1, 0}; \
-		colorText[] = {1, 1, 1, 1}; \
+		x = "0.024 * safezoneW + safezoneX"; y = "0.021 * safezoneH + safezoneY"; \
+		w = "0.45 * safezoneW"; h = "0.038 * safezoneH"; \
+		font = "PuristaSemibold"; \
+		sizeEx = "0.030 * safezoneH"; \
+		shadow = 1; \
+		colorBackground[] = {0, 0, 0, 0}; \
+		colorText[] = __D_TXT_MAIN; \
 		text = #loc_str; \
 	}; \
 	class BackGroundMain: RscText { \
-		colorBackground[] = {0, 0, 0, 0.7}; \
+		colorBackground[] = __D_BG_PANEL; \
 		x = "0.0124502 * safezoneW + safezoneX"; \
-		y = "0.07 * safezoneH + safezoneY"; \
+		y = "0.064 * safezoneH + safezoneY"; \
 		w = "0.9751 * safezoneW"; \
-		h = "0.89 * safezoneH"; \
+		h = "0.896 * safezoneH"; \
+	}; \
+	class FooterBar: RscText { \
+		x = "0.0124502 * safezoneW + safezoneX"; y = "0.960 * safezoneH + safezoneY"; \
+		w = "0.9751 * safezoneW"; h = "0.030 * safezoneH"; \
+		colorBackground[] = __D_BG_FOOTER; \
+	}; \
+	class FooterDivider: D_RscDivider { \
+		x = "0.0124502 * safezoneW + safezoneX"; y = "0.960 * safezoneH + safezoneY"; \
+		w = "0.9751 * safezoneW"; h = "0.002 * safezoneH"; \
+	}; \
+	class MainBorderFrame: D_RscFrame { \
+		x = "0.0124502 * safezoneW + safezoneX"; y = "0.02 * safezoneH + safezoneY"; \
+		w = "0.9751 * safezoneW"; h = "0.970 * safezoneH"; \
 	}; \
 	class DomVer: RscText { \
-		x = "0.0780818 * safezoneW + safezoneX"; y = "0.96 * safezoneH + safezoneY"; \
-		w = "0.346911 * safezoneW"; h = "0.04 * safezoneH"; \
-		sizeEx = 0.04; \
-		colorBackground[] = {1, 1, 1, 0}; \
-		colorText[] = {1, 1, 1, 1}; \
+		x = "0.024 * safezoneW + safezoneX"; y = "0.962 * safezoneH + safezoneY"; \
+		w = "0.35 * safezoneW"; h = "0.026 * safezoneH"; \
+		font = "PuristaMedium"; \
+		sizeEx = "0.021 * safezoneH"; \
+		shadow = 0; \
+		colorBackground[] = {0, 0, 0, 0}; \
+		colorText[] = {0.62, 0.70, 0.78, 0.78}; \
 		text = __DOM_NVER_STR__; \
 	}
 	
@@ -350,64 +543,99 @@ class xr_mouseHandler : RscControlsGroup {
 	class BackGroundCaption: RscText { \
 		x = safezoneX; y = safezoneY; \
 		w = safezoneW; h = 1 / 25; \
-		colorBackground[] = __GUI_BCG_RGB; \
+		colorBackground[] = __D_BG_HEADER; \
+	}; \
+	class HeaderAccentLine: D_RscAccentBar { \
+		x = safezoneX; y = safezoneY + (1 / 25); \
+		w = safezoneW; h = 0.004; \
 	}; \
 	class MainCaption: RscText { \
-		x = safezoneX + 0.02; y = safezoneY; \
-		w = 0.4; h = 0.04; \
-		sizeEx = 0.04; \
-		colorBackground[] = {1, 1, 1, 0}; \
-		colorText[] = {1, 1, 1, 1}; \
+		x = safezoneX + 0.02; y = safezoneY + 0.002; \
+		w = 0.55; h = 0.036; \
+		font = "PuristaSemibold"; \
+		sizeEx = 0.036; \
+		shadow = 1; \
+		colorBackground[] = {0, 0, 0, 0}; \
+		colorText[] = __D_TXT_MAIN; \
 		text = #loc_str; \
 	}; \
 	class BackGroundMain: RscText { \
-		colorBackground[] = {0, 0, 0, 0.9}; \
+		colorBackground[] = __D_BG_PANEL; \
 		x = safezoneX; \
-		y = safeZoneY + (1 / 25); \
+		y = safeZoneY + (1 / 25) + 0.004; \
 		w = safezoneW; \
-		h = safezoneH - 0.01; \
+		h = safezoneH - (1 / 25) - 0.054; \
+	}; \
+	class FooterBar: RscText { \
+		x = safezoneX; y = safeZoneY + safezoneH - 0.05; \
+		w = safezoneW; h = 0.05; \
+		colorBackground[] = __D_BG_FOOTER; \
+	}; \
+	class FooterDivider: D_RscDivider { \
+		x = safezoneX; y = safeZoneY + safezoneH - 0.05; \
+		w = safezoneW; h = 0.002; \
 	}; \
 	class DomVer: RscText { \
-		x = safezoneX + 0.02; y = safeZoneY + safezoneH - 0.05; \
-		w = 0.25; h = 0.04; \
-		sizeEx = 0.04; \
-		colorBackground[] = {1, 1, 1, 0}; \
-		colorText[] = {1, 1, 1, 1}; \
+		x = safezoneX + 0.02; y = safeZoneY + safezoneH - 0.044; \
+		w = 0.30; h = 0.036; \
+		font = "PuristaMedium"; \
+		sizeEx = 0.028; \
+		shadow = 0; \
+		colorBackground[] = {0, 0, 0, 0}; \
+		colorText[] = {0.62, 0.70, 0.78, 0.78}; \
 		text = __DOM_NVER_STR__; \
 	}
 	
 #define __CANCELCLOSEB(bidc) \
 	class CancelCloseButton: RscButton { \
-			idc = bidc; \
-			style = "0x02+48"; \
-			text = "\A3\Ui_f\data\GUI\Rsc\RscDisplayArcadeMap\icon_exit_cross_ca.paa"; \
-			action = "closeDialog 0"; \
-			x = 0.96; y = 0.003; w = 0.035; h = 0.035; \
-			colorBackground[] = __GUI_BCG_RGB; \
-			colorBackgroundActive[] = __GUI_BCG_RGB; \
-		}
+		idc = bidc; \
+		style = ST_CENTER; \
+		font = "PuristaSemibold"; \
+		sizeEx = 0.028; \
+		text = "X"; \
+		action = "closeDialog 0"; \
+		x = 0.962; y = 0.004; w = 0.034; h = 0.032; \
+		shadow = 0; \
+		borderSize = 0; \
+		colorText[] = {0.96, 0.96, 0.98, 0.95}; \
+		colorBackground[] = {0.42, 0.10, 0.12, 0.88}; \
+		colorFocused[] = {0.56, 0.12, 0.14, 0.95}; \
+		colorBackgroundActive[] = {0.74, 0.16, 0.18, 1}; \
+	}
 		
 #define __CANCELCLOSEB2(bidc) \
 	class CancelCloseButton: RscButton { \
-			idc = bidc; \
-			style = "0x02+48"; \
-			text = "\A3\Ui_f\data\GUI\Rsc\RscDisplayArcadeMap\icon_exit_cross_ca.paa"; \
-			action = "closeDialog 0"; \
-			x = safezoneX + safezoneW - 0.04; y = safeZoneY + 0.003; w = 0.035; h = 0.035; \
-			colorBackground[] = __GUI_BCG_RGB; \
-			colorBackgroundActive[] = __GUI_BCG_RGB; \
-		}
+		idc = bidc; \
+		style = ST_CENTER; \
+		font = "PuristaSemibold"; \
+		sizeEx = 0.028; \
+		text = "X"; \
+		action = "closeDialog 0"; \
+		x = safezoneX + safezoneW - 0.038; y = safeZoneY + 0.004; w = 0.034; h = 0.032; \
+		shadow = 0; \
+		borderSize = 0; \
+		colorText[] = {0.96, 0.96, 0.98, 0.95}; \
+		colorBackground[] = {0.42, 0.10, 0.12, 0.88}; \
+		colorFocused[] = {0.56, 0.12, 0.14, 0.95}; \
+		colorBackgroundActive[] = {0.74, 0.16, 0.18, 1}; \
+	}
 		
 #define __CANCELCLOSEB3(bidc) \
 	class CancelCloseButton: RscButton { \
-			idc = bidc; \
-			style = "0x02+48"; \
-			text = "\A3\Ui_f\data\GUI\Rsc\RscDisplayArcadeMap\icon_exit_cross_ca.paa"; \
-			action = "closeDialog 0"; \
-			x = "0.959422 * safezoneW + safezoneX"; y = "0.02 * safezoneH + safezoneY"; w = "0.0281279 * safezoneW"; h = "0.04 * safezoneH"; \
-			colorBackground[] = __GUI_BCG_RGB; \
-			colorBackgroundActive[] = __GUI_BCG_RGB; \
-		}
+		idc = bidc; \
+		style = ST_CENTER; \
+		font = "PuristaSemibold"; \
+		sizeEx = "0.022 * safezoneH"; \
+		text = "X"; \
+		action = "closeDialog 0"; \
+		x = "0.98755 * safezoneW + safezoneX - 0.029 * safezoneH"; y = "0.026 * safezoneH + safezoneY"; w = "0.024 * safezoneH"; h = "0.028 * safezoneH"; \
+		shadow = 0; \
+		borderSize = 0; \
+		colorText[] = {0.96, 0.96, 0.98, 0.95}; \
+		colorBackground[] = {0.42, 0.10, 0.12, 0.88}; \
+		colorFocused[] = {0.56, 0.12, 0.14, 0.95}; \
+		colorBackgroundActive[] = {0.74, 0.16, 0.18, 1}; \
+	}
 
 #define COMMON_BACKGROUND_VIGNETTE \
 	class Vignette: RscVignette { \

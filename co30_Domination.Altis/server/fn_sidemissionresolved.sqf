@@ -44,7 +44,7 @@ if (d_sm_winner > 0) then {
 #endif
 	};
 } else {
-	if (d_sm_winner in [-1,-2,-300,-400,-500,-600,-700,-878,-900,-1000,-1100,-1200]) then {
+	if (d_sm_winner in [-1,-2,-300,-400,-500,-600,-700,-878,-900,-1000,-1100,-1200,-1300,-1400,-1500,-1600]) then {
 		__TRACE("Calling res client because winner less than 0")
 		[d_sm_winner, ""] remoteExecCall ["d_fnc_sm_res_client", [0, -2] select isDedicated];
 #ifndef __TT__
@@ -53,6 +53,11 @@ if (d_sm_winner > 0) then {
 		[36] call d_fnc_DoKBMsg;
 #endif
 		if !(isServer && {!isDedicated}) then {d_sm_winner = 0};
+	} else {
+		if (d_sm_winner == 0) then {
+			__TRACE("Calling res client for admin cancel cleanup")
+			[0, ""] remoteExecCall ["d_fnc_sm_res_client", [0, -2] select isDedicated];
+		};
 	};
 };
 if (d_database_found) then {

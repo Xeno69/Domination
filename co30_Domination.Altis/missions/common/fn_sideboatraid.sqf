@@ -6,17 +6,35 @@ if !(isServer) exitWith {};
 
 params ["_pos_array", ["_dirs", []], ["_createarmor", false], ["_createinf", false]];
 
-private _armed_boat = switch (d_enemy_side_short) do {
-	case "E": {"O_Boat_Armed_01_hmg_F"};
-	case "W": {"B_Boat_Armed_01_minigun_F"};
-	case "G": {"I_Boat_Armed_01_minigun_F"};
-	default {"O_Boat_Armed_01_hmg_F"};
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _armed_boat = if (!isNil "d_sm_speedboat" && {d_sm_speedboat isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)} && {!(_isNonVanilla && {((d_sm_speedboat select [0, 2]) in ["O_", "B_", "I_"])})}) then {
+	d_sm_speedboat
+} else {
+	if (_isNonVanilla) then {
+		""
+	} else {
+		switch (d_enemy_side_short) do {
+			case "E": {"O_Boat_Armed_01_hmg_F"};
+			case "W": {"B_Boat_Armed_01_minigun_F"};
+			case "G": {"I_Boat_Armed_01_minigun_F"};
+			default {"O_Boat_Armed_01_hmg_F"};
+		}
+	}
 };
-private _trans_boat = switch (d_enemy_side_short) do {
-	case "E": {"O_Boat_Transport_01_F"};
-	case "W": {"B_Boat_Transport_01_F"};
-	case "G": {"I_Boat_Transport_01_F"};
-	default {"O_Boat_Transport_01_F"};
+if (_armed_boat isEqualTo "") exitWith {
+	diag_log "DOM sideboatraid: no mod-native armed boat available, aborting side mission cleanly";
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+private _trans_boat = call {
+	if (d_vn && {isClass (configFile >> "CfgVehicles" >> "vn_o_boat_01_00")}) exitWith {"vn_o_boat_01_00"};
+	if (_isNonVanilla) exitWith {_armed_boat};
+	switch (d_enemy_side_short) do {
+		case "E": {"O_Boat_Transport_01_F"};
+		case "W": {"B_Boat_Transport_01_F"};
+		case "G": {"I_Boat_Transport_01_F"};
+		default {"O_Boat_Transport_01_F"};
+	}
 };
 
 private _spawn_entries = [];
@@ -38,7 +56,15 @@ if (count _pos_array > 1) then {
 			};
 		};
 		if (_bpos isEqualTo []) then {
-			_bpos = _center getPos [25 * _i, _i * 120];
+			for "_try" from 1 to 30 do {
+				private _cand = _center getPos [25 + random 95, random 360];
+				if (surfaceIsWater _cand) exitWith {
+					_bpos = _cand;
+				};
+			};
+		};
+		if (_bpos isEqualTo []) then {
+			_bpos = +_center;
 		};
 		_spawn_entries pushBack [_bpos, random 360, _i == 1];
 	};

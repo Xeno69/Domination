@@ -18,6 +18,10 @@ if (isNull d_serv_test_obj) exitWith {
 
 params ["", "_uid", "_name"];
 
+if (!isNil "d_fnc_atcradarserver") then {
+	["DISCONNECT", _uid, _this # 5] call d_fnc_atcradarserver;
+};
+
 if (_uid isEqualTo "") exitWith {
 #ifdef __DEBUG__
 	diag_log ["DOM playerdisconnected, _uid is an empty string, _this:", _this];

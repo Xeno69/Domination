@@ -1,0 +1,264 @@
+// Live phosphor-green ATC Flight Radar onDraw renderer
+#include "..\x_setup.sqf"
+
+params ["_map"];
+
+private _basePos = missionNamespace getVariable ["d_atc_ui_basePos", [0, 0, 0]];
+if (_basePos isEqualTo [0, 0, 0]) exitWith {};
+
+private _filters = missionNamespace getVariable ["d_atc_ui_filters", createHashMap];
+private _showHostile = _filters getOrDefault ["HOSTILE", true];
+private _showGround = _filters getOrDefault ["GROUND", true];
+private _showRunway = _filters getOrDefault ["RUNWAY", true];
+private _showTags = _filters getOrDefault ["TAGS", true];
+private _selVeh = missionNamespace getVariable ["d_atc_ui_selected", objNull];
+private _rwyMarker = missionNamespace getVariable ["d_atc_ui_rwyMarker", "d_runwaymarker"];
+private _hasRunway = missionNamespace getVariable ["d_atc_ui_hasRunway", false];
+
+private _mySide = side (group player);
+private _t = diag_tickTime;
+
+// ================= 1. CONCENTRIC RANGE RINGS & COMPASS ROSE =================
+{
+	private _r = _x;
+	private _alpha = if (_r in [5000, 10000, 20000]) then {0.38} else {0.20};
+	_map drawEllipse [_basePos, _r, _r, 0, [0.36, 0.72, 0.96, _alpha], ""];
+	if (_r >= 2000) then {
+		private _lblPos = _basePos getPos [_r, 0];
+		_map drawIcon ["#(argb,8,8,3)color(0,0,0,0)", [0.54, 0.82, 1.0, 0.72], _lblPos, 0, 0, 0, format ["%1KM", round (_r / 1000)], 0, 0.032, "PuristaMedium", "center"];
+	};
+} forEach [2000, 5000, 10000, 15000, 20000];
+
+// Azimuth crosshairs (N/E/S/W) and 30-degree radials
+for "_ang" from 0 to 330 step 30 do {
+	private _isCard = (_ang % 90) == 0;
+	private _end = _basePos getPos [20000, _ang];
+	private _start = if (_isCard) then {_basePos} else {_basePos getPos [5000, _ang]};
+	_map drawLine [_start, _end, [0.32, 0.64, 0.88, [0.14, 0.28] select _isCard]];
+};
+
+// Base / Tower center icon
+_map drawIcon ["\A3\ui_f\data\map\markers\nato\b_air.paa", [0.42, 0.88, 1.0, 0.95], _basePos, 20, 20, 0, "ATC", 0, 0.038, "PuristaSemibold", "right"];
+
+// ================= 2. ROTATING RADAR SWEEP =================
+private _sweepAng = (_t * 45) % 360;
+private _sweepRad = 20000;
+for "_s" from 0 to 6 do {
+	private _a = (_sweepAng - (_s * 2.8) + 360) % 360;
+	private _al = (0.70 - (_s * 0.10)) max 0.06;
+	_map drawLine [_basePos, _basePos getPos [_sweepRad, _a], [0.38, 0.86, 1.0, _al]];
+};
+
+// ================= 3. RUNWAY & APPROACH CORRIDOR OVERLAY =================
+if (_showRunway && {_hasRunway}) then {
+	private _rPos = markerPos _rwyMarker;
+	private _rSize = markerSize _rwyMarker;
+	private _rawDir = (((markerDir _rwyMarker) % 360) + 360) % 360;
+	// Long axis of the runway marker rectangle (handles both width > height and height > width)
+	private _longDir = if ((_rSize # 0) > (_rSize # 1)) then {(_rawDir + 90) % 360} else {_rawDir};
+	private _rDir = _longDir % 180;
+	private _rDirOpp = _rDir + 180;
+	private _rwyOccupied = (markerColor _rwyMarker) == "ColorRed";
+	private _rwyCol = if (_rwyOccupied) then {[1.0, 0.22, 0.20, 0.95]} else {[0.20, 1.0, 0.45, 0.90]};
+	private _corCol = if (_rwyOccupied) then {[1.0, 0.28, 0.22, 0.42]} else {[0.20, 0.95, 0.50, 0.38]};
+
+	// Runway rectangle (uses raw marker dimensions & angle)
+	_map drawRectangle [_rPos, _rSize # 0, _rSize # 1, _rawDir, _rwyCol, "#(rgb,8,8,3)color(0.15,0.6,0.3,0.18)"];
+
+	// Extended centerlines & approach funnels (3.5 km each side along the true runway axis)
+	private _halfLen = (_rSize # 0) max (_rSize # 1);
+	private _endA = _rPos getPos [_halfLen, _rDirOpp];
+	private _endB = _rPos getPos [_halfLen, _rDir];
+	private _extA = _endA getPos [3500, _rDirOpp];
+	private _extB = _endB getPos [3500, _rDir];
+
+	_map drawLine [_endA, _extA, _corCol];
+	_map drawLine [_endB, _extB, _corCol];
+	_map drawLine [_endA, _endA getPos [3200, _rDirOpp + 9], _corCol];
+	_map drawLine [_endA, _endA getPos [3200, _rDirOpp - 9], _corCol];
+	_map drawLine [_endB, _endB getPos [3200, _rDir + 9], _corCol];
+	_map drawLine [_endB, _endB getPos [3200, _rDir - 9], _corCol];
+
+	private _numA = round (_rDir / 10);
+	if (_numA == 0) then {_numA = 36};
+	private _numB = ((_numA + 17) % 36) + 1;
+	private _strA = if (_numA < 10) then {format ["0%1", _numA]} else {str _numA};
+	private _strB = if (_numB < 10) then {format ["0%1", _numB]} else {str _numB};
+	_map drawIcon ["#(argb,8,8,3)color(0,0,0,0)", _rwyCol, _endA getPos [450, _rDirOpp], 0, 0, 0, format ["RWY %1", _strA], 1, 0.032, "RobotoCondensedBold", "center"];
+	_map drawIcon ["#(argb,8,8,3)color(0,0,0,0)", _rwyCol, _endB getPos [450, _rDir], 0, 0, 0, format ["RWY %1", _strB], 1, 0.032, "RobotoCondensedBold", "center"];
+};
+
+// ================= 4. GROUND / MISSION REFERENCE OVERLAY =================
+if (_showGround) then {
+	private _mtPos = missionNamespace getVariable ["d_cur_tgt_pos", []];
+	private _mtRad = missionNamespace getVariable ["d_cur_target_radius", 300];
+	private _mtName = missionNamespace getVariable ["d_cur_tgt_name", ""];
+	if (_mtPos isNotEqualTo [] && {!(missionNamespace getVariable ["d_target_clear", false])}) then {
+		_map drawEllipse [_mtPos, _mtRad, _mtRad, 0, [1.0, 0.35, 0.20, 0.72], "#(rgb,8,8,3)color(0.7,0.15,0.1,0.12)"];
+		_map drawIcon ["\A3\ui_f\data\map\markers\military\objective_CA.paa", [1.0, 0.45, 0.25, 0.85], _mtPos, 20, 20, 0, format ["MT: %1", _mtName], 1, 0.034, "RobotoCondensedBold", "right"];
+	};
+
+	// Active Side Mission marker (if present)
+	if (markerPos "d_sm_marker" isNotEqualTo [0, 0, 0]) then {
+		private _smPos = markerPos "d_sm_marker";
+		_map drawEllipse [_smPos, 220, 220, 0, [1.0, 0.78, 0.20, 0.65], ""];
+		_map drawIcon ["\A3\ui_f\data\map\markers\military\warning_CA.paa", [1.0, 0.82, 0.25, 0.85], _smPos, 18, 18, 0, "SM", 1, 0.032, "RobotoCondensed", "right"];
+	};
+
+	// Friendly deployed MHQs
+	{
+		if (!isNull _x && {alive _x && {_x getVariable ["d_MHQ_Deployed", false]}}) then {
+			private _mTxt = _x getVariable ["d_mhq_txt", "MHQ"];
+			_map drawIcon ["\A3\ui_f\data\map\markers\nato\b_hq.paa", [0.35, 0.85, 1.0, 0.75], getPosATLVisual _x, 18, 18, 0, _mTxt, 0, 0.030, "RobotoCondensed", "right"];
+		};
+	} forEach (missionNamespace getVariable ["d_mhq_3ddraw", []]);
+};
+
+// ================= 5. HOSTILE AIR CONTACTS (AGL >= 30m radar floor) =================
+private _hostiles = [];
+if (_showHostile) then {
+	{
+		if (alive _x && {_x isKindOf "Air" && {!(_x isKindOf "ParachuteBase")}}) then {
+			private _pos = getPosATLVisual _x;
+			if ((_pos # 2) >= 30) then {
+				private _vSide = side (group (effectiveCommander _x));
+				if (_vSide in [west, east, independent] && {_mySide getFriend _vSide < 0.6}) then {
+					_hostiles pushBack _x;
+					private _vel = velocity _x;
+					private _pred = _pos vectorAdd [(_vel # 0) * 30, (_vel # 1) * 30, 0];
+					_map drawLine [_pos, _pred, [1.0, 0.22, 0.22, 0.75]];
+
+					private _ico = if (_x isKindOf "Plane") then {
+						"\A3\ui_f\data\map\vehicleicons\iconplane_ca.paa"
+					} else {
+						"\A3\ui_f\data\map\vehicleicons\iconhelicopter_ca.paa"
+					};
+					private _hTag = "";
+					if (_showTags) then {
+						_hTag = format ["HOSTILE | %1m | %2kmh", round (_pos # 2), round (speed _x)];
+					};
+					_map drawIcon [_ico, [1.0, 0.24, 0.22, 0.96], _pos, 22, 22, getDir _x, _hTag, 1, 0.032, "RobotoCondensedBold", "right"];
+					_map drawIcon ["\A3\ui_f\data\map\markers\military\triangle_CA.paa", [1.0, 0.24, 0.22, 0.75], _pos, 28, 28, 0, "", 0];
+				};
+			};
+		};
+	} forEach vehicles;
+};
+d_atc_ui_hostiles = _hostiles;
+
+// ================= 6. FRIENDLY AIRCRAFT & ASSIGNED ORDER VECTORS =================
+private _friendlyAir = missionNamespace getVariable ["d_atc_ui_aircraft", []];
+private _pulse = 0.55 + (0.45 * sin (_t * 360));
+
+{
+	if (!isNull _x && {alive _x}) then {
+		private _v = _x;
+		private _pos = getPosATLVisual _v;
+		private _vel = velocity _v;
+		private _dir = getDir _v;
+		private _isSel = (_v == _selVeh);
+		private _ord = _v getVariable ["d_atc_order", []];
+		private _req = _v getVariable ["d_atc_req", []];
+
+		// Predicted 30s flight vector
+		if (speed _v > 8) then {
+			private _pred = _pos vectorAdd [(_vel # 0) * 30, (_vel # 1) * 30, 0];
+			_map drawLine [_pos, _pred, [0.30, 1.0, 0.65, [0.55, 0.90] select _isSel]];
+		};
+
+		// Assigned target / landing vector line & destination marker
+		if (_ord isNotEqualTo []) then {
+			_ord params ["_ot", "_osub", "_tPos", "_tObj"];
+			private _dest = [];
+			if (!isNull _tObj && {alive _tObj}) then {
+				_dest = getPosATLVisual _tObj;
+			} else {
+				if (_tPos isNotEqualTo []) then {
+					_dest = _tPos;
+				};
+			};
+			if (_dest isNotEqualTo [] && {_ot in ["TARGET", "LANDING", "HOLD"]}) then {
+				private _lCol = switch (_ot) do {
+					case "LANDING": {[0.25, 0.92, 1.0, [0.55, 0.95] select _isSel]};
+					case "HOLD": {[1.0, 0.85, 0.25, [0.50, 0.90] select _isSel]};
+					default {[1.0, 0.62, 0.18, [0.55, 0.95] select _isSel]};
+				};
+				_map drawLine [_pos, _dest, _lCol];
+				private _dIcon = if (_ot == "LANDING") then {
+					"\A3\ui_f\data\map\markers\military\end_CA.paa"
+				} else {
+					"\A3\ui_f\data\map\markers\military\destroy_CA.paa"
+				};
+				_map drawIcon [_dIcon, _lCol, _dest, 22, 22, 0, format ["%1 %2", _ot, _osub], 1, 0.032, "RobotoCondensedBold", "right"];
+			};
+		};
+
+		// Selection highlight ring
+		if (_isSel) then {
+			_map drawIcon ["\A3\ui_f\data\map\groupicons\selector_selectedMission_ca.paa", [0.35, 1.0, 0.55, 0.95], _pos, 34, 34, (_t * 40) % 360, "", 0];
+		};
+
+		// Pending pilot request pulsing amber ring
+		if (_req isNotEqualTo []) then {
+			_map drawIcon ["\A3\ui_f\data\map\markers\military\circle_CA.paa", [1.0, 0.82, 0.15, _pulse], _pos, 32, 32, 0, "", 0];
+		};
+
+		// Friendly aircraft icon & flight data block
+		private _ico = if (_v isKindOf "Plane") then {
+			"\A3\ui_f\data\map\vehicleicons\iconplane_ca.paa"
+		} else {
+			"\A3\ui_f\data\map\vehicleicons\iconhelicopter_ca.paa"
+		};
+
+		private _col = if (_req isNotEqualTo []) then {
+			[1.0, 0.85, 0.25, 1]
+		} else {
+			if (_isSel) then {[0.45, 1.0, 0.65, 1]} else {[0.25, 0.92, 0.85, 0.95]}
+		};
+
+		private _tag = "";
+		if (_showTags) then {
+			private _pilot = currentPilot _v;
+			private _pName = if (!isNull _pilot) then {name _pilot} else {"AIR"};
+			private _alt = round (_pos # 2);
+			private _spd = round (speed _v);
+			private _hdg = round _dir;
+			private _hdgStr = format ["%1%2%3", ["", "0"] select (_hdg < 100), ["", "0"] select (_hdg < 10), _hdg];
+			private _st = "";
+			if (_req isNotEqualTo []) then {
+				_st = if ((_req # 0) == "REQ_TAKEOFF") then {" [REQ T/O]"} else {" [REQ LND]"};
+			} else {
+				if (_ord isNotEqualTo []) then {
+					_st = format [" [%1]", _ord # 0];
+				};
+			};
+			_tag = format ["%1 | %2m %3kmh %4°%5", _pName, _alt, _spd, _hdgStr, _st];
+		};
+
+		_map drawIcon [_ico, _col, _pos, 24, 24, _dir, _tag, 1, 0.032, "RobotoCondensedBold", "right"];
+	};
+} forEach _friendlyAir;
+
+// ================= 7. LIVE ZOOM & RANGE BADGE (TOP BAR, IDC 7807) =================
+private _disp = ctrlParent _map;
+if (!isNull _disp) then {
+	private _mPos = ctrlPosition _map;
+	private _scale = (ctrlMapScale _map) max 0.001;
+	private _zoomMult = 1 / _scale;
+	private _zoomStr = if (_zoomMult >= 10) then {str (round _zoomMult)} else {_zoomMult toFixed 1};
+
+	private _spanM = if (count _mPos == 4 && {(_mPos # 2) > 0 && {(_mPos # 3) > 0}}) then {
+		private _wLeft = _map ctrlMapScreenToWorld [_mPos # 0, (_mPos # 1) + ((_mPos # 3) * 0.5)];
+		private _wRight = _map ctrlMapScreenToWorld [(_mPos # 0) + (_mPos # 2), (_mPos # 1) + ((_mPos # 3) * 0.5)];
+		_wLeft distance2D _wRight
+	} else {
+		worldSize * _scale
+	};
+	if (_spanM <= 1) then {_spanM = worldSize * _scale};
+	private _spanStr = if (_spanM >= 1000) then {format ["%1 km", (_spanM / 1000) toFixed 1]} else {format ["%1 m", round _spanM]};
+	private _badgeTxt = format ["ZOOM %1x | %2", _zoomStr, _spanStr];
+	if (_badgeTxt isNotEqualTo (missionNamespace getVariable ["d_atc_ui_lastZoomTxt", ""])) then {
+		d_atc_ui_lastZoomTxt = _badgeTxt;
+		(_disp displayCtrl 7807) ctrlSetText _badgeTxt;
+	};
+};

@@ -16,9 +16,9 @@ if (damage _building == 0) exitWith {
 	__TRACE_1("No damage","_building")
 };
 
-if (typeOf _building == "Land_Airport_Tower_F") exitWith {
+if (typeOf _building == "Land_Airport_Tower_F" || {_building in (missionNamespace getVariable ["d_atc_protected_bldgs", []])}) exitWith {
 	__TRACE_1("Is airport tower","_building")
-	_building setDamage 0;
+	_building setDamage [0, false];
 };
 
 if (!isNil "d_cur_tgt_pos" && {d_cur_tgt_pos isNotEqualTo [] && {_building distance2D d_cur_tgt_pos < 1000}}) then {

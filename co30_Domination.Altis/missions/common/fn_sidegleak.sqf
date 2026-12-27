@@ -30,7 +30,7 @@ if (_createinf) then {
 	["specops", 2, "allmen", (floor (random 3)) min 1, _poss, 150, true] spawn d_fnc_CreateInf;
 };
 
-private _moduleGroup = createGroup sideLogic;
+private _moduleGroup = createGroup [sideLogic, true];
 private _module = _moduleGroup createUnit ["ModuleSmokeGreen_F", _poss, [], 0, "CAN_COLLIDE"];
 _module setPos _poss;
 [_module] call BIS_fnc_initModules;
@@ -51,24 +51,26 @@ while {!d_sm_leak_sealed && {!d_sm_resolved && {alive _vec}}} do {
 
 deleteVehicle _module;
 
+if (!d_sm_resolved) then {
 #ifndef __TT__
-d_sm_winner = 2;
-if (!alive _vec) then {
-	d_sm_winner = -1000;
-};
-#else
-if (d_sm_side_caller == blufor) then {
 	d_sm_winner = 2;
-} else {
-	if (d_sm_side_caller == opfor) then {
-		d_sm_winner = 1;
-	} else {
+	if (!alive _vec) then {
 		d_sm_winner = -1000;
 	};
-};
-d_sm_side_caller = nil;
-publicVariable "d_sm_side_caller";
+#else
+	if (d_sm_side_caller == blufor) then {
+		d_sm_winner = 2;
+	} else {
+		if (d_sm_side_caller == opfor) then {
+			d_sm_winner = 1;
+		} else {
+			d_sm_winner = -1000;
+		};
+	};
+	d_sm_side_caller = nil;
+	publicVariable "d_sm_side_caller";
 #endif
+};
 
 d_sm_leak_sealed = nil;
 publicVariable "d_sm_leak_sealed";

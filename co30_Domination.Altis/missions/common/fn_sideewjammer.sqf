@@ -8,7 +8,12 @@ params ["_poss", ["_dir", 0], ["_radius", 1200], ["_createarmor", false], ["_cre
 
 if (_radius < 150) then {_radius = 1200};
 
-private _radar = createVehicle ["Land_Radar_Small_F", _poss, [], 0, "NONE"];
+private _radar_cls = if (!isNil "d_sm_small_radar" && {d_sm_small_radar isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_small_radar)}) then {
+	d_sm_small_radar
+} else {
+	"Land_Radar_Small_F"
+};
+private _radar = createVehicle [_radar_cls, _poss, [], 0, "NONE"];
 _radar setDir _dir;
 _radar setPos _poss;
 _radar setVectorUp [0, 0, 1];
@@ -23,7 +28,9 @@ _radar spawn {
 };
 d_x_sm_vec_rem_ar pushBack _radar;
 
-private _tpos = _poss getPos [6, _dir];
+private _tpos = _poss getPos [12, _dir];
+private _tflat = _tpos findEmptyPosition [0, 15, "Land_DataTerminal_01_F"];
+if (_tflat isNotEqualTo [] && {!surfaceIsWater _tflat}) then {_tpos = _tflat};
 _tpos set [2, 0];
 private _terminal = createVehicle ["Land_DataTerminal_01_F", _tpos, [], 0, "NONE"];
 _terminal setDir _dir;
@@ -32,10 +39,12 @@ _terminal allowDamage false;
 [_terminal, 3] call BIS_fnc_dataTerminalAnimate;
 d_x_sm_vec_rem_ar pushBack _terminal;
 
-private _camonet = createVehicle [d_sm_camo_net, _tpos, [], 0, "NONE"];
-_camonet setDir (_dir + 180);
-_camonet setPos _tpos;
-d_x_sm_vec_rem_ar pushBack _camonet;
+if (!isNil "d_sm_camo_net" && {d_sm_camo_net isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_camo_net)}) then {
+	private _camonet = createVehicle [d_sm_camo_net, _tpos, [], 0, "NONE"];
+	_camonet setDir (_dir + 180);
+	_camonet setPos _tpos;
+	d_x_sm_vec_rem_ar pushBack _camonet;
+};
 
 d_sm_ew_disabled = false;
 publicVariable "d_sm_ew_disabled";
@@ -64,6 +73,7 @@ deleteMarker _ew_mar;
 
 d_sm_ew_disabled = true;
 publicVariable "d_sm_ew_disabled";
+if (!isNull _radar) then {_radar removeAllEventHandlers "handleDamage"};
 [_terminal, 0] call BIS_fnc_dataTerminalAnimate;
 
 if (!d_sm_resolved) then {

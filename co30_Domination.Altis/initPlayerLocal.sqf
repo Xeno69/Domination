@@ -14,6 +14,7 @@ _this remoteExec ["d_fnc_initPlayerServer", 2];
 
 if (hasInterface) then {
 	0 spawn d_fnc_tasks;
+	0 spawn d_fnc_sendclientaddons;
 };
 
 player enableAttack false;

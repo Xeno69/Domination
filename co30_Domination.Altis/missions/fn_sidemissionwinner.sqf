@@ -10,6 +10,8 @@ __TRACE_1("","_this")
 
 sleep 1;
 
+d_sm_running = false;
+
 if (!isNil "d_sm_curptrigger") then {
 	deleteVehicle d_sm_curptrigger;
 	d_sm_curptrigger = nil;

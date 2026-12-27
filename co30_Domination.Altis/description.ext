@@ -198,6 +198,7 @@ class CfgRemoteExec {
 		class d_fnc_RemABoxC {allowedTargets = 1;};
 		class d_fnc_KickPlayerBS {allowedTargets = 2;};
 		class d_fnc_RptMsgBS {allowedTargets = 2;};
+		class d_fnc_logClientAddons {allowedTargets = 2;};
 		class d_fnc_p_o_ar {allowedTargets = 2;};
 		class d_fnc_createdrop {allowedTargets = 2;};
 		class d_fnc_arifire {allowedTargets = 2;};
@@ -327,8 +328,13 @@ class CfgRemoteExec {
 		class d_fnc_ad_c_ar {allowedTargets = 2;};
 		class d_fnc_showmtbest {allowedTargets = 1;};
 		class d_fnc_selectleader {allowedTargets = 2;};
+		class d_fnc_handlegrpleader {allowedTargets = 2;};
 		class d_fnc_acurator {allowedTargets = 2;};
 		class d_fnc_createrpoint {allowedTargets = 2;};
+		class d_fnc_rpointnotify {};
+		class d_fnc_updategrpmarker {};
+		class d_fnc_atcradarserver {allowedTargets = 2;};
+		class d_fnc_atc_notify {};
 		class d_fnc_smmsg {allowedTargets = 1;};
 		class d_fnc_mtcounterattackclient {allowedTargets = 1;};
 		class d_fnc_headshot_notify {allowedTargets = 1;};
@@ -646,6 +652,20 @@ class Params {
 		values[] = {0,1,2};
 		default = 1;
 		texts[] = {"$STR_DOM_MISSIONSTRING_2159","$STR_DOM_MISSIONSTRING_2160","$STR_DOM_MISSIONSTRING_2161"};
+	};
+
+	class d_mt_fortified {
+		title = "$STR_DOM_MISSIONSTRING_2170";
+		values[] = {0,1,2};
+		default = 1;
+		texts[] = {"$STR_DOM_MISSIONSTRING_2159","$STR_DOM_MISSIONSTRING_2160","$STR_DOM_MISSIONSTRING_2161"};
+	};
+
+	class d_with_atcradar {
+		title = "$STR_DOM_MISSIONSTRING_2179";
+		values[] = {0,1};
+		default = 1;
+		texts[] = {"$STR_DOM_MISSIONSTRING_1007","$STR_DOM_MISSIONSTRING_922"};
 	};
 
 	class d_cruisestrike {
@@ -2136,6 +2156,7 @@ class Params {
 #include "dlg\PylonLoadoutDialog.hpp"
 #include "dlg\TransferScoreDialog.hpp"
 #include "dlg\AirTaxiDialog.hpp"
+#include "dlg\ATCRadarDialog.hpp"
 
 class CfgSounds {
 	sounds[] = {d_IncomingChallenge2};

@@ -6,13 +6,25 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_dir", 0], ["_minutes", 12], ["_createarmor", false], ["_createinf", false]];
 
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _heli_cls = if (d_gmcwg && {!isNil "d_airai_attack_chopper"} && {d_airai_attack_chopper isNotEqualTo []}) then {
+	selectRandom d_airai_attack_chopper
+} else {
+	missionNamespace getVariable ["d_sm_chopper", ""]
+};
+if (_heli_cls isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _heli_cls)} || {_isNonVanilla && {(_heli_cls select [0, 7]) in ["O_Heli_", "B_Heli_", "I_Heli_"]}}) exitWith {
+	diag_log "DOM sidehelipadraid: no mod-native enemy helicopter class available, aborting side mission cleanly";
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+
 private _wait_secs = ((_minutes max 3) min 45) * 60;
 private _helis = [];
 
 for "_i" from 0 to 1 do {
 	private _offset = if (_i == 0) then {0} else {32};
 	private _hpos = if (_offset == 0) then {+_poss} else {_poss getPos [_offset, _dir + 90]};
-	private _flat = _hpos findEmptyPosition [0, 60, d_sm_chopper];
+	private _flat = _hpos findEmptyPosition [0, 60, _heli_cls];
 	if (_flat isNotEqualTo [] && {!surfaceIsWater _flat}) then {_hpos = _flat};
 	_hpos set [2, 0];
 
@@ -20,7 +32,7 @@ for "_i" from 0 to 1 do {
 	_pad setPos _hpos;
 	d_x_sm_vec_rem_ar pushBack _pad;
 
-	private _heli = createVehicle [d_sm_chopper, _hpos, [], 0, "NONE"];
+	private _heli = createVehicle [_heli_cls, _hpos, [], 0, "NONE"];
 	_heli setDir _dir;
 	_heli setPos _hpos;
 	_heli setFuel 0.05;
@@ -32,8 +44,9 @@ for "_i" from 0 to 1 do {
 		if (!isNull _this) then {
 			_this allowDamage true;
 			_this addEventHandler ["handleDamage", {
-				if ((_this # 4) isEqualTo "") exitWith {(_this # 0) getVariable ["d_damt1", 0]};
-				call d_fnc_CheckSMShotHD
+				params ["_unit", "", "_damage", "", "_ammo", "_hitIndex"];
+				if (_ammo isNotEqualTo "" && {_ammo call d_fnc_checksimminet}) exitWith {_damage};
+				if (_hitIndex < 0) then {damage _unit} else {_unit getHitIndex _hitIndex}
 			}];
 		};
 	};
@@ -42,15 +55,27 @@ for "_i" from 0 to 1 do {
 	sleep 0.5;
 };
 
-private _fpos = _poss getPos [18, _dir + 180];
-private _fflat = _fpos findEmptyPosition [0, 40, d_sm_fueltrucktype];
-if (_fflat isNotEqualTo [] && {!surfaceIsWater _fflat}) then {_fpos = _fflat};
-_fpos set [2, 0];
-private _ftruck = createVehicle [d_sm_fueltrucktype, _fpos, [], 0, "NONE"];
-_ftruck setDir _dir;
-_ftruck setPos _fpos;
-_ftruck lock true;
-d_x_sm_vec_rem_ar pushBack _ftruck;
+private _trf = ["tr_fuel", d_enemy_side_short] call d_fnc_getunitlistv;
+private _fuel_cls = if (_trf isEqualType "" && {_trf isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> _trf)} && {!(_isNonVanilla && {((_trf select [0, 2]) in ["O_", "B_", "I_"])})}) then {
+	_trf
+} else {
+	if (!isNil "d_sm_fueltrucktype" && {d_sm_fueltrucktype isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_fueltrucktype)} && {!(_isNonVanilla && {((d_sm_fueltrucktype select [0, 2]) in ["O_", "B_", "I_"])})}) then {
+		d_sm_fueltrucktype
+	} else {
+		""
+	}
+};
+if (_fuel_cls isNotEqualTo "") then {
+	private _fpos = _poss getPos [18, _dir + 180];
+	private _fflat = _fpos findEmptyPosition [0, 40, _fuel_cls];
+	if (_fflat isNotEqualTo [] && {!surfaceIsWater _fflat}) then {_fpos = _fflat};
+	_fpos set [2, 0];
+	private _ftruck = createVehicle [_fuel_cls, _fpos, [], 0, "NONE"];
+	_ftruck setDir _dir;
+	_ftruck setPos _fpos;
+	_ftruck lock true;
+	d_x_sm_vec_rem_ar pushBack _ftruck;
+};
 
 if (_createarmor) then {
 	sleep 2.1;

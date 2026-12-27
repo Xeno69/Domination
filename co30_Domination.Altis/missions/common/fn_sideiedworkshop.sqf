@@ -70,17 +70,23 @@ if (d_sm_resolved || {isNull _ied}) exitWith {
 
 d_x_sm_vec_rem_ar pushBack _ied;
 
-// Decorative laptop prop right beside the IED case
+// Decorative prop right beside the IED case (era-appropriate)
 private _lpos = _ied modelToWorld [0.55, 0, 0];
-private _laptop = createVehicle ["Land_Laptop_unfolded_F", _lpos, [], 0, "CAN_COLLIDE"];
+private _prop_cls = if (d_spe || {d_ifa3 || {d_vn || {d_unsung || {d_gmcwg || {d_csla}}}}}) then {
+	"Land_File2_F"
+} else {
+	"Land_Laptop_unfolded_F"
+};
+private _laptop = createVehicle [_prop_cls, _lpos, [], 0, "CAN_COLLIDE"];
+_laptop setPosATL _lpos;
 _laptop setDir ((getDir _ied) + 35);
 d_x_sm_vec_rem_ar pushBack _laptop;
 
 // Garrison CQB defenders near the workshop
 private _unitstog = [
-	[[[_ied_pos, 30]], []] call BIS_fnc_randomPos,
+	_ied_pos,
 	selectRandom [3, 4, 5],
-	15,
+	35,
 	false,
 	false,
 	false,
@@ -150,6 +156,10 @@ while {!d_sm_ied_defused && {!d_sm_ied_destroyed && {alive _ied && {!d_sm_resolv
 };
 
 deleteMarker _ied_mar;
+if (!isNull _ied) then {
+	_ied removeAllEventHandlers "HandleDamage";
+	_ied removeAllEventHandlers "Explosion";
+};
 
 if (!d_sm_resolved) then {
 	if (d_sm_ied_defused) then {

@@ -9,8 +9,8 @@ private _ctrl = (uiNamespace getVariable "d_mtbestplayers_rsc") displayCtrl 107;
 private _row = ["Pos", "Name", "Score"];
 
 _ctrl lnbAddColumn 0.02;
-_ctrl lnbAddColumn 0.05;
-_ctrl lnbAddColumn 0.135;
+_ctrl lnbAddColumn 0.15;
+_ctrl lnbAddColumn 0.75;
 
 __TRACE_1("","d_temp_mt_bestplayers_list")
 

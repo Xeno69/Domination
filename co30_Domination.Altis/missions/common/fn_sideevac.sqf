@@ -62,6 +62,7 @@ private _pcheck_fnc = {
 	params ["_u", "_p"];
 	{
 		private _ogroup = group _x;
+		_x allowDamage true;
 		_x setUnitPos "AUTO";
 		_x enableAI "PATH";
 		[_x] join _p;
@@ -212,7 +213,7 @@ if (!d_sm_resolved) then {
 	#ifndef __TT__
 			(getPosATL d_FLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 	#else
-			if (d_sm_winner == 1) then {
+			if (_which_base == 1) then {
 				(getPosATL d_EFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 			} else {
 				(getPosATL d_WFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];

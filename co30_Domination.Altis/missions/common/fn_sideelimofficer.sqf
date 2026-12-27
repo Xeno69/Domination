@@ -17,7 +17,7 @@ if (!_issniper) then {
 	sleep 2.123;
 } else {
 	private _nposs = [_poss, 150] call d_fnc_GetRanPointCircle;
-	if (_nposs isNotEqualTo [] || {_nposs isNotEqualTo [0,0,0]}) then {
+	if (_nposs isNotEqualTo [] && {_nposs isNotEqualTo [0,0,0]}) then {
 		_poss = _nposs;
 	};
 };
@@ -28,8 +28,10 @@ _sm_vec allowDamage false;
 _sm_vec spawn {
 	scriptName "spawn_sideelimo";
 	sleep 20;
-	_this setDamage 0;
-	_this allowDamage true;
+	if (!isNull _this) then {
+		_this setDamage 0;
+		_this allowDamage true;
+	};
 };
 _sm_vec call d_fnc_removenvgoggles_fak;
 _sm_vec call d_fnc_addkillednormal;
@@ -68,7 +70,7 @@ if (_createarmor) then {
 if (_createinf) then {
 	sleep 2.123;
 	if (!_issniper) then {
-		["specops", 2, "allmen", (random 3) min 1, _poss, 200, true] spawn d_fnc_CreateInf;
+		["specops", 2, "allmen", (floor (random 3)) max 1, _poss, 200, true] spawn d_fnc_CreateInf;
 	} else {
 		["specops", 1, "allmen", 2, _poss, 200, true] spawn d_fnc_CreateInf;
 	};

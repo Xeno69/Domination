@@ -205,14 +205,20 @@ switch (_mode) do {
 		private _player = _params param [0, objNull, [objNull]];
 
 		if (!isNull _player) then {
+			private _oldGroup = group _player;
 			// Create the new group in which we will put player
 			private _newGroup = createGroup (side group _player);
 
 			// Join player to new group
 			[_player] joinSilent _newGroup;
 
+			if (!isNull _oldGroup && {_oldGroup != _newGroup}) then {
+				["LEAVE", _oldGroup, getPlayerUID _player] call d_fnc_handlegrpleader;
+			};
+
 			// Register
 			["RegisterGroup", [_newGroup, _player]] call d_fnc_dynamicgroups;
+			["MANUAL_CHANGE", _newGroup, _player] call d_fnc_handlegrpleader;
 		};
 	};
 
@@ -222,8 +228,8 @@ switch (_mode) do {
 		_params params [["_group", grpNull, [grpNull]], ["_player", objNull, [objNull]]];
 
 		if (!isNull _group && {!isNull _player && {_group == group _player}}) then {
-			// Select new leader
-			[_group, _player] remoteExecCall ["d_fnc_selectLeader", 2];
+			// Select new leader & clear any saved unconscious leader
+			["MANUAL_CHANGE", _group, _player] call d_fnc_handlegrpleader;
 		};
 	};
 
@@ -242,9 +248,11 @@ switch (_mode) do {
 			// Trigger event
 			["OnPlayerGroupChanged", [_player, _group]] call d_fnc_dynamicgroups;
 
-			// Delete old group
+			// Delete old group or update its leader tracking
 			if (count _units < 1) then {
 				["DeleteGroup", [_oldGroup]] call d_fnc_dynamicgroups;
+			} else {
+				["LEAVE", _oldGroup, getPlayerUID _player] call d_fnc_handlegrpleader;
 			};
 		};
 	};
@@ -266,6 +274,8 @@ switch (_mode) do {
 			// Delete registered group
 			if (count _units < 1) then {
 				["DeleteGroup", [_group]] call d_fnc_dynamicgroups;
+			} else {
+				["LEAVE", _group, getPlayerUID _player] call d_fnc_handlegrpleader;
 			};
 		};
 	};
@@ -290,6 +300,8 @@ switch (_mode) do {
 
 			if (count _units < 1) then {
 				["DeleteGroup", [_oldGroup]] call d_fnc_dynamicgroups;
+			} else {
+				["LEAVE", _oldGroup, getPlayerUID _player] call d_fnc_handlegrpleader;
 			};
 		};
 	};
@@ -496,7 +508,7 @@ switch (_mode) do {
 		// Stop the updating function
 		//removeMissionEventHandler ["EachFrame", missionnamespace getVariable ["BIS_dynamicGroups_draw3D", -1]];
 		//["dom_dg_eh"] call d_fnc_eachframeremove;
-		//player sidechat "draußen";
+		//player sidechat "drauï¿½en";
 	};
 
 	/**
@@ -770,7 +782,9 @@ switch (_mode) do {
 			["LocalShowNotification", ["DynamicGroups_PlayerJoined", [name _who], _leader]] remoteExecCall ["d_fnc_dynamicGroups", _leader];
 		};
 		
-		call d_fnc_updategrpmarker;
+		if (!isNull _who) then {
+			remoteExecCall ["d_fnc_updategrpmarker", _who];
+		};
 	};
 
 	/**
@@ -793,6 +807,9 @@ switch (_mode) do {
 
 		if (!isNull _leader && {!isNull _who && {_leader != _who}}) then {
 			["LocalShowNotification", ["DynamicGroups_PlayerLeft", [name _who], _leader]] remoteExecCall ["d_fnc_dynamicGroups", _leader];
+		};
+		if (!isNull _who) then {
+			remoteExecCall ["d_fnc_updategrpmarker", _who];
 		};
 	};
 

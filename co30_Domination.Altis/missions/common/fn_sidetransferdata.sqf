@@ -38,23 +38,25 @@ while {!d_data_was_send && {alive _smvec && {!d_sm_resolved}}} do {
 	sleep 2.5;
 };
 
-if (!alive _smvec) then {
-	d_sm_winner = -1000;
-} else {
-#ifndef __TT__
-	d_sm_winner = 2;
-#else
-	if (d_sm_side_caller == blufor) then {
-		d_sm_winner = 2;
+if (!d_sm_resolved) then {
+	if (!alive _smvec) then {
+		d_sm_winner = -1000;
 	} else {
-		if (d_sm_side_caller == opfor) then {
-			d_sm_winner = 1;
+#ifndef __TT__
+		d_sm_winner = 2;
+#else
+		if (d_sm_side_caller == blufor) then {
+			d_sm_winner = 2;
 		} else {
-			d_sm_winner = -1000;
+			if (d_sm_side_caller == opfor) then {
+				d_sm_winner = 1;
+			} else {
+				d_sm_winner = -1000;
+			};
 		};
-	};
-	d_sm_side_caller = nil;
+		d_sm_side_caller = nil;
 #endif
+	};
 };
 
 d_data_was_send = nil;

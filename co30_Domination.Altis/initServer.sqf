@@ -181,6 +181,21 @@ if (d_database_found) then {
 
 publicVariable "d_db_savegames";
 
+if (isClass (configFile >> "CfgPatches" >> "lambs_danger")) then {
+	addMissionEventHandler ["EntityCreated", {
+		params ["_entity"];
+		
+		if (_entity isKindOf "CAManBase") then {
+			_entity setVariable ["lambs_danger_disableAI", true, true];
+			
+			private _grp = group _entity;
+			if (!isNull _grp && {!(_grp getVariable ["lambs_danger_disableGroupAI", false])}) then {
+				_grp setVariable ["lambs_danger_disableGroupAI", true, true];
+			};
+		};
+	}];
+};
+
 #ifndef __VN__
 if (isDedicated) then {
 	0 spawn {
@@ -193,7 +208,16 @@ if (isDedicated) then {
 };
 #endif
 
+// Pre-index server activatedAddons once for O(1) client addon diffing
+d_server_addons_hm = createHashMap;
+{
+	d_server_addons_hm set [toLower _x, true];
+} forEach activatedAddons;
+
 // Cruise missile strikes on player vehicles near the main target (config: mission parameter d_cruisestrike)
 0 spawn d_fnc_cruisestrike;
+
+// Air Traffic Control (ATC) Flight Radar terminal & controller initialization
+0 spawn d_fnc_initatcradar;
 
 diag_log [diag_frameno, diag_ticktime, time, "MPF initServer.sqf processed"];

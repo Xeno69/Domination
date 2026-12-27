@@ -54,7 +54,7 @@ _allSMVecs spawn {
 	scriptname "spawn sideconvoy";
 	sleep 30;
 	{
-		_x allowDamage true;
+		if (!isNull _x) then {_x allowDamage true};
 	} forEach _this;
 };
 

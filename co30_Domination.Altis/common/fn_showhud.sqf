@@ -14,7 +14,6 @@
 //kills: Boolean - show "x killed by y" systemChat messages
 //showIcon3D: Boolean (optional, default false) - Show icons drawn with drawIcon3D even when the HUD is hidden
 
-showChat false;
 enableSentences false;
-showSubtitles false;
+showSubtitles true;
 showHUD [true, true, true, true, true, true, false, true, true, false, true];

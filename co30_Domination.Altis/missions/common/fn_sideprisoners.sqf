@@ -45,16 +45,8 @@ sleep 2.333;
 sleep 1;
 ["stat_mg", 1, "stat_gl", 1, "", 0, _pos, 1, 100, false] spawn d_fnc_CreateArmor;
 
+private _orig_group = _newgroup;
 sleep 32.123;
-
-_units spawn {
-	scriptName "spawn sideevac";
-	sleep 30;
-	{
-		_x setDamage 0;
-		_x allowDamage true;
-	} forEach _this;
-};
 
 private _hostages_reached_dest = false;
 private _all_dead = false;
@@ -93,6 +85,7 @@ while {!_hostages_reached_dest && {!_all_dead && {!d_sm_resolved}}} do {
 					_rescuer = _x;
 					{
 						_x setCaptive false;
+						_x allowDamage true;
 						_x enableAI "PATH";
 					} forEach (_units select {alive _x});
 					_units join _rescuer;
@@ -182,4 +175,4 @@ if (!isNull _otrig) then {
 	deleteVehicle _otrig;
 };
 sleep 0.5321;
-if (!isNull _newgroup) then {deleteGroup _newgroup};
+if (!isNull _orig_group && {units _orig_group isEqualTo []}) then {deleteGroup _orig_group};

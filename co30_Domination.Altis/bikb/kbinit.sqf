@@ -70,11 +70,8 @@ if (isServer) then {
 private _kbscript = "bikb\domkba3.bikb";
 
 if (d_tt_ver || {d_own_side == "EAST"}) then {
-	if (!isServer && {isNil "d_hq_logic_opfor2"}) then {
-		while {true} do {
-			sleep 0.1;
-			if (!isNil "d_hq_logic_opfor2") exitWith {};
-		};
+	if (!isServer) then {
+		waitUntil {sleep 0.1; !isNil "d_hq_logic_opfor1" && {!isNil "d_hq_logic_opfor2" && {!isNull d_hq_logic_opfor1 && {!isNull d_hq_logic_opfor2}}}};
 	};
 	d_hq_logic_opfor1 kbAddTopic["HQ_E",_kbscript];
 	d_hq_logic_opfor1 kbAddTopic["HQ_ART_E",_kbscript];
@@ -127,11 +124,8 @@ if (d_tt_ver || {d_own_side == "EAST"}) then {
 
 if (d_tt_ver || {d_own_side == "WEST"}) then {
 	__TRACE("West")
-	if (!isServer && {isNil "d_hq_logic_blufor2"}) then {
-		while {true} do {
-			sleep 0.1;
-			if (!isNil "d_hq_logic_blufor2") exitWith {};
-		};
+	if (!isServer) then {
+		waitUntil {sleep 0.1; !isNil "d_hq_logic_blufor1" && {!isNil "d_hq_logic_blufor2" && {!isNull d_hq_logic_blufor1 && {!isNull d_hq_logic_blufor2}}}};
 	};
 	d_hq_logic_blufor1 kbAddTopic["HQ_W",_kbscript];
 	d_hq_logic_blufor1 kbAddTopic["HQ_ART_W",_kbscript];
@@ -171,11 +165,8 @@ if (d_tt_ver || {d_own_side == "WEST"}) then {
 };
 
 if (d_own_side == "GUER") then {
-	if (!isServer && {isNil "d_hq_logic_guer2"}) then {
-		while {true} do {
-			sleep 0.1;
-			if (!isNil "d_hq_logic_guer2") exitWith {};
-		};
+	if (!isServer) then {
+		waitUntil {sleep 0.1; !isNil "d_hq_logic_guer1" && {!isNil "d_hq_logic_guer2" && {!isNull d_hq_logic_guer1 && {!isNull d_hq_logic_guer2}}}};
 	};
 	d_hq_logic_guer1 kbAddTopic["HQ_I",_kbscript];
 	d_hq_logic_guer1 kbAddTopic["HQ_ART_I",_kbscript];
@@ -217,41 +208,6 @@ d_kb_topic_side_arti = call {
 	"HQ_ART_I";
 };
 #endif
-
-if (hasInterface) then {
-	sleep 1;
-	if (isMultiplayer) then {
-		while {true} do {
-			sleep 0.220;
-			if (!isNil "d_still_in_intro" && {!d_still_in_intro}) exitWith {};
-		};
-	};
-	private _pside = side (group player);
-	call {
-		if (_pside == blufor) exitWith {player kbAddTopic ["HQ_W", _kbscript]};
-		if (_pside == opfor) exitWith {player kbAddTopic ["HQ_E", _kbscript]};
-		player kbAddTopic ["HQ_I", _kbscript];
-	};
-	private _strp = ["dplayerstr", getPlayerUID player] select isMultiplayer;
-	player kbAddTopic["PL" + _strp, _kbscript];
-#ifndef __TT__
-	d_kb_logic1 kbAddTopic["PL" + _strp, _kbscript];
-#else
-	private _ll = call {
-		if (_pside == blufor) exitWith {d_hq_logic_blufor1};
-		if (_pside == opfor) exitWith {d_hq_logic_opfor1};
-		d_hq_logic_guer1;
-	}; 
-	_ll kbAddTopic["PL" + _strp, _kbscript];
-#endif
-	if (d_disable_player_arty == 0) then {
-		call {
-			if (_pside == blufor) exitWith {player kbAddTopic ["HQ_ART_W", _kbscript]};
-			if (_pside == opfor) exitWith {player kbAddTopic ["HQ_ART_E", _kbscript]};
-			player kbAddTopic ["HQ_ART_I", _kbscript];
-		};
-	};
-};
 
 if (isServer) then {
 	__TRACE("KBHASH")
@@ -344,4 +300,33 @@ if (isServer) then {
 		[63, {d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTRadioTowerDownNoText",d_kbtel_chan]}]
 	];
 	__TRACE_1("","d_kb_hash")
+};
+
+if (hasInterface) then {
+	waitUntil {sleep 0.2; !isNull player};
+	private _pside = side (group player);
+	call {
+		if (_pside == blufor) exitWith {player kbAddTopic ["HQ_W", _kbscript]};
+		if (_pside == opfor) exitWith {player kbAddTopic ["HQ_E", _kbscript]};
+		player kbAddTopic ["HQ_I", _kbscript];
+	};
+	private _strp = ["dplayerstr", getPlayerUID player] select isMultiplayer;
+	player kbAddTopic["PL" + _strp, _kbscript];
+#ifndef __TT__
+	d_kb_logic1 kbAddTopic["PL" + _strp, _kbscript];
+#else
+	private _ll = call {
+		if (_pside == blufor) exitWith {d_hq_logic_blufor1};
+		if (_pside == opfor) exitWith {d_hq_logic_opfor1};
+		d_hq_logic_guer1;
+	}; 
+	_ll kbAddTopic["PL" + _strp, _kbscript];
+#endif
+	if (d_disable_player_arty == 0) then {
+		call {
+			if (_pside == blufor) exitWith {player kbAddTopic ["HQ_ART_W", _kbscript]};
+			if (_pside == opfor) exitWith {player kbAddTopic ["HQ_ART_E", _kbscript]};
+			player kbAddTopic ["HQ_ART_I", _kbscript];
+		};
+	};
 };

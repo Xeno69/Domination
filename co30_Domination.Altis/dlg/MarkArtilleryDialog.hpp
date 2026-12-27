@@ -8,21 +8,31 @@ class D_MarkArtilleryDialog {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
 		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1524);
+		class MapFrame: D_RscFrame {
+			x = 0.03; y = 0.07;
+			w = 0.62; h = 0.85;
+		};
+		class ArtyPanelCard: D_RscCardBG {
+			x = 0.665; y = 0.07;
+			w = 0.32; h = 0.85;
+		};
+		class ArtyPanelFrame: D_RscFrame {
+			x = 0.665; y = 0.07;
+			w = 0.32; h = 0.85;
+		};
 	};
 	class controls {
-		class SalvosText: RscText {
+		class SalvosText: D_RscSectionHeader {
 			idc = 11009;
-			x = 0.68; y = 0.425;
-			w = 0.3; h = 0.1;
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
+			x = 0.68; y = 0.44;
+			w = 0.29; h = 0.042;
 			sizeEx = 0.03;
 			text = "$STR_DOM_MISSIONSTRING_1243";
 		};
 		class FireSeriesCombo:RscUIComboBox {
 			idc = 889;
-			x = 0.685; y = 0.5;
-			w = 0.288; h = 0.035;
+			x = 0.68; y = 0.50;
+			w = 0.29; h = 0.038;
 			sizeEx = 0.032;
 		};		
 		class ArtyTypeCombo:FireSeriesCombo {
@@ -30,24 +40,23 @@ class D_MarkArtilleryDialog {
 			y = 0.185;
 			onLBSelChanged = "[_this] call d_fnc_artytypeselchanged2";
 		};
-		class ETA_text: SalvosText {
+		class ETA_text: D_RscValue {
 			idc = 900;
 			text = "$STR_DOM_MISSIONSTRING_1458";
-			x = 0.68; y = 0.6;
+			x = 0.68; y = 0.60;
+			w = 0.29; h = 0.06;
+			sizeEx = 0.032;
 		};
-		class ArtyRequestButton: RscButton {
+		class ArtyRequestButton: D_RscButtonDanger {
 			idc = 890;
 			style = 2;
-			colorBackgroundActive[] = {1,1,1,0.1};
 			text = "$STR_DOM_MISSIONSTRING_1244b";
 			action = "call d_fnc_firearty2;closeDialog 0";
-			x = 0.68; y = 0.7; w = 0.3;
+			x = 0.68; y = 0.70; w = 0.29;
 		};
-		class Ordnance: RscText {
-			x = 0.68; y = 0.11;
-			w = 0.3; h = 0.1;
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
+		class Ordnance: D_RscSectionHeader {
+			x = 0.68; y = 0.125;
+			w = 0.29; h = 0.042;
 			sizeEx = 0.03;
 			text = "$STR_DOM_MISSIONSTRING_1245";
 		};

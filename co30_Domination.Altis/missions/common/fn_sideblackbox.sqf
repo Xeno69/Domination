@@ -15,7 +15,12 @@ if (_radius > 20) then {
 };
 _crash_pos set [2, 0];
 
-private _wreck = createVehicle [d_sm_wrecktype, _crash_pos, [], 0, "NONE"];
+private _wreck_cls = if (!isNil "d_sm_wrecktype" && {d_sm_wrecktype isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_wrecktype)}) then {
+	d_sm_wrecktype
+} else {
+	"Land_Wreck_Plane_Transport_01_F"
+};
+private _wreck = createVehicle [_wreck_cls, _crash_pos, [], 0, "NONE"];
 _wreck setDir (random 360);
 _wreck setPos _crash_pos;
 _wreck lock true;
@@ -25,8 +30,8 @@ private _bb_pos = _crash_pos getPos [4.5, random 360];
 _bb_pos set [2, 0];
 private _spawn_bbox = {
 	params ["_pos"];
-	private _obj = createVehicle ["Land_Suitcase_F", _pos, [], 0, "NONE"];
-	_obj setPosATL [_pos # 0, _pos # 1, 0.05];
+	private _obj = createVehicle ["Land_Suitcase_F", _pos, [], 0, "CAN_COLLIDE"];
+	_obj setPosATL [_pos # 0, _pos # 1, (_pos # 2) max 0.05];
 	_obj setDir (random 360);
 	_obj allowDamage false;
 	d_x_sm_vec_rem_ar pushBack _obj;
@@ -58,6 +63,7 @@ if (_createinf) then {
 private _ambush_spawned = false;
 private _delivered = false;
 private _last_carrier_pos = +_bb_pos;
+private _last_carrier_in_air = false;
 
 while {!_delivered && {!d_sm_resolved}} do {
 	if (!isNull d_sm_bb_carrier) then {
@@ -82,6 +88,7 @@ while {!_delivered && {!d_sm_resolved}} do {
 				};
 				if (_apos isNotEqualTo []) then {
 					private _agrp = [d_side_enemy] call d_fnc_creategroup;
+					_agrp deleteGroupWhenEmpty true;
 					private _aunits = [_apos, ["specops", d_enemy_side_short] call d_fnc_getunitlistm, _agrp, true, true] call d_fnc_makemgroup;
 					_agrp allowFleeing 0;
 					private _awp = _agrp addWaypoint [getPos d_sm_bb_carrier, 30];
@@ -95,12 +102,15 @@ while {!_delivered && {!d_sm_resolved}} do {
 
 		if (alive d_sm_bb_carrier && {!((d_sm_bb_carrier) getVariable ["xr_pluncon", false]) && {!((d_sm_bb_carrier) getVariable ["ace_isunconscious", false])}}) then {
 			_last_carrier_pos = getPosATL d_sm_bb_carrier;
+			_last_carrier_in_air = (vehicle d_sm_bb_carrier) isKindOf "Air";
 			if (d_sm_bb_carrier distance2D d_FLAG_BASE < 50 || {!isNil "d_flag_airfield" && {d_sm_bb_carrier distance2D d_flag_airfield < 50}}) exitWith {
 				_delivered = true;
 			};
 		} else {
 			// Carrier died, disconnected, or went unconscious -> drop black box
-			_last_carrier_pos set [2, 0];
+			if (_last_carrier_in_air || {(_last_carrier_pos # 2) > 15} || {(_last_carrier_pos # 2) < 0}) then {
+				_last_carrier_pos set [2, 0.05];
+			};
 			if (surfaceIsWater _last_carrier_pos) then {
 				_last_carrier_pos = +_bb_pos;
 			};

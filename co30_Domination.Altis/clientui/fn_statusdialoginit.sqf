@@ -163,7 +163,12 @@ if (!d_tt_ver) then {
 	(_disp displayCtrl 11018) ctrlShow false;
 };
 
-(_disp displayCtrl 11003) ctrlSetText _cur_tgt_name;
+private _mt_disp_name = if (d_current_target_index != -1 && {missionNamespace getVariable ["d_mt_is_fortified", false]}) then {
+	format ["%1 %2", _cur_tgt_name, localize "STR_DOM_MISSIONSTRING_2172"]
+} else {
+	_cur_tgt_name
+};
+(_disp displayCtrl 11003) ctrlSetText _mt_disp_name;
 
 (_disp displayCtrl 11006) ctrlSetText format ["%1/%2", count d_resolved_targets + 1, d_MainTargets];
 

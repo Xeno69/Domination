@@ -79,6 +79,7 @@ class cfgFunctions {
 			addc(helilift_wreck);
 			addc(createnexttargetclient);
 			addc(target_clear_client);
+			addc(radiotowerorbs);
 			addc(moveai);
 			addc(airtaxi);
 			addc(changeairtaxidest);
@@ -226,7 +227,10 @@ class cfgFunctions {
 			addc(sideorsyschat);
 			addc(visionmodechanged);
 			addc(updategrpmarker);
+			addc(rpointnotify);
 			addc(chutesmoke);
+			addc(sendclientaddons);
+			addc(atc_notify);
 		};
 		class Dom_UI {
 			file = "clientui";
@@ -301,6 +305,10 @@ class cfgFunctions {
 			addc(vdairsliderchanged);
 			addc(vdvecsliderchanged);
 			addc(initmtbestplayersrsc);
+			addc(atcradar_open);
+			addc(atcradar_draw);
+			addc(atcradar_click);
+			addc(atcradar_action);
 		};
 		class Dom_Common {
 			file = "common";
@@ -517,6 +525,7 @@ class cfgFunctions {
 			addc(tkkickcheck);
 			addc(kickplayerbs);
 			addc(rptmsgbs);
+			addc(logclientaddons);
 			addc(admindeltks);
 			addc(getadminarray);
 			addc(changerlifes);
@@ -664,6 +673,8 @@ class cfgFunctions {
 			addc(maketarget_names);
 			addc(weatherserver);
 			addc(initrepwreck);
+			addc(initatcradar);
+			addc(atcradarserver);
 			addc(parahandler);
 			addc(arifired);
 			addc(initdbplscores);
@@ -682,6 +693,7 @@ class cfgFunctions {
 			addc(serverinit);
 			addc(lastchance);
 			addc(mtcounterattack);
+			addc(mtfortified);
 			addc(cruisestrike);
 			addc(aboxcreate);
 			addc(highbunker);
@@ -714,6 +726,8 @@ class cfgFunctions {
 			addc(ad_c_ar);
 			addc(sendbestplayers);
 			addc(selectleader);
+			addc(handlegrpleader);
+			addc(findsafevecpos);
 			addc(killedanimal);
 			addc(spe_illum);
 			addc(delobju);

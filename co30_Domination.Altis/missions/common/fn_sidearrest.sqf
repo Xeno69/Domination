@@ -55,6 +55,7 @@ while {!_offz_at_base && {!_is_dead && {d_sm_arrest_not_failed && {!d_sm_resolve
 		private _nobjs = (_officer nearEntities ["CAManBase", 20]) select {(isPlayer [_x]) && {alive _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}};
 		if (_nobjs isNotEqualTo []) then {
 			_officer setCaptive true;
+			_officer allowDamage true;
 			_nobjs params ["_rescuer"];
 			_rescued = true;
 			_officer enableAI "PATH";

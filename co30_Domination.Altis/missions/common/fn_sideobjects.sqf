@@ -108,6 +108,8 @@ while {!d_sm_resolved && {{alive _x} count _vecs > 0}} do {
 	sleep 3;
 };
 
-d_sm_winner = 2;
+if (!d_sm_resolved) then {
+	d_sm_winner = 2;
+};
 
 d_sm_resolved = true;

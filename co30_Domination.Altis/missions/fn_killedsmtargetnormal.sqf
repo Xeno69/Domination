@@ -19,6 +19,9 @@ __TRACE_1("","_killer")
 if !(_dvec getEntityInfo 0) then {
 	addToRemainsCollector [_dvec];
 };
+if (d_sm_resolved || {d_cur_sm_idx == -1}) exitWith {
+	_dvec removeAllEventHandlers "killed";
+};
 #ifndef __TT__
 if (!isNull _killer && {_killer != _dvec}) then {
 	d_sm_winner = [-1, 2] select (side (group _killer) getFriend d_side_player >= 0.6);

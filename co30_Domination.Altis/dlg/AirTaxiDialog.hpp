@@ -8,36 +8,45 @@ class D_AirTaxiDialog {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
 		__DDIALOG_BG($STR_DOM_MISSIONSTRING_535);
+		class MapFrame: D_RscFrame {
+			x = 0.02; y = 0.115;
+			w = 0.61; h = 0.80;
+		};
+		class TaxiCard: D_RscCardBG {
+			x = 0.655; y = 0.115;
+			w = 0.335; h = 0.80;
+		};
+		class TaxiFrame: D_RscFrame {
+			x = 0.655; y = 0.115;
+			w = 0.335; h = 0.80;
+		};
 	};
 	class controls {
 		__CANCELCLOSEB(-1);
-		class CallCasButton: RscButton {
+		class CallCasButton: D_RscButtonPrimary {
 			idc = 11004;
-			style = 0;
-			colorBackgroundActive[] = {1,1,1,0.1};
+			style = 2;
 			text = "$STR_DOM_MISSIONSTRING_1884";
 			action = "d_x_do_call_taxi = true;closeDialog 0";
-			x = 0.68; y = 0.86; w = 0.3;
+			x = 0.675; y = 0.855; w = 0.295;
 		};
-		class AirTaxiMapText: RscText {
+		class AirTaxiMapText: D_RscLabel {
 			idc = 11005;
-			x = 0.02; y = 0.02;
-			w = 0.7; h = 0.1;
+			x = 0.02; y = 0.052;
+			w = 0.7; h = 0.055;
 			SizeEx = "(((((safezoneW / safezoneH) min 1.2) / 1.3) / 25) * 1)";
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
+			colorText[] = __D_TXT_MAIN;
 			text = "$STR_DOM_MISSIONSTRING_1883";
 		};
-		class DestinationCaptionText: RscText {
-			x = 0.68; y = 0.1;
-			w = 0.2; h = 0.1;
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
+		class DestinationCaptionText: D_RscSectionHeader {
+			x = 0.675; y = 0.135;
+			w = 0.295; h = 0.042;
 			text = "$STR_DOM_MISSIONSTRING_1932";
 		};
-		class DestinationText: DestinationCaptionText {
+		class DestinationText: D_RscValue {
 			idc = 2000;
-			y = 0.2;
+			x = 0.675; y = 0.195;
+			w = 0.295; h = 0.06;
 			text = "$STR_DOM_MISSIONSTRING_1251";
 		};
 		class Map: D_RscMapControl {
@@ -50,13 +59,13 @@ class D_AirTaxiDialog {
 		};
 		class CreateVecCaption: DestinationCaptionText {
 			idc = 44450;
-			y = 0.41;
+			y = 0.435;
 			text = "$STR_DOM_MISSIONSTRING_1933";
 		};
 		class Vehicles:RscUIComboBox {
 			idc = 1000;
-			x = 0.68; y = 0.5;
-			w = 0.288; h = 0.035;
+			x = 0.675; y = 0.495;
+			w = 0.295; h = 0.038;
 			sizeEx = 0.032;
 			onLBSelChanged = "[_this] call d_fnc_ataxselchanged";
 		};

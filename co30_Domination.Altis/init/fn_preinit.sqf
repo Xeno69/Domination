@@ -702,6 +702,8 @@ d_island_y_max = _confmapsize;
 
 private _wname = toLowerANSI worldName;
 d_iscup_island = _wname in ["chernarus_summer", "chernarus_winter", "chernarus", "eden", "abel", "noe", "sara", "takistan", "sara_dbe1", "zargabad"] || {_wname find "cup_" == 0};
+d_mt_is_fortified = false;
+d_mt_tower_orb_pos = [];
 
 if (isServer) then {
 	d_player_hash = createHashMap;

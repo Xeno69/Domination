@@ -53,6 +53,8 @@ d_update_target = false;
 d_main_target_ready = false;
 d_side_main_done = false;
 d_sum_camps = -91;
+d_numcamps = 0;
+publicVariable "d_numcamps";
 
 #ifdef __TT__
 d_mt_barracks_down = false;

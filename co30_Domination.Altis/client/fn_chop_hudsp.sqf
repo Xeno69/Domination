@@ -148,7 +148,8 @@ while {d_player_in_vec} do {
 
 							"d_RscPIP" cutRsc ["d_RscPIP", "PLAIN", 0, false];
 							private _ctrlpip = (uiNamespace getVariable "d_RscPIP") displayCtrl 2300;
-							_ctrlpip ctrlSetPositionY (((ctrlPosition _ctrlpip) # 1) + 0.3);
+							private _pipPos = ctrlPosition _ctrlpip;
+							_ctrlpip ctrlSetPositionY (((_pipPos # 1) + 0.3) min (safeZoneY + safeZoneH - (_pipPos # 3) - 0.01));
 							_ctrlpip ctrlSettext format ["#(argb,256,256,1)r2t(%1,1.0)", "d_choprendtar0"];
 							_ctrlpip ctrlSettextcolor [1,1,1,1];
 							_ctrlpip ctrlCommit 0;

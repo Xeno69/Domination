@@ -65,10 +65,10 @@ if (_box getVariable ["d_player_ammobox", false]) then {
 			private _ctrl = _disp ctrlCreate ["RscButtonMenu", 12000];
 
 			private _sfwh = (safezoneW / safezoneH) min 1.2;
-			private _xpos = 14.6 * (_sfwh / 40) + (safezoneX + (safezoneW - _sfwh) / 2);
-			private _ypos = 24.3 * ((_sfwh / 1.2) / 25) + (safezoneY + (safezoneH - (_sfwh / 1.2)) / 2);
 			private _w = 9.6 * (_sfwh / 40);
 			private _h = 1.2 * ((_sfwh / 1.2) / 25);
+			private _xpos = 14.6 * (_sfwh / 40) + (safezoneX + (safezoneW - _sfwh) / 2);
+			private _ypos = (24.3 * ((_sfwh / 1.2) / 25) + (safezoneY + (safezoneH - (_sfwh / 1.2)) / 2)) min (safezoneY + safezoneH - _h - 0.005);
 
 			_ctrl ctrlSetPosition [_xpos, _ypos, _w, _h];
 
@@ -85,9 +85,6 @@ if (_box getVariable ["d_player_ammobox", false]) then {
 			_ctrl = _disp ctrlCreate ["RscButtonMenu", 12001];
 
 			_xpos = 25.6 * (_sfwh / 40) + (safezoneX + (safezoneW - _sfwh) / 2);
-			_ypos = 24.3 * ((_sfwh / 1.2) / 25) + (safezoneY + (safezoneH - (_sfwh / 1.2)) / 2);
-			_w = 9.6 * (_sfwh / 40);
-			_h = 1.2 * ((_sfwh / 1.2) / 25);
 
 			_ctrl ctrlSetPosition [_xpos, _ypos, _w, _h];
 

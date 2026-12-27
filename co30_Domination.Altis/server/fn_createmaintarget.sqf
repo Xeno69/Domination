@@ -225,6 +225,14 @@ if (d_paradrop_no_restrictions == 1 || d_preemptive_special_event) then {
 	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"ParajumpNoRestrictions",d_kbtel_chan];
 };
 
+d_mt_is_fortified = false;
+if (!d_preemptive_special_event && {!isNil "d_mt_fortified"}) then {
+	if (d_mt_fortified == 2 || {d_mt_fortified == 1 && {random 100 < 30}}) then {
+		d_mt_is_fortified = true;
+	};
+};
+publicVariable "d_mt_is_fortified";
+
 _type_list_guard = [
 	["allmen", 0, [d_footunits_guard, 0] call _selectitmen],
 	["specops", 0, [d_footunits_guard, 1] call _selectitmen],
@@ -273,6 +281,15 @@ if (count _d_veh_li > 12) then {
 
 if (d_preemptive_special_event) then {
 	_type_list_patrol = []; // unset if preemptive event
+} else {
+	if (d_mt_is_fortified) then {
+		// Fortified city balance: shift weight from open mobile light patrols to roadblocks & static emplacements
+		{
+			if ((_x # 0) in ["jeep_mg", "jeep_gl", "allmen"] && {(_x # 2) > 1}) then {
+				_x set [2, floor ((_x # 2) / 2)];
+			};
+		} forEach _type_list_patrol;
+	};
 };
 
 __TRACE_1("","_type_list_patrol")
@@ -954,6 +971,10 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 
 // creates camps, radiotower and mtmission
 [_wp_array_inf, _radius, _trg_center] spawn d_fnc_createsecondary;
+
+if (d_mt_is_fortified) then {
+	d_mt_fortified_handle = [_trg_center, _radius] spawn d_fnc_mtfortified;
+};
 
 #ifndef __TT__
 if (d_enable_civs == 1) then {

@@ -6,21 +6,52 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_createarmor", false], ["_createinf", false]];
 
-private _mortar_class = switch (d_enemy_side_short) do {
-	case "E": {"O_Mortar_01_F"};
-	case "W": {"B_Mortar_01_F"};
-	case "G": {"I_Mortar_01_F"};
-	default {"O_Mortar_01_F"};
+// Pick mod/faction-native mortar from d_veh_a_<side> idx 8 ("arty"); never fall back to vanilla mortar in non-vanilla mods
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _vehTable = missionNamespace getVariable [format ["d_veh_a_%1", d_enemy_side_short], []];
+private _artyList = if (count _vehTable > 8) then { _vehTable # 8 } else { [] };
+private _mortarCandidates = _artyList select {
+	_x isEqualType "" && {_x isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> _x)} && {_x isKindOf "StaticMortar"} && {!(_isNonVanilla && {((_x select [0, 2]) in ["O_", "B_", "I_"])})}
 };
-private _box_class = switch (d_enemy_side_short) do {
-	case "E": {"Box_East_AmmoOrd_F"};
-	case "W": {"Box_NATO_AmmoOrd_F"};
-	case "G": {"Box_IND_AmmoOrd_F"};
-	default {"Box_East_AmmoOrd_F"};
+private _mortar_class = if (_mortarCandidates isNotEqualTo []) then {
+	selectRandom _mortarCandidates
+} else {
+	if (_isNonVanilla) then {
+		""
+	} else {
+		switch (d_enemy_side_short) do {
+			case "E": {"O_Mortar_01_F"};
+			case "W": {"B_Mortar_01_F"};
+			case "G": {"I_Mortar_01_F"};
+			default {"O_Mortar_01_F"};
+		}
+	}
+};
+if (_mortar_class isEqualTo "") exitWith {
+	diag_log "DOM sidemortarpit: no mod-native StaticMortar available, aborting side mission cleanly";
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+
+private _validCaches = if (!isNil "d_sm_cache" && {d_sm_cache isNotEqualTo []}) then {
+	d_sm_cache select { _x isEqualType "" && {_x isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> _x)} }
+} else {
+	[]
+};
+private _box_class = if (_validCaches isNotEqualTo []) then {
+	selectRandom _validCaches
+} else {
+	switch (d_enemy_side_short) do {
+		case "E": {"Box_East_AmmoOrd_F"};
+		case "W": {"Box_NATO_AmmoOrd_F"};
+		case "G": {"Box_IND_AmmoOrd_F"};
+		default {"Box_East_AmmoOrd_F"};
+	}
 };
 
 private _mortars = [];
 private _mgrp = [d_side_enemy] call d_fnc_creategroup;
+_mgrp deleteGroupWhenEmpty true;
 _mgrp allowFleeing 0;
 
 for "_i" from 0 to 2 do {
@@ -38,13 +69,19 @@ for "_i" from 0 to 2 do {
 	_mortars pushBack _mortar;
 
 	private _crew_class = getText (configFile >> "CfgVehicles" >> _mortar_class >> "crew");
-	private _gunner = _mgrp createUnit [_crew_class, _mpos, [], 0, "NONE"];
-	[_gunner] joinSilent _mgrp;
-	_gunner call d_fnc_removenvgoggles_fak;
-	_gunner assignAsGunner _mortar;
-	_gunner moveInGunner _mortar;
-	_gunner setSkill 0.7;
-	d_x_sm_rem_ar pushBack _gunner;
+	if (_crew_class isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _crew_class)}) then {
+		private _ulist = ["allmen", d_enemy_side_short] call d_fnc_getunitlistm;
+		if (_ulist isNotEqualTo []) then { _crew_class = _ulist # 0 };
+	};
+	if (_crew_class isNotEqualTo "") then {
+		private _gunner = _mgrp createUnit [_crew_class, _mpos, [], 0, "NONE"];
+		[_gunner] joinSilent _mgrp;
+		_gunner call d_fnc_removenvgoggles_fak;
+		_gunner assignAsGunner _mortar;
+		_gunner moveInGunner _mortar;
+		_gunner setSkill 0.7;
+		d_x_sm_rem_ar pushBack _gunner;
+	};
 
 	// Sandbag emplacements around each mortar
 	for "_s" from 0 to 1 do {
@@ -97,10 +134,7 @@ while {!d_sm_resolved && {{alive _x} count _mortars > 0}} do {
 			if (_targets isNotEqualTo []) then {
 				private _tgt = selectRandom _targets;
 				private _tpos = (getPosATL _tgt) getPos [45 + random 50, random 360];
-				private _near_players = _targets select {_x distance2D _tpos < 250};
-				{
-					["STR_DOM_MISSIONSTRING_2145"] remoteExecCall ["d_fnc_smmsg", _x];
-				} forEach _near_players;
+				private _fired = false;
 
 				{
 					_x setVehicleAmmo 1;
@@ -108,9 +142,17 @@ while {!d_sm_resolved && {{alive _x} count _mortars > 0}} do {
 					if (_mags isNotEqualTo []) then {
 						if (_tpos inRangeOfArtillery [[_x], _mags # 0]) then {
 							_x doArtilleryFire [_tpos, _mags # 0, 2];
+							_fired = true;
 						};
 					};
 				} forEach _active_mortars;
+
+				if (_fired) then {
+					private _near_players = _targets select {_x distance2D _tpos < 250};
+					{
+						["STR_DOM_MISSIONSTRING_2145"] remoteExecCall ["d_fnc_smmsg", _x];
+					} forEach _near_players;
+				};
 			};
 		};
 		_next_fire = time + 40 + (random 20);

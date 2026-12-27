@@ -45,6 +45,8 @@ sleep _deltime;
 			if (_x isKindOf "LandVehicle" && {(crew _x) isNotEqualTo []}) then {
 				if ({alive _x && {isPlayer _x}} count (crew _x) == 0) then {
 					_x call d_fnc_DelVecAndCrew;
+				} else {
+					_x removeAllEventHandlers "killed";
 				};
 			} else {
 				deleteVehicle _x;

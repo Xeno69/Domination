@@ -26,10 +26,12 @@ private _new_lead = leader (group player);
 if (_isLeader && {_new_lead != player}) then {
 	player setVariable ["xr_isleader", false];
 	[_new_lead, true] remoteExecCall ["d_fnc_setleader", _new_lead];
+	["MANUAL_CHANGE", group player, _new_lead] remoteExecCall ["d_fnc_handlegrpleader", 2];
 } else {
 	if (!_isLeader && {_new_lead == player}) then {
 		player setVariable ["xr_isleader", true];
 		[_old_lead, false] remoteExecCall ["d_fnc_setleader", _old_lead];
+		["MANUAL_CHANGE", group player, player] remoteExecCall ["d_fnc_handlegrpleader", 2];
 	};
 };
 

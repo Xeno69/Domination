@@ -4,6 +4,10 @@
 
 d_mt_spotted = false;
 d_mt_radio_down = true;
+publicVariable "d_mt_radio_down";
+d_mt_tower_obj = objNull;
+d_mt_tower_orb_pos = [];
+publicVariable "d_mt_tower_orb_pos";
 if (d_ao_markers == 1) then {
 	deleteMarker "d_m_t_rt";
 };

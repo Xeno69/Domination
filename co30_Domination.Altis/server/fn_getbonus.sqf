@@ -184,35 +184,33 @@ _vec setVariable ["d_isspecialvec", true, true];
 __TRACE_1("","_vec")
 
 if (_vec isKindOf "Air") then {
-	if (d_bonus_air_positions_carrier isEqualTo []) then {
-		_endpos = (d_bonus_air_positions # d_bap_counter) # 0;
-		_dir = (d_bonus_air_positions # d_bap_counter) # 1;
-		d_bap_counter = d_bap_counter + 1;
-		if (d_bap_counter > (count d_bonus_air_positions - 1)) then {d_bap_counter = 0};
+	if (d_bonus_air_positions_carrier isEqualTo [] || {getNumber ((configOf _vec) >> "tailHook") != 1}) then {
+		private _res = [_vec_type, d_bonus_air_positions, d_bap_counter, [], [], false, _vec] call d_fnc_findsafevecpos;
+		_endpos = _res # 0;
+		_dir = _res # 1;
+		d_bap_counter = _res # 2;
 	} else {
-		if (getNumber((configOf _vec) >> "tailHook") != 1) then {
-			_endpos = (d_bonus_air_positions # d_bap_counter) # 0;
-			_dir = (d_bonus_air_positions # d_bap_counter) # 1;
-			d_bap_counter = d_bap_counter + 1;
-			if (d_bap_counter > (count d_bonus_air_positions - 1)) then {d_bap_counter = 0};
-		} else {
-			_endpos = (d_bonus_air_positions_carrier # d_bacp_counter) # 0;
-			private _aslheight = d_the_carrier getVariable "d_asl_height";
-			if (isNil "_aslheight") then {
-				_aslheight = (getPosASL d_FLAG_BASE) # 2;
-			};
-			_endpos set [2, _aslheight];
-			_dir = (d_bonus_air_positions_carrier # d_bacp_counter) # 1;
-			_vec setVariable ["d_oncarrier", true];
-			d_bacp_counter = d_bacp_counter + 1;
-			if (d_bacp_counter > (count d_bonus_air_positions_carrier - 1)) then {d_bacp_counter = 0};
+		private _aslheight = d_the_carrier getVariable "d_asl_height";
+		if (isNil "_aslheight") then {
+			_aslheight = (getPosASL d_FLAG_BASE) # 2;
 		};
+		private _cSlots = d_bonus_air_positions_carrier apply {
+			private _cp = +(_x # 0);
+			_cp set [2, _aslheight];
+			[_cp, _x # 1]
+		};
+		private _res = [_vec_type, _cSlots, d_bacp_counter, [], [], true, _vec] call d_fnc_findsafevecpos;
+		_endpos = _res # 0;
+		_endpos set [2, _aslheight];
+		_dir = _res # 1;
+		_vec setVariable ["d_oncarrier", true];
+		d_bacp_counter = _res # 2;
 	};
 } else {
-	_endpos = (d_bonus_vec_positions # d_bvp_counter) # 0;
-	_dir = (d_bonus_vec_positions # d_bvp_counter) # 1;
-	d_bvp_counter = d_bvp_counter + 1;
-	if (d_bvp_counter > (count d_bonus_vec_positions - 1)) then {d_bvp_counter = 0};
+	private _res = [_vec_type, d_bonus_vec_positions, d_bvp_counter, [], [], false, _vec] call d_fnc_findsafevecpos;
+	_endpos = _res # 0;
+	_dir = _res # 1;
+	d_bvp_counter = _res # 2;
 	_vec setVariable ["d_liftit", true, true];
 };
 

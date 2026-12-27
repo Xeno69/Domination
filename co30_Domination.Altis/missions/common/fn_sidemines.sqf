@@ -11,17 +11,27 @@ private _mines = [];
 private _arrows = [];
 if (_type isEqualTo "naval") then {
     for "_i" from 1 to ((ceil random 6) max 4) do {
-	   private _helper = createVehicle [d_HeliHEmpty, _pos, [], 50, "NONE"];
-	   private _mine = createMine ["UnderwaterMine", [getPosASL _helper # 0, getPosASL _helper # 1, random (getPosASL _helper # 2)], [], 0];
+	   private _mpos = [];
+	   for "_try" from 1 to 20 do {
+	       private _cand = _pos getPos [5 + random 55, random 360];
+	       if (surfaceIsWater _cand) exitWith {_mpos = _cand};
+	   };
+	   if (_mpos isEqualTo []) then {_mpos = +_pos};
+	   private _depth = abs (getTerrainHeightASL _mpos);
+	   private _mine = createMine ["UnderwaterMine", _mpos, [], 0];
+	   if (_depth > 2) then {
+	       private _z = -(1.5 + random ((_depth - 2.5) max 0.5));
+	       _mine setPosASL [_mpos # 0, _mpos # 1, _z max -(_depth - 0.5)];
+	   };
 	   _mines pushBack _mine;
-	   deleteVehicle _helper;
 	   __TRACE_1("","_mine")
     };
 } else {
 	private _roads = (_pos nearRoads 150) select {count roadsConnectedto _x > 1};
 	__TRACE_1("","count _roads");
 	if (_roads isNotEqualTo []) then {
-	    for "_i" from 1 to (4 + round random 4) do {
+	    for "_i" from 1 to ((4 + round random 4) min (count _roads)) do {
+	       if (_roads isEqualTo []) exitWith {};
 	       private _road = selectRandom _roads;
 		   _roads = _roads - [_road];
 		   private _mine = createMine [selectRandom ["APERSBoundingMine", "APERSTripMine", "APERSMine", "ATMine"], [(getPos _road # 0) + 2.5 - random 5, (getPos _road # 1) + 2.5 - random 5, 0], [], 0];
@@ -103,7 +113,9 @@ while {!d_sm_resolved} do {
 	};
 	sleep 0.1;
 	if (time > _mforceendtime) exitWith {
-		d_sm_winner = -1100;
+		if (!d_sm_resolved) then {
+			d_sm_winner = -1100;
+		};
 		d_sm_resolved = true;
 	};
 };

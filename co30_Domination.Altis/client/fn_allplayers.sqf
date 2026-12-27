@@ -36,12 +36,6 @@ while {true} do {
 			};
 		} forEach (allMapMarkers select {_x find "_USER_DEFINED #" == 0 && {markerPos _x distance2D player < 1000 && {getMarkerColor _x isNotEqualTo ""}}});
 #endif
-		private _mar = (group player) getVariable "d_rally_point";
-		if (!isNil "_mar") then {
-			if (markerPos _mar distance2D player < 1000 && {getMarkerColor _mar isNotEqualTo ""}) then {
-				(d_allnearusermarkers # 3) pushBack _mar;
-			};
-		};
 	};
 	sleep 2;
 };

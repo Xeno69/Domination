@@ -56,7 +56,7 @@ if (_caller != currentPilot _vec) then {
 			{
 				private _index = (_disp displayCtrl 44449) lbAdd ([_x, "CfgVehicles"] call d_fnc_GetDisplayName);
 				(_disp displayCtrl 44449) lbSetPicture [_index, getText(configFile>>"cfgVehicles">>_x>>"picture")];
-				(_disp displayCtrl 44449) lbSetColor [_index, [1, 1, 0, 0.5]];
+				(_disp displayCtrl 44449) lbSetColor [_index, [0.93, 0.96, 1.0, 1]];
 			} forEach d_create_bike;
 
 			(_disp displayCtrl 44449) lbSetCurSel 0;
@@ -84,27 +84,21 @@ if (_move_controls) then {
 	(_disp displayCtrl 44459) ctrlShow false;
 	(_disp displayCtrl 44460) ctrlShow false;
 	(_disp displayCtrl 44462) ctrlShow false;
+	(_disp displayCtrl 44464) ctrlShow false;
+	(_disp displayCtrl 44466) ctrlShow false;
 	(_disp displayCtrl 44467) ctrlShow false;
+	(_disp displayCtrl 44472) ctrlShow false;
+	(_disp displayCtrl 44473) ctrlShow false;
 
-	private _control = _disp displayCtrl 44454;
-	_control ctrlSetPositionX (((ctrlPosition _control) # 0) + 0.14);
-	_control ctrlCommit 0;
+	private _lPos = ctrlPosition (_disp displayCtrl 44470);
+	private _rPos = ctrlPosition (_disp displayCtrl 44472);
+	private _dx = ((_rPos # 0) - (_lPos # 0)) * 0.5;
 
-	_control = _disp displayCtrl 44446;
-	_control ctrlSetPositionX (((ctrlPosition _control) # 0) + 0.17);
-	_control ctrlCommit 0;
-
-	_control = _disp displayCtrl 44447;
-	_control ctrlSetPositionX (((ctrlPosition _control) # 0) + 0.17);
-	_control ctrlCommit 0;
-
-	_control = _disp displayCtrl 44448;
-	_control ctrlSetPositionX (((ctrlPosition _control) # 0) + 0.17);
-	_control ctrlCommit 0;
-
-	_control = _disp displayCtrl 44452;
-	_control ctrlSetPositionX (((ctrlPosition _control) # 0) + 0.17);
-	_control ctrlCommit 0;
+	{
+		private _control = _disp displayCtrl _x;
+		_control ctrlSetPositionX (((ctrlPosition _control) # 0) + _dx);
+		_control ctrlCommit 0;
+	} forEach [44470, 44471, 44454, 44446, 44447, 44448, 44452];
 } else {
 	if (_vec getVariable ["d_MHQ_Deployed", false] || {_ismhq && {_vec isKindOf "Ship"}}) then {
 		(_disp displayCtrl 44462) ctrlSetText (localize "STR_DOM_MISSIONSTRING_610");

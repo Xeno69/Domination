@@ -3,6 +3,9 @@
 #include "..\x_setup.sqf"
 
 __TRACE_1("killed","_this")
+if (d_sm_resolved || {d_cur_sm_idx == -1}) exitWith {
+	(_this # 0) removeAllEventHandlers "killed";
+};
 #ifndef __TT__
 d_sm_winner = 2;
 #else

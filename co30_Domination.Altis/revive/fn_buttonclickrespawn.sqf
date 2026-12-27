@@ -115,6 +115,9 @@ __TRACE("stopspect = true")
 xr_stopspect = true;
 player setVariable ["xr_plno3dd", true, true];
 player setVariable ["xr_pluncon", false, true];
+if (xr_with_marker && {!isNil "xr_strpldead"}) then {
+	xr_strpldead remoteExecCall ["deleteMarker", 2];
+};
 player setCaptive false;
 sleep 0.5;
 

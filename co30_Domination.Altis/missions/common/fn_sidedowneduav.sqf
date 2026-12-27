@@ -6,6 +6,12 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_radius", 200], ["_createarmor", false], ["_createinf", false]];
 
+if (d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}}) exitWith {
+	diag_log "DOM sidedowneduav: disabled in non-vanilla mod/CDLC variant";
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+
 if (_radius < 50) then {_radius = 200};
 
 private _uav_class = switch (d_own_side_short) do {
@@ -40,6 +46,7 @@ _uav spawn {
 d_x_sm_vec_rem_ar pushBack _uav;
 
 private _moduleGroup = createGroup sideLogic;
+_moduleGroup deleteGroupWhenEmpty true;
 private _smokeMod = _moduleGroup createUnit ["ModuleSmokeOrange_F", _uav_pos, [], 0, "CAN_COLLIDE"];
 _smokeMod setPos _uav_pos;
 [_smokeMod] call BIS_fnc_initModules;
@@ -71,6 +78,10 @@ while {!d_sm_resolved} do {
 		_notified_recovered = true;
 		deleteMarker _search_mar;
 		if (!isNull _smokeMod) then {deleteVehicle _smokeMod};
+		private _sm_mar_name = format ["d_XMISSIONM%1", d_cur_sm_idx + 1];
+		if (markerPos _sm_mar_name isNotEqualTo [0, 0, 0] && {!isNull _uav}) then {
+			_sm_mar_name setMarkerPos (getPosATL _uav);
+		};
 		["STR_DOM_MISSIONSTRING_2124"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
 	};
 

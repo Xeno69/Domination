@@ -15,6 +15,7 @@ player remoteExecCall ["xr_fnc_addActions", d_own_sides_o];
 if (!captive player) then {
 	player setCaptive true;
 };
+["UNCON", player, player == leader (group player)] remoteExecCall ["d_fnc_handlegrpleader", 2];
 
 closeDialog 0;
 xr_respawn_available = false;

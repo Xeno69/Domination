@@ -90,10 +90,15 @@ if (_dobigtower && {!d_preemptive_special_event}) then {
 	_vec = createVehicle [d_illum_tower, _poss, [], 0, "NONE"];
 	_vec setVectorUp [0, 0, 1];
 };
+d_mt_tower_obj = _vec;
 d_mt_tower_pos = getPos _vec;
 publicVariable "d_mt_tower_pos";
+private _orb_z = (((boundingBoxReal _vec) # 1 # 2) * 0.72) max 12;
+d_mt_tower_orb_pos = (getPosASL _vec) vectorAdd [0, 0, _orb_z];
+publicVariable "d_mt_tower_orb_pos";
 [_vec] call d_fnc_CheckMTHardTarget;
 d_mt_radio_down = false;
+publicVariable "d_mt_radio_down";
 if (d_ao_markers == 1) then {
 	["d_m_t_rt", _poss, "ICON","ColorBlack", [0.5,0.5], localize "STR_DOM_MISSIONSTRING_521", 0, "mil_dot"] call d_fnc_CreateMarkerGlobal;
 	["d_m_t_rt", "STR_DOM_MISSIONSTRING_521"] remoteExecCall ["d_fnc_setmatxtloc", [0, -2] select isDedicated];

@@ -56,6 +56,7 @@ if (!isNil "_abl") then {
 private _gru = group _unit;
 __TRACE_1("","_gru")
 if (!isNil "_gru" && {!isNull _gru}) then {
+	["DISCONNECT", _gru, _uid] call d_fnc_handlegrpleader;
 	_gru spawn d_fnc_hdsellead;
 };
 

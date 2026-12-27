@@ -168,6 +168,8 @@ d_current_mission_counter = _ar # 7;
 d_searchintel = _ar # 8;
 publicVariable "d_searchintel";
 d_bonus_vecs_db = _ar # 9;
+private _used_bonus_spots = [];
+private _loaded_bonus_vecs = [];
 {
 	private _isar = false;
 	private _vtype = if (_x isEqualType []) then {
@@ -176,8 +178,55 @@ d_bonus_vecs_db = _ar # 9;
 	} else {
 		_x
 	};
-	private _vec = createVehicle [_vtype, d_bonus_create_pos, [], 10, "CAN_COLLIDE"];
+	if !(_vtype isEqualType "" && {_vtype isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> _vtype)}}) then {
+		d_bonus_vecs_db set [_forEachIndex, objNull];
+		continue;
+	};
+	private _isAir = _vtype isKindOf "Air";
+	private _isCarrierVec = _isAir && {d_bonus_air_positions_carrier isNotEqualTo [] && {getNumber (configFile >> "CfgVehicles" >> _vtype >> "tailHook") == 1}};
+
+	// Determine a guaranteed collision-free target position BEFORE spawning the vehicle
+	private ["_endpos", "_dir"];
+	if (_isar) then {
+		private _res = [_vtype, [], 0, _used_bonus_spots, [_x # 1, _x # 2], false] call d_fnc_findsafevecpos;
+		_endpos = _res # 0;
+		_dir = _res # 1;
+	} else {
+		if (_isAir) then {
+			if (!_isCarrierVec) then {
+				private _res = [_vtype, d_bonus_air_positions, d_bap_counter, _used_bonus_spots, [], false] call d_fnc_findsafevecpos;
+				_endpos = _res # 0;
+				_dir = _res # 1;
+				d_bap_counter = _res # 2;
+			} else {
+				private _aslheight = d_the_carrier getVariable "d_asl_height";
+				if (isNil "_aslheight") then {
+					_aslheight = (getPosASL d_FLAG_BASE) # 2;
+				};
+				private _cSlots = d_bonus_air_positions_carrier apply {
+					private _cp = +(_x # 0);
+					_cp set [2, _aslheight];
+					[_cp, _x # 1]
+				};
+				private _res = [_vtype, _cSlots, d_bacp_counter, _used_bonus_spots, [], true] call d_fnc_findsafevecpos;
+				_endpos = _res # 0;
+				_endpos set [2, _aslheight];
+				_dir = _res # 1;
+				d_bacp_counter = _res # 2;
+			};
+		} else {
+			private _res = [_vtype, d_bonus_vec_positions, d_bvp_counter, _used_bonus_spots, [], false] call d_fnc_findsafevecpos;
+			_endpos = _res # 0;
+			_dir = _res # 1;
+			d_bvp_counter = _res # 2;
+		};
+	};
+
+	// Spawn isolated high in the air with physics disabled so vehicles NEVER collide during creation
+	private _vec = createVehicle [_vtype, [0, 0, 1500 + (_forEachIndex * 60)], [], 0, "CAN_COLLIDE"];
 	_vec allowDamage false;
+	_vec enableSimulationGlobal false;
+
 	if (unitIsUAV _vec) then {
 		private _uavgrp = createVehicleCrew _vec;
 		_uavgrp deleteGroupWhenEmpty true;
@@ -188,86 +237,33 @@ d_bonus_vecs_db = _ar # 9;
 		};
 	};
 	_vec setVariable ["d_isspecialvec", true, true];
-	private ["_endpos", "_dir"];
-	if (_vec isKindOf "Air") then {
-		if (d_bonus_air_positions_carrier isEqualTo []) then {
-			_endpos = (d_bonus_air_positions # d_bap_counter) # 0;
-			_dir = (d_bonus_air_positions # d_bap_counter) # 1;
-			d_bap_counter = d_bap_counter + 1;
-			if (d_bap_counter > (count d_bonus_air_positions - 1)) then {d_bap_counter = 0};
-		} else {
-			if (getNumber((configOf _vec) >> "tailHook") != 1) then {
-				_endpos = (d_bonus_air_positions # d_bap_counter) # 0;
-				_dir = (d_bonus_air_positions # d_bap_counter) # 1;
-				d_bap_counter = d_bap_counter + 1;
-				if (d_bap_counter > (count d_bonus_air_positions - 1)) then {d_bap_counter = 0};
-			} else {
-				_endpos = (d_bonus_air_positions_carrier # d_bacp_counter) # 0;
-				private _aslheight = d_the_carrier getVariable "d_asl_height";
-				if (isNil "_aslheight") then {
-					_aslheight = (getPosASL d_FLAG_BASE) # 2;
-				};
-				_endpos set [2, _aslheight];
-				_dir = (d_bonus_air_positions_carrier # d_bacp_counter) # 1;
-				_vec setVariable ["d_oncarrier", true];
-				d_bacp_counter = d_bacp_counter + 1;
-				if (d_bacp_counter > (count d_bonus_air_positions_carrier - 1)) then {d_bacp_counter = 0};
-			};
-		};
-	} else {
-		_endpos = (d_bonus_vec_positions # d_bvp_counter) # 0;
-		_dir = (d_bonus_vec_positions # d_bvp_counter) # 1;
-		d_bvp_counter = d_bvp_counter + 1;
-		if (d_bvp_counter > (count d_bonus_vec_positions - 1)) then {d_bvp_counter = 0};
+	if (_isCarrierVec && {!_isar}) then {
+		_vec setVariable ["d_oncarrier", true];
+	};
+	if (!_isAir) then {
 		_vec setVariable ["d_liftit", true, true];
 	};
 	if !(_vec isKindOf "Ship") then {
 		_vec setVariable ["d_drowned", true];
 	};
-	
+
 	__TRACE_1("","_endpos")
 
-	if (!_isar) then {
-		_vec setDir _dir;
-		_vec setVehiclePosition [_endpos, [], 10, "NONE"];
-		[_vec, _endpos] spawn {
-			scriptName "db_loadsavegame_server spawn1";
-			params ["_vec", "_endpos"];
-			sleep 0.2;
-			_vec setVehiclePosition [_endpos, [], 20, "NONE"];
-			//sleep 0.2;
-			//(_this # 0) setVectorUp [0, 0, 1];
-			sleep 10;
-			_vec setDamage 0;
-			if (_vec distance2D _endpos > 30) then {
-				_vec setVehiclePosition [_endpos, [], 30, "NONE"];
-				sleep 10;
-			};
-			_vec setDamage 0;
-			_vec spawn {
-				sleep 20;
-				_this allowDamage true;
-			};
-		};
+	// Place cleanly onto its reserved, verified collision-free spot
+	_vec setDir _dir;
+	if (_isCarrierVec && {!_isar}) then {
+		_vec setPosASL _endpos;
+		_vec setVectorUp [0, 0, 1];
 	} else {
-		_vec setDir (_x # 2);
-		_vec setVehiclePosition [_x # 1, [], 10, "NONE"];
-		[_vec, _x # 1] spawn {
-			scriptName "db_loadsavegame_server spawn2";
-			sleep 0.2;
-			(_this # 0) setVehiclePosition [_this # 1, [], 20, "NONE"];
-			//sleep 0.2;
-			//(_this # 0) setVectorUp [0, 0, 1];
-			sleep 10;
-			(_this # 0) setDamage 0;
-			if ((_this # 0) distance2D (_this # 1) > 30) then {
-				(_this # 0) setVehiclePosition [_this # 1, [], 30, "NONE"];
-				sleep 10;
-			};
-			(_this # 0) setDamage 0;
-			(_this # 0) allowDamage true;
+		if (_vec isKindOf "Ship") then {
+			_vec setPosASL [_endpos # 0, _endpos # 1, 0];
+		} else {
+			_vec setPosATL [_endpos # 0, _endpos # 1, 0.2];
+			_vec setVectorUp (surfaceNormal _endpos);
 		};
 	};
+	_vec setVelocity [0, 0, 0];
+	_loaded_bonus_vecs pushBack _vec;
 
 	[_vec, 11] call d_fnc_setekmode;
 
@@ -288,6 +284,35 @@ d_bonus_vecs_db = _ar # 9;
 	
 	d_bonus_vecs_db set [_forEachIndex, _vec];
 } forEach d_bonus_vecs_db;
+
+// Staggered physics activation & damage protection so vehicles settle gently without catapulting
+if (_loaded_bonus_vecs isNotEqualTo []) then {
+	_loaded_bonus_vecs spawn {
+		scriptName "db_loadsavegame_server_bonus_settle";
+		sleep 1.5;
+		{
+			if (!isNull _x) then {
+				_x setVelocity [0, 0, 0];
+				_x enableSimulationGlobal true;
+				_x setVelocity [0, 0, 0];
+				sleep 0.25;
+			};
+		} forEach _this;
+		sleep 4;
+		{
+			if (!isNull _x) then {
+				_x setDamage 0;
+			};
+		} forEach _this;
+		sleep 10;
+		{
+			if (!isNull _x) then {
+				_x setDamage 0;
+				_x allowDamage true;
+			};
+		} forEach _this;
+	};
+};
 
 d_retaken_farpspos = if (count _ar >= 12) then {
 	if (d_db_type != 2) then {
@@ -384,33 +409,38 @@ d_current_mission_counter = _ar # 7;
 d_searchintel = _ar # 8;
 publicVariable "d_searchintel";
 
+private _tt_used_spots = [];
+private _tt_loaded_vecs = [];
 private _fnc_tt_bonusvec = {
 	params ["_vec_type", "_d_bonus_create_pos", "_d_bonus_air_positions", "_d_bap_counter", "_d_bonus_vec_positions", "_d_bvp_counter", "_side"];
-	private _vec = createVehicle [_vec_type, _d_bonus_create_pos, [], 10, "CAN_COLLIDE"];
-	_vec allowDamage false;
+	if !(_vec_type isEqualType "" && {_vec_type isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> _vec_type)}}) exitWith {objNull};
+	private _isAir = _vec_type isKindOf "Air";
 	private ["_endpos", "_dir"];
-	if (_vec isKindOf "Air") then {
-		_endpos = (_d_bonus_air_positions # _d_bap_counter) # 0;
-		_dir = (_d_bonus_air_positions # _d_bap_counter) # 1;
-		_vec setVariable ["D_VEC_SIDE", _side];
+	if (_isAir) then {
+		private _res = [_vec_type, _d_bonus_air_positions, _d_bap_counter, _tt_used_spots, [], false] call d_fnc_findsafevecpos;
+		_endpos = _res # 0;
+		_dir = _res # 1;
 		if (_side == 1) then {
-			d_bap_counter_e = d_bap_counter_e + 1;
-			if (d_bap_counter_e > (count _d_bonus_air_positions - 1)) then {d_bap_counter_e = 0};
+			d_bap_counter_e = _res # 2;
 		} else {
-			d_bap_counter_w = d_bap_counter_w + 1;
-			if (d_bap_counter_w > (count _d_bonus_air_positions - 1)) then {d_bap_counter_w = 0};
+			d_bap_counter_w = _res # 2;
 		};
 	} else {
-		_endpos = (_d_bonus_vec_positions # _d_bvp_counter) # 0;
-		_dir = (_d_bonus_vec_positions # _d_bvp_counter) # 1;
-		_vec setVariable ["D_VEC_SIDE", _side];
+		private _res = [_vec_type, _d_bonus_vec_positions, _d_bvp_counter, _tt_used_spots, [], false] call d_fnc_findsafevecpos;
+		_endpos = _res # 0;
+		_dir = _res # 1;
 		if (_side == 1) then {
-			d_bvp_counter_e = d_bvp_counter_e + 1;
-			if (d_bvp_counter_e > (count _d_bonus_vec_positions - 1)) then {d_bvp_counter_e = 0};
+			d_bvp_counter_e = _res # 2;
 		} else {
-			d_bvp_counter_w = d_bvp_counter_w + 1;
-			if (d_bvp_counter_w > (count _d_bonus_vec_positions - 1)) then {d_bvp_counter_w = 0};
+			d_bvp_counter_w = _res # 2;
 		};
+	};
+
+	private _vec = createVehicle [_vec_type, [0, 0, 1500 + ((count _tt_loaded_vecs) * 60)], [], 0, "CAN_COLLIDE"];
+	_vec allowDamage false;
+	_vec enableSimulationGlobal false;
+	_vec setVariable ["D_VEC_SIDE", _side];
+	if (!_isAir) then {
 		_vec setVariable ["d_liftit", true, true];
 	};
 	if !(_vec isKindOf "Ship") then {
@@ -418,17 +448,15 @@ private _fnc_tt_bonusvec = {
 	};
 
 	_vec setDir _dir;
-	_vec setVehiclePosition [_endpos, [], 10, "NONE"];
-	[_vec, _endpos] spawn {
-		sleep 0.2;
-		(_this # 0) setVehiclePosition [(_this # 1), [], 30, "NONE"];
-		sleep 0.2;
-		(_this # 0) setVectorUp [0, 0, 1];
-		sleep 0.5;
-		(_this # 0) setDamage 0;
-		sleep 20;
-		(_this # 0) allowDamage true;
+	if (_vec isKindOf "Ship") then {
+		_vec setPosASL [_endpos # 0, _endpos # 1, 0];
+	} else {
+		_vec setPosATL [_endpos # 0, _endpos # 1, 0.2];
+		_vec setVectorUp (surfaceNormal _endpos);
 	};
+	_vec setVelocity [0, 0, 0];
+	_tt_loaded_vecs pushBack _vec;
+
 	_vec setVariable ["d_WreckMaxRepair", d_WreckMaxRepair, true];
 	_vec setVariable ["d_isspecialvec", true, true];
 	[_vec, 11] call d_fnc_setekmode;
@@ -461,10 +489,37 @@ if (!isNil "d_bonus_vecs_db_w") then {
 d_bonus_vecs_db_e = _ar # 10;
 if (!isNil "d_bonus_vecs_db_e") then {
 	{
-		d_bonus_vecs_db_e set [_forEachIndex, [_x, d_bonus_create_pos_e, d_bonus_air_positions_e, d_bap_counter_e, d_bonus_vec_positions_e, d_bvp_counter_e, 2] call _fnc_tt_bonusvec];
+		d_bonus_vecs_db_e set [_forEachIndex, [_x, d_bonus_create_pos_e, d_bonus_air_positions_e, d_bap_counter_e, d_bonus_vec_positions_e, d_bvp_counter_e, 1] call _fnc_tt_bonusvec];
 	} forEach d_bonus_vecs_db_e;
 } else {
 	d_bonus_vecs_db_e = [];
+};
+if (_tt_loaded_vecs isNotEqualTo []) then {
+	_tt_loaded_vecs spawn {
+		scriptName "db_loadsavegame_server_tt_bonus_settle";
+		sleep 1.5;
+		{
+			if (!isNull _x) then {
+				_x setVelocity [0, 0, 0];
+				_x enableSimulationGlobal true;
+				_x setVelocity [0, 0, 0];
+				sleep 0.25;
+			};
+		} forEach _this;
+		sleep 4;
+		{
+			if (!isNull _x) then {
+				_x setDamage 0;
+			};
+		} forEach _this;
+		sleep 10;
+		{
+			if (!isNull _x) then {
+				_x setDamage 0;
+				_x allowDamage true;
+			};
+		} forEach _this;
+	};
 };
 d_points_blufor = _ar # 11;
 d_points_opfor = _ar # 12;

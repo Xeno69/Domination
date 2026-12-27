@@ -1,17 +1,43 @@
-// by Xeno
+// by Xeno (enhanced tactical 3D revive indicator)
 //#define __DEBUG__
 //#include "..\x_macros.sqf"
 
 if (alive player && {xr_uncon_units isNotEqualTo []}) then {
 	private _cam2world = positionCameraToWorld [0,0,0];
-	private ["_dist", "_utext"];
+	private _hasStale = false;
+	private _pulse = 0.88 + 0.14 * sin (diag_tickTime * 360);
+	private ["_dist", "_uname", "_alpha", "_icoSize", "_txtSize", "_col", "_pos", "_subTxt", "_subOff"];
 	{
-		_dist = _cam2world distance _x;
-		_utext = _x getVariable "d_utext";
-		if (isNil "_utext") then {
-			_utext = "(Uncon) " + (name _x);
-			_x setVariable ["d_utext", _utext];
+		if (isNull _x || {!alive _x || {!(_x getVariable ["xr_pluncon", false])}}) then {
+			_hasStale = true;
+		} else {
+			if (_cam2world distance2D _x < 400) then {
+				_dist = _cam2world distance _x;
+				_uname = _x getVariable "d_uname_short";
+				if (isNil "_uname") then {
+					_uname = name _x;
+					_x setVariable ["d_uname_short", _uname];
+				};
+				_alpha = linearConversion [200, 400, _dist, 1.0, 0.72, true];
+				_icoSize = (linearConversion [15, 400, _dist, 1.12, 0.85, true]) * _pulse;
+				_txtSize = linearConversion [15, 400, _dist, 0.041, 0.034, true];
+				private _isDragged = _x getVariable ["xr_dragged", false];
+				_col = if (_isDragged) then {
+					[1.0, 0.80, 0.08, _alpha]
+				} else {
+					[1.0, 0.18, 0.16, _alpha]
+				};
+				_pos = (getPosATLVisual _x) vectorAdd [0, 0, 1.05 + (_dist * 0.035)];
+				_subTxt = if (_isDragged) then {
+					format ["%1 [MOVING] (%2m)", _uname, round _dist]
+				} else {
+					format ["%1 [SOS] (%2m)", _uname, round _dist]
+				};
+				drawIcon3D ["\A3\Ui_f\data\IGUI\Cfg\HoldActions\holdAction_revive_ca.paa", _col, _pos, _icoSize, _icoSize, 0, _subTxt, 1, _txtSize, "RobotoCondensedBold"];
+			};
 		};
-		drawIcon3D ["\A3\Ui_f\data\IGUI\Cfg\HoldActions\holdAction_revive_ca.paa", [1,0,0,1 - (_dist / 200)], (getPosATLVisual _x) vectorAdd [0, 0, 1 + (_dist * 0.04)], 1, 1, 0, _utext, 1, 0.032 - (_dist / 9000), "RobotoCondensed"];
-	} forEach xr_uncon_units select {_cam2world distance2D _x < 400};
+	} forEach xr_uncon_units;
+	if (_hasStale) then {
+		xr_uncon_units = xr_uncon_units select {!isNull _x && {alive _x && {_x getVariable ["xr_pluncon", false]}}};
+	};
 };

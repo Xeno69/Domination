@@ -9,7 +9,7 @@ class D_DomLabel {
 	class controls {
 		class DPicture: D_RscPicture {
 			idc = 50;
-			x=0.23; y=0.4; w=0.6; h=0.7;
+			x=0.23; y=0.34; w=0.6; h=0.64;
 			text="pics\domination.paa";
 			sizeEx = 256;
 			colorText[] = {1, 1, 1, 1};
@@ -27,7 +27,7 @@ class d_DomFour {
 	class controls {
 		class Picture: D_RscPicture {
 			idc=50;
-			x=2.2; y=0.35; w=0.15; h=0.15;
+			x = "safeZoneX + safeZoneW + 0.2"; y=0.35; w=0.15; h=0.15;
 			text="pics\dfour.paa";
 			sizeEx = 256;
 		};
@@ -123,9 +123,9 @@ class d_vec_hud {
 			type = 0;
 			idc = 64432;
 			style = 0;
-			x = "SafeZoneX + SafeZoneW - 0.163";
+			x = "SafeZoneX + SafeZoneW - 0.22";
 			y = "SafeZoneY + SafeZoneH - 0.3";
-			w = 0.2;h = 0.2;
+			w = 0.21; h = 0.035;
 			font = DEFAULTFONT;
 			sizeEx = 0.028;
 			colorBackground[]={0,0,0,0};
@@ -436,7 +436,7 @@ class d_showPlayerNameRsc {
 			font =DEFAULTFONT;
 			size = 0.03;
 			sizeEx = 0.012;
-			x = SafeZoneX + (SafeZoneW/2) - 0.15;
+			x = SafeZoneX + (SafeZoneW/2) - 0.2;
 			y = SafeZoneY + (SafeZoneH/2) + 0.15;
 			w = 0.4;
 			h = 0.15*2;
@@ -464,14 +464,14 @@ class d_rscDynamicText {
 			idc = 9999;
 			style = "1 + 16";
 			text = "";
-			x = 0;
+			x = "safeZoneX";
 			y = 0.45;
-			w = 1;
+			w = "safeZoneW";
 			h = 10000;
 			colorText[] = {1,1,1,1};
 			colorBackground[] = {0,0,0,0};
-			size = "(0.05 / 1.17647) * safezoneH";
-			sizeEx = 0.4;
+			size = 0.05;
+			sizeEx = 0.05;
 			class Attributes {
 				font = "RobotoCondensed";
 				color = "#ffffff";
@@ -618,10 +618,10 @@ class d_sat_timode {
 			style="16+512";
 			lineSpacing=0.95;
 			text = "$STR_DOM_MISSIONSTRING_2020";
-			x = "SafeZoneX + SafeZoneW - 0.2";
+			x = "SafeZoneX + SafeZoneW - 0.31";
 			y = "SafeZoneY + (SafeZoneH / 2)";
-			w=0.3;
-			h=0.1;
+			w = 0.3;
+			h = 0.05;
 			colorBackground[]={0,0,0,0};
 			colorText[]={1,1,1,0.45};
 			size = 0.04;
@@ -693,9 +693,9 @@ class d_infobar {
 	class controls {
 		class statusBarText {
 			idc = 1102;
-			x = safezoneX + (safezoneW / 2) - (1.25 / 2);
+			x = "safezoneX + (safezoneW - (1.25 min safezoneW)) / 2";
 			y = safezoneY + safezoneH - 0.04;
-			w = 1.25;
+			w = "1.25 min safezoneW";
 			h = 0.04;
 			shadow = 1;
 			colorBackground[] = { 1, 0.3, 0, 0.0 };
@@ -811,14 +811,14 @@ class d_mtbestplayers_rsc {
 	class controlsBackground {
 		class BackGroundMain: RscText {
 			colorBackground[] = {0, 0, 0, 0.4};
-			x = safezoneX + 0.05;
-			y = safeZoneY + 0.45;
-			w = 0.6;
-			h = 0.6;
+			x = "safezoneX + 0.04";
+			y = "safeZoneY + (safeZoneH * 0.40)";
+			w = 0.55;
+			h = "0.52 min (safeZoneH * 0.55)";
 		};
 		class BCaption: RscText {
-			x = safezoneX + 0.07; y = safezoneY + 0.47;
-			w = 0.4; h = 0.04;
+			x = "safezoneX + 0.06"; y = "safeZoneY + (safeZoneH * 0.40) + 0.015";
+			w = 0.51; h = 0.04;
 			sizeEx = 0.04;
 			colorBackground[] = {1, 1, 1, 0};
 			colorText[] = {1, 1, 1, 1};
@@ -829,12 +829,12 @@ class d_mtbestplayers_rsc {
 	class controls {
 		class mtbestplayerslb: RscListNBox {
 			idc = 107;
-			x = safezoneX + 0.05; y = safezoneY + 0.54; w = safeZoneW; h = safeZoneH - 0.1;
+			x = "safezoneX + 0.05"; y = "safeZoneY + (safeZoneH * 0.40) + 0.065"; w = 0.53; h = "(0.52 min (safeZoneH * 0.55)) - 0.075";
 			drawSideArrows = 0;
 			columns[] = {};
 			idcRight = -1;
 			idcLeft = -1;
-			sizeEx = 0.040;
+			sizeEx = 0.035;
 			rowHeight = 0;
 			font = DEFAULTFONT;
 			shadow = 1;

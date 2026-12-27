@@ -13016,7 +13016,7 @@
 <Original>Sidemission: ATTENTION!!! Enemy troops will arrive in less than 2 minutes at the crash site...</Original>
 <Russian>Допзадание: Внимание!!! Противник прибудет на точку меньше чем через 2 минуты...</Russian>
 <Chinesesimp>支线任务：敌军将在 2 分钟内到达坠机点...</Chinesesimp>
-<Chinese>支線任務:敵軍將在 %2 分鐘內到達墜機點...</Chinese>
+<Chinese>支線任務:敵軍將在 2 分鐘內到達墜機點...</Chinese>
 <French>Mission secondaire: ATTENTION!!! Les troupes ennemies arriveront en 2 minutes sur le lieu de l'accident...</French>
 <German>Nebenmission: ACHTUNG!!! Feindliche Truppen treffen in weniger als 2 Minuten an der Absturzstelle ein ...</German>
 <Czech>Vedlejší mise: POZOR!!! Nepřátelské jednotky dorazí na místo havárie za méně než 2 minuty...</Czech>
@@ -17023,10 +17023,10 @@
 <English>points for bringing a wreck to the wreck repair point!</English>
 <Spanish>puntos para llevar un vehiculo destruido al punto de reparación!</Spanish>
 <Portuguese>pontos para trazer um naufrágio para o ponto de reparo do naufrágio!</Portuguese>
-<Korean>귀관은 잔해수리 지점에 잔해를 가져다 놓아 %1 포인트를 획득하였습니다!</Korean>
+<Korean>잔해수리 지점에 잔해를 가져다 놓은 보너스 포인트!</Korean>
 <Japanese>残骸を残骸修理工場に運んだことによるポイント！</Japanese>
 <Original>points for bringing a wreck to the wreck repair point!</Original>
-<Russian>Вы получаете %1 очков за доставку врэка (уничтож. приз. техники) на точку ремонта!</Russian>
+<Russian>очков за доставку врэка (уничтож. приз. техники) на точку ремонта!</Russian>
 <Chinesesimp>将残骸（损毁奖励载具）运送到残骸维修点的得分奖励！</Chinesesimp>
 <Chinese>將殘骸（損毀獎勵載具）運送到殘骸維修點獲的得分獎勵！</Chinese>
 <French>points pour avoir amené une épave au point de réparation d'épaves !</French>
@@ -23990,6 +23990,805 @@
 <Japanese>通常（10～20分ごと）</Japanese>
 <Korean>일반 (10-20분마다)</Korean>
 <Original>Regular (every 10-20 min)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2170">
+<English>Main Target fortified city:</English>
+<German>Main Target Festungsstadt:</German>
+<Spanish>Ciudad fortificada en objetivo principal:</Spanish>
+<Portuguese>Cidade fortificada no alvo principal:</Portuguese>
+<French>Ville fortifiée sur l'objectif principal :</French>
+<Russian>Укреплённый город (основная цель):</Russian>
+<Italian>Città fortificata sull'obiettivo principale:</Italian>
+<Czech>Opevněné město v hlavním cíli:</Czech>
+<Polish>Ufortyfikowane miasto (cel główny):</Polish>
+<Hungarian>Megerődített város a fő célpontnál:</Hungarian>
+<Chinesesimp>主目标要塞化城镇：</Chinesesimp>
+<Chinese>主目標要塞化城鎮：</Chinese>
+<Japanese>メインターゲット要塞都市：</Japanese>
+<Korean>주 목표 요새화 도시:</Korean>
+<Original>Main Target fortified city:</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2171">
+<English>WARNING: %1 is heavily fortified! Expect roadblocks, static weapon emplacements, and mined approaches!</English>
+<German>WARNUNG: %1 ist stark befestigt! Rechnet mit Straßensperren, schweren Stellungen und verminten Zufahrten!</German>
+<Spanish>¡ADVERTENCIA: %1 está fuertemente fortificada! ¡Esperad bloqueos de carretera, posiciones de armas estáticas y accesos minados!</Spanish>
+<Portuguese>AVISO: %1 está fortemente fortificada! Esperem bloqueios de estrada, posições de armas estáticas e acessos minados!</Portuguese>
+<French>ATTENTION : %1 est lourdement fortifiée ! Attendez-vous à des barrages routiers, des positions d'armes statiques et des accès minés !</French>
+<Russian>ВНИМАНИЕ: %1 сильно укреплён! Ожидайте блокпосты, стационарные огневые точки и заминированные подъезды!</Russian>
+<Italian>ATTENZIONE: %1 è pesantemente fortificata! Aspettatevi posti di blocco, postazioni di armi statiche e accessi minati!</Italian>
+<Czech>VAROVÁNÍ: %1 je silně opevněno! Počítejte se zátarasy, statickými palebnými postaveními a zaminovanými příjezdy!</Czech>
+<Polish>UWAGA: %1 jest silnie ufortyfikowane! Spodziewajcie się blokad dróg, stanowisk broni stacjonarnej i zaminowanych dojazdów!</Polish>
+<Hungarian>FIGYELEM: %1 erősen meg van erődítve! Számítsatok útzárakra, telepített fegyverállásokra és elaknásított bevezető utakra!</Hungarian>
+<Chinesesimp>警告：%1 防御极为坚固！前方可能有路障、固定武器阵地以及布雷通道！</Chinesesimp>
+<Chinese>警告：%1 防禦極為堅固！前方可能有路障、固定武器陣地以及佈雷通道！</Chinese>
+<Japanese>警告：%1 は厳重に要塞化されています！検問所、固定兵器陣地、地雷原に警戒せよ！</Japanese>
+<Korean>경고: %1이(가) 강력하게 요새화되어 있습니다! 도로 봉쇄, 고정 화기 진지 및 지뢰 매설 진입로에 주의하십시오!</Korean>
+<Original>WARNING: %1 is heavily fortified! Expect roadblocks, static weapon emplacements, and mined approaches!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2172">
+<English>[Fortified]</English>
+<German>[Befestigt]</German>
+<Spanish>[Fortificada]</Spanish>
+<Portuguese>[Fortificada]</Portuguese>
+<French>[Fortifiée]</French>
+<Russian>[Укреплён]</Russian>
+<Italian>[Fortificata]</Italian>
+<Czech>[Opevněno]</Czech>
+<Polish>[Ufortyfikowane]</Polish>
+<Hungarian>[Megerődített]</Hungarian>
+<Chinesesimp>[要塞化]</Chinesesimp>
+<Chinese>[要塞化]</Chinese>
+<Japanese>[要塞化]</Japanese>
+<Korean>[요새화]</Korean>
+<Original>[Fortified]</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2173">
+<English>Fortified Roadblock</English>
+<German>Straßensperre</German>
+<Spanish>Bloqueo fortificado</Spanish>
+<Portuguese>Bloqueio fortificado</Portuguese>
+<French>Barrage fortifié</French>
+<Russian>Укреплённый блокпост</Russian>
+<Italian>Posto di blocco fortificato</Italian>
+<Czech>Opevněný zátaras</Czech>
+<Polish>Ufortyfikowana blokada</Polish>
+<Hungarian>Megerődített útzár</Hungarian>
+<Chinesesimp>要塞化路障</Chinesesimp>
+<Chinese>要塞化路障</Chinese>
+<Japanese>要塞化検問所</Japanese>
+<Korean>요새화 검문소</Korean>
+<Original>Fortified Roadblock</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2174">
+<English>%1 set a Rally Point near %2 (Grid %3) - %4m %5 (%6°)</English>
+<German>%1 hat einen Rally Point bei %2 (Planquadrat %3) gesetzt - %4 m %5 (%6°)</German>
+<Spanish>%1 estableció un punto de reunión cerca de %2 (Cuadrícula %3) - %4 m %5 (%6°)</Spanish>
+<Portuguese>%1 definiu um ponto de encontro perto de %2 (Grade %3) - %4 m %5 (%6°)</Portuguese>
+<French>%1 a placé un point de ralliement près de %2 (Grille %3) - %4 m %5 (%6°)</French>
+<Russian>%1 установил точку сбора возле %2 (квадрат %3) — %4 м %5 (%6°)</Russian>
+<Italian>%1 ha impostato un punto di raduno vicino a %2 (Griglia %3) - %4 m %5 (%6°)</Italian>
+<Czech>%1 nastavil shromaždiště u %2 (čtverec %3) - %4 m %5 (%6°)</Czech>
+<Polish>%1 ustawił punkt zbiórki w pobliżu %2 (kwadrat %3) - %4 m %5 (%6°)</Polish>
+<Hungarian>%1 gyülekezési pontot jelölt ki %2 közelében (rács: %3) - %4 m %5 (%6°)</Hungarian>
+<Chinesesimp>%1 在 %2 附近设置了集结点（网格 %3）- %4米 %5（%6°）</Chinesesimp>
+<Chinese>%1 在 %2 附近設置了集結點（網格 %3）- %4公尺 %5（%6°）</Chinese>
+<Japanese>%1 が %2 付近（グリッド %3）に集合地点を設定しました - %4m %5（%6°）</Japanese>
+<Korean>%1이(가) %2 인근(격자 %3)에 집결 지점을 설정했습니다 - %4m %5 (%6°)</Korean>
+<Original>%1 set a Rally Point near %2 (Grid %3) - %4m %5 (%6°)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2175">
+<English>%1 set a Rally Point at Grid %2 - %3m %4 (%5°)</English>
+<German>%1 hat einen Rally Point bei Planquadrat %2 gesetzt - %3 m %4 (%5°)</German>
+<Spanish>%1 estableció un punto de reunión en la cuadrícula %2 - %3 m %4 (%5°)</Spanish>
+<Portuguese>%1 definiu um ponto de encontro na grade %2 - %3 m %4 (%5°)</Portuguese>
+<French>%1 a placé un point de ralliement en grille %2 - %3 m %4 (%5°)</French>
+<Russian>%1 установил точку сбора в квадрате %2 — %3 м %4 (%5°)</Russian>
+<Italian>%1 ha impostato un punto di raduno nella griglia %2 - %3 m %4 (%5°)</Italian>
+<Czech>%1 nastavil shromaždiště ve čtverci %2 - %3 m %4 (%5°)</Czech>
+<Polish>%1 ustawił punkt zbiórki w kwadracie %2 - %3 m %4 (%5°)</Polish>
+<Hungarian>%1 gyülekezési pontot jelölt ki (rács: %2) - %3 m %4 (%5°)</Hungarian>
+<Chinesesimp>%1 在网格 %2 设置了集结点 - %3米 %4（%5°）</Chinesesimp>
+<Chinese>%1 在網格 %2 設置了集結點 - %3公尺 %4（%5°）</Chinese>
+<Japanese>%1 がグリッド %2 に集合地点を設定しました - %3m %4（%5°）</Japanese>
+<Korean>%1이(가) 격자 %2에 집결 지점을 설정했습니다 - %3m %4 (%5°)</Korean>
+<Original>%1 set a Rally Point at Grid %2 - %3m %4 (%5°)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2176">
+<English>%1 removed the Rally Point.</English>
+<German>%1 hat den Rally Point entfernt.</German>
+<Spanish>%1 eliminó el punto de reunión.</Spanish>
+<Portuguese>%1 removeu o ponto de encontro.</Portuguese>
+<French>%1 a supprimé le point de ralliement.</French>
+<Russian>%1 удалил точку сбора.</Russian>
+<Italian>%1 ha rimosso il punto di raduno.</Italian>
+<Czech>%1 odstranil shromaždiště.</Czech>
+<Polish>%1 usunął punkt zbiórki.</Polish>
+<Hungarian>%1 eltávolította a gyülekezési pontot.</Hungarian>
+<Chinesesimp>%1 移除了集结点。</Chinesesimp>
+<Chinese>%1 移除了集結點。</Chinese>
+<Japanese>%1 が集合地点を削除しました。</Japanese>
+<Korean>%1이(가) 집결 지점을 제거했습니다.</Korean>
+<Original>%1 removed the Rally Point.</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2177">
+<English>Active Rally Point near %1 (Grid %2) - %3m %4 (%5°)</English>
+<German>Aktiver Rally Point bei %1 (Planquadrat %2) - %3 m %4 (%5°)</German>
+<Spanish>Punto de reunión activo cerca de %1 (Cuadrícula %2) - %3 m %4 (%5°)</Spanish>
+<Portuguese>Ponto de encontro ativo perto de %1 (Grade %2) - %3 m %4 (%5°)</Portuguese>
+<French>Point de ralliement actif près de %1 (Grille %2) - %3 m %4 (%5°)</French>
+<Russian>Активная точка сбора возле %1 (квадрат %2) — %3 м %4 (%5°)</Russian>
+<Italian>Punto di raduno attivo vicino a %1 (Griglia %2) - %3 m %4 (%5°)</Italian>
+<Czech>Aktivní shromaždiště u %1 (čtverec %2) - %3 m %4 (%5°)</Czech>
+<Polish>Aktywny punkt zbiórki w pobliżu %1 (kwadrat %2) - %3 m %4 (%5°)</Polish>
+<Hungarian>Aktív gyülekezési pont %1 közelében (rács: %2) - %3 m %4 (%5°)</Hungarian>
+<Chinesesimp>当前集结点位于 %1 附近（网格 %2）- %3米 %4（%5°）</Chinesesimp>
+<Chinese>目前集結點位於 %1 附近（網格 %2）- %3公尺 %4（%5°）</Chinese>
+<Japanese>%1 付近（グリッド %2）に有効な集合地点があります - %3m %4（%5°）</Japanese>
+<Korean>%1 인근(격자 %2)에 활성 집결 지점이 있습니다 - %3m %4 (%5°)</Korean>
+<Original>Active Rally Point near %1 (Grid %2) - %3m %4 (%5°)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2178">
+<English>Active Rally Point at Grid %1 - %2m %3 (%4°)</English>
+<German>Aktiver Rally Point bei Planquadrat %1 - %2 m %3 (%4°)</German>
+<Spanish>Punto de reunión activo en la cuadrícula %1 - %2 m %3 (%4°)</Spanish>
+<Portuguese>Ponto de encontro ativo na grade %1 - %2 m %3 (%4°)</Portuguese>
+<French>Point de ralliement actif en grille %1 - %2 m %3 (%4°)</French>
+<Russian>Активная точка сбора в квадрате %1 — %2 м %3 (%4°)</Russian>
+<Italian>Punto di raduno attivo nella griglia %1 - %2 m %3 (%4°)</Italian>
+<Czech>Aktivní shromaždiště ve čtverci %1 - %2 m %3 (%4°)</Czech>
+<Polish>Aktywny punkt zbiórki w kwadracie %1 - %2 m %3 (%4°)</Polish>
+<Hungarian>Aktív gyülekezési pont (rács: %1) - %2 m %3 (%4°)</Hungarian>
+<Chinesesimp>当前集结点位于网格 %1 - %2米 %3（%4°）</Chinesesimp>
+<Chinese>目前集結點位於網格 %1 - %2公尺 %3（%4°）</Chinese>
+<Japanese>グリッド %1 に有効な集合地点があります - %2m %3（%4°）</Japanese>
+<Korean>격자 %1에 활성 집결 지점이 있습니다 - %2m %3 (%4°)</Korean>
+<Original>Active Rally Point at Grid %1 - %2m %3 (%4°)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2179">
+<English>Air Traffic Control Radar (ATC)</English>
+<German>Flugradar (ATC-Tower)</German>
+<Spanish>Radar de control de tráfico aéreo (ATC)</Spanish>
+<Portuguese>Radar de controle de tráfego aéreo (ATC)</Portuguese>
+<French>Radar de contrôle aérien (ATC)</French>
+<Russian>Радар управления воздушным движением (УВД)</Russian>
+<Italian>Radar di controllo del traffico aereo (ATC)</Italian>
+<Czech>Radar řízení letového provozu (ATC)</Czech>
+<Polish>Radar kontroli ruchu lotniczego (ATC)</Polish>
+<Hungarian>Légiforgalmi irányító radar (ATC)</Hungarian>
+<Chinesesimp>空中交通管制雷达 (ATC)</Chinesesimp>
+<Chinese>空中交通管制雷達 (ATC)</Chinese>
+<Japanese>航空管制レーダー (ATC)</Japanese>
+<Korean>항공 교통 관제 레이더 (ATC)</Korean>
+<Original>Air Traffic Control Radar (ATC)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2180">
+<English>Open Air Traffic Radar (ATC)</English>
+<German>Flugradar öffnen (ATC)</German>
+<Spanish>Abrir radar aéreo (ATC)</Spanish>
+<Portuguese>Abrir radar aéreo (ATC)</Portuguese>
+<French>Ouvrir le radar aérien (ATC)</French>
+<Russian>Открыть радар УВД (ATC)</Russian>
+<Italian>Apri radar aereo (ATC)</Italian>
+<Czech>Otevřít letový radar (ATC)</Czech>
+<Polish>Otwórz radar lotniczy (ATC)</Polish>
+<Hungarian>Légiforgalmi radar megnyitása (ATC)</Hungarian>
+<Chinesesimp>打开空管雷达 (ATC)</Chinesesimp>
+<Chinese>開啟空管雷達 (ATC)</Chinese>
+<Japanese>航空管制レーダーを開く (ATC)</Japanese>
+<Korean>항공 관제 레이더 열기 (ATC)</Korean>
+<Original>Open Air Traffic Radar (ATC)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2181">
+<English>ATC FLIGHT RADAR</English>
+<German>ATC FLUGRADAR</German>
+<Spanish>RADAR DE VUELO ATC</Spanish>
+<Portuguese>RADAR DE VOO ATC</Portuguese>
+<French>RADAR DE VOL ATC</French>
+<Russian>АВИАЦИОННЫЙ РАДАР УВД</Russian>
+<Italian>RADAR DI VOLO ATC</Italian>
+<Czech>LETOVÝ RADAR ATC</Czech>
+<Polish>RADAR LOTNICZY ATC</Polish>
+<Hungarian>ATC REPÜLÉSI RADAR</Hungarian>
+<Chinesesimp>ATC 飞行雷达</Chinesesimp>
+<Chinese>ATC 飛行雷達</Chinese>
+<Japanese>ATC 航空レーダー</Japanese>
+<Korean>ATC 비행 레이더</Korean>
+<Original>ATC FLIGHT RADAR</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2182">
+<English>ATC ACTIVE: %1</English>
+<German>ATC AKTIV: %1</German>
+<Spanish>ATC ACTIVO: %1</Spanish>
+<Portuguese>ATC ATIVO: %1</Portuguese>
+<French>ATC ACTIF : %1</French>
+<Russian>УВД АКТИВНО: %1</Russian>
+<Italian>ATC ATTIVO: %1</Italian>
+<Czech>ATC AKTIVNÍ: %1</Czech>
+<Polish>ATC AKTYWNE: %1</Polish>
+<Hungarian>ATC AKTÍV: %1</Hungarian>
+<Chinesesimp>空管在线: %1</Chinesesimp>
+<Chinese>空管線上: %1</Chinese>
+<Japanese>ATC 稼働中: %1</Japanese>
+<Korean>ATC 활성: %1</Korean>
+<Original>ATC ACTIVE: %1</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2183">
+<English>ATC SEAT FREE</English>
+<German>ATC-PLATZ FREI</German>
+<Spanish>PUESTO ATC LIBRE</Spanish>
+<Portuguese>POSTO ATC LIVRE</Portuguese>
+<French>POSTE ATC LIBRE</French>
+<Russian>ПОСТ УВД СВОБОДЕН</Russian>
+<Italian>POSTO ATC LIBERO</Italian>
+<Czech>MÍSTO ATC VOLNÉ</Czech>
+<Polish>STANOWISKO ATC WOLNE</Polish>
+<Hungarian>ATC HELY SZABAD</Hungarian>
+<Chinesesimp>空管席位空闲</Chinesesimp>
+<Chinese>空管席位空閒</Chinese>
+<Japanese>ATC 席空き</Japanese>
+<Korean>ATC 좌석 비어 있음</Korean>
+<Original>ATC SEAT FREE</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2184">
+<English>VIEW ONLY (ATC: %1)</English>
+<German>NUR ANSICHT (Lotse: %1)</German>
+<Spanish>SOLO VISTA (ATC: %1)</Spanish>
+<Portuguese>SOMENTE VISUALIZAÇÃO (ATC: %1)</Portuguese>
+<French>LECTURE SEULE (ATC : %1)</French>
+<Russian>ТОЛЬКО ПРОСМОТР (УВД: %1)</Russian>
+<Italian>SOLO VISTA (ATC: %1)</Italian>
+<Czech>POUZE NÁHLED (ATC: %1)</Czech>
+<Polish>TYLKO PODGLĄD (ATC: %1)</Polish>
+<Hungarian>CSAK MEGTEKINTÉS (ATC: %1)</Hungarian>
+<Chinesesimp>仅观看模式 (空管: %1)</Chinesesimp>
+<Chinese>僅觀看模式 (空管: %1)</Chinese>
+<Japanese>閲覧のみ (管制: %1)</Japanese>
+<Korean>보기 전용 (관제: %1)</Korean>
+<Original>VIEW ONLY (ATC: %1)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2185">
+<English>ACTIVE AIRCRAFT</English>
+<German>AKTIVE LUFTFAHRZEUGE</German>
+<Spanish>AERONAVES ACTIVAS</Spanish>
+<Portuguese>AERONAVES ATIVAS</Portuguese>
+<French>AÉRONEFS ACTIFS</French>
+<Russian>АКТИВНАЯ АВИАЦИЯ</Russian>
+<Italian>VELIVOLI ATTIVI</Italian>
+<Czech>AKTIVNÍ LETOUNY</Czech>
+<Polish>AKTYWNE STATKI POWIETRZNE</Polish>
+<Hungarian>AKTÍV LÉGIJÁRMŰVEK</Hungarian>
+<Chinesesimp>活跃航空器</Chinesesimp>
+<Chinese>活躍航空器</Chinese>
+<Japanese>稼働中の航空機</Japanese>
+<Korean>활동 중인 항공기</Korean>
+<Original>ACTIVE AIRCRAFT</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2186">
+<English>TELEMETRY</English>
+<German>TELEMETRIE</German>
+<Spanish>TELEMETRÍA</Spanish>
+<Portuguese>TELEMETRIA</Portuguese>
+<French>TÉLÉMÉTRIE</French>
+<Russian>ТЕЛЕМЕТРИЯ</Russian>
+<Italian>TELEMETRIA</Italian>
+<Czech>TELEMETRIE</Czech>
+<Polish>TELEMETRIA</Polish>
+<Hungarian>TELEMETRIA</Hungarian>
+<Chinesesimp>遥测数据</Chinesesimp>
+<Chinese>遙測數據</Chinese>
+<Japanese>テレメトリ</Japanese>
+<Korean>원격 측정</Korean>
+<Original>TELEMETRY</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2187">
+<English>TAKEOFF &amp; LANDING CLEARANCES</English>
+<German>START- &amp; LANDEFREIGABEN</German>
+<Spanish>PERMISOS DE DESPEGUE Y ATERRIZAJE</Spanish>
+<Portuguese>AUTORIZAÇÕES DE DECOLAGEM E POUSO</Portuguese>
+<French>AUTORISATIONS DÉCOLLAGE / ATTERRISSAGE</French>
+<Russian>РАЗРЕШЕНИЯ НА ВЗЛЁТ И ПОСАДКУ</Russian>
+<Italian>AUTORIZZAZIONI DECOLLO E ATTERRAGGIO</Italian>
+<Czech>POVOLENÍ KE VZLETU A PŘISTÁNÍ</Czech>
+<Polish>ZGODY NA START I LĄDOWANIE</Polish>
+<Hungarian>FELSZÁLLÁSI ÉS LESZÁLLÁSI ENGEDÉLYEK</Hungarian>
+<Chinesesimp>起降许可</Chinesesimp>
+<Chinese>起降許可</Chinese>
+<Japanese>離着陸許可</Japanese>
+<Korean>이착륙 허가</Korean>
+<Original>TAKEOFF &amp; LANDING CLEARANCES</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2188">
+<English>TARGET ASSIGNMENT &amp; ADVISORY</English>
+<German>ZIELZUWEISUNG &amp; RUNDSPRUCH</German>
+<Spanish>ASIGNACIÓN DE OBJETIVOS Y AVISOS</Spanish>
+<Portuguese>ATRIBUIÇÃO DE ALVOS E AVISOS</Portuguese>
+<French>ASSIGNATION DE CIBLE ET AVIS</French>
+<Russian>ЦЕЛЕУКАЗАНИЕ И ОПОВЕЩЕНИЕ</Russian>
+<Italian>ASSEGNAZIONE BERSAGLI E AVVISI</Italian>
+<Czech>PŘIDĚLENÍ CÍLŮ A HLÁŠENÍ</Czech>
+<Polish>PRZYDZIELANIE CELÓW I KOMUNIKATY</Polish>
+<Hungarian>CÉLKIJELÖLÉS ÉS KÖZLEMÉNYEK</Hungarian>
+<Chinesesimp>目标指派与通告</Chinesesimp>
+<Chinese>目標指派與通告</Chinese>
+<Japanese>目標指定・通達</Japanese>
+<Korean>목표 지정 및 안내</Korean>
+<Original>TARGET ASSIGNMENT &amp; ADVISORY</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2189">
+<English>CLEAR TAKEOFF</English>
+<German>STARTFREIGABE</German>
+<Spanish>AUTORIZAR DESPEGUE</Spanish>
+<Portuguese>LIBERAR DECOLAGEM</Portuguese>
+<French>AUTORISER DÉCOLLAGE</French>
+<Russian>РАЗРЕШИТЬ ВЗЛЁТ</Russian>
+<Italian>AUTORIZZA DECOLLO</Italian>
+<Czech>POVOLIT VZLET</Czech>
+<Polish>ZEZWÓL NA START</Polish>
+<Hungarian>FELSZÁLLÁS ENGEDÉLY</Hungarian>
+<Chinesesimp>准许起飞</Chinesesimp>
+<Chinese>准許起飛</Chinese>
+<Japanese>離陸許可</Japanese>
+<Korean>이륙 허가</Korean>
+<Original>CLEAR TAKEOFF</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2190">
+<English>CLEAR LANDING</English>
+<German>LANDEFREIGABE</German>
+<Spanish>AUTORIZAR ATERRIZAJE</Spanish>
+<Portuguese>LIBERAR POUSO</Portuguese>
+<French>AUTORISER ATTERRISSAGE</French>
+<Russian>РАЗРЕШИТЬ ПОСАДКУ</Russian>
+<Italian>AUTORIZZA ATTERRAGGIO</Italian>
+<Czech>POVOLIT PŘISTÁNÍ</Czech>
+<Polish>ZEZWÓL NA LĄDOWANIE</Polish>
+<Hungarian>LESZÁLLÁS ENGEDÉLY</Hungarian>
+<Chinesesimp>准许降落</Chinesesimp>
+<Chinese>准許降落</Chinese>
+<Japanese>着陸許可</Japanese>
+<Korean>착륙 허가</Korean>
+<Original>CLEAR LANDING</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2191">
+<English>HOLD / ORBIT</English>
+<German>WARTEN / KREISEN</German>
+<Spanish>ESPERAR / ORBITAR</Spanish>
+<Portuguese>AGUARDAR / ORBITAR</Portuguese>
+<French>ATTENTE / ORBITE</French>
+<Russian>ОЖИДАНИЕ / КРУГ</Russian>
+<Italian>ATTESA / ORBITA</Italian>
+<Czech>ČEKAT / KROUŽIT</Czech>
+<Polish>CZEKAJ / KRĄŻ</Polish>
+<Hungarian>VÁRAKOZÁS / KÖRÖZÉS</Hungarian>
+<Chinesesimp>等待 / 盘旋</Chinesesimp>
+<Chinese>等待 / 盤旋</Chinese>
+<Japanese>待機 / 旋回</Japanese>
+<Korean>대기 / 선회</Korean>
+<Original>HOLD / ORBIT</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2192">
+<English>GO AROUND</English>
+<German>DURCHSTARTEN</German>
+<Spanish>MOTOR Y AL AIRE</Spanish>
+<Portuguese>ARREMETER</Portuguese>
+<French>REMISE DES GAZ</French>
+<Russian>УХОД НА 2-Й КРУГ</Russian>
+<Italian>RIATTACCATA</Italian>
+<Czech>OPAKOVAT OKRUH</Czech>
+<Polish>ODEJDŹ NA DRUGI KRĄG</Polish>
+<Hungarian>ÁTSTARTOLÁS</Hungarian>
+<Chinesesimp>复飞 / 中止</Chinesesimp>
+<Chinese>重飛 / 中止</Chinese>
+<Japanese>着陸復行</Japanese>
+<Korean>복행 / 중단</Korean>
+<Original>GO AROUND</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2193">
+<English>ASSIGN ON RADAR</English>
+<German>ZIEL AUF RADAR</German>
+<Spanish>ASIGNAR EN RADAR</Spanish>
+<Portuguese>DESIGNAR NO RADAR</Portuguese>
+<French>CIBLER SUR RADAR</French>
+<Russian>ЦЕЛЬ НА РАДАРЕ</Russian>
+<Italian>ASSEGNA SU RADAR</Italian>
+<Czech>URČIT NA RADARU</Czech>
+<Polish>WYZNACZ NA RADARZE</Polish>
+<Hungarian>CÉL A RADARON</Hungarian>
+<Chinesesimp>在雷达上指派目标</Chinesesimp>
+<Chinese>在雷達上指派目標</Chinese>
+<Japanese>レーダーで目標指定</Japanese>
+<Korean>레이더에서 목표 지정</Korean>
+<Original>ASSIGN ON RADAR</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2194">
+<English>CLEAR ORDER</English>
+<German>AUFTRAG LÖSCHEN</German>
+<Spanish>BORRAR ORDEN</Spanish>
+<Portuguese>LIMPAR ORDEM</Portuguese>
+<French>EFFACER ORDRE</French>
+<Russian>СНЯТЬ ПРИКАЗ</Russian>
+<Italian>CANCELLA ORDINE</Italian>
+<Czech>ZRUŠIT ROZKAZ</Czech>
+<Polish>USUŃ ROZKAZ</Polish>
+<Hungarian>PARANCS TÖRLÉSE</Hungarian>
+<Chinesesimp>清除指令</Chinesesimp>
+<Chinese>清除指令</Chinese>
+<Japanese>指示を解除</Japanese>
+<Korean>명령 취소</Korean>
+<Original>CLEAR ORDER</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2195">
+<English>BROADCAST</English>
+<German>RUNDSPRUCH</German>
+<Spanish>DIFUNDIR</Spanish>
+<Portuguese>TRANSMITIR</Portuguese>
+<French>DIFFUSER</French>
+<Russian>ВСЕМ БОРТАМ</Russian>
+<Italian>TRASMETTI</Italian>
+<Czech>VŠEM LETOUNŮM</Czech>
+<Polish>KOMUNIKAT</Polish>
+<Hungarian>KÖZLEMÉNY</Hungarian>
+<Chinesesimp>全频广播</Chinesesimp>
+<Chinese>全頻廣播</Chinese>
+<Japanese>全機通達</Japanese>
+<Korean>전체 방송</Korean>
+<Original>BROADCAST</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2196">
+<English>Hostile Air</English>
+<German>Feindluft</German>
+<Spanish>Aire hostil</Spanish>
+<Portuguese>Aéreo hostil</Portuguese>
+<French>Air hostile</French>
+<Russian>Воздух врага</Russian>
+<Italian>Aerei ostili</Italian>
+<Czech>Nepřátelský vzduch</Czech>
+<Polish>Wrogie lotnictwo</Polish>
+<Hungarian>Ellenséges légi</Hungarian>
+<Chinesesimp>敌方空中</Chinesesimp>
+<Chinese>敵方空中</Chinese>
+<Japanese>敵航空機</Japanese>
+<Korean>적 항공기</Korean>
+<Original>Hostile Air</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2197">
+<English>Ground / MT</English>
+<German>Boden / MT</German>
+<Spanish>Tierra / MT</Spanish>
+<Portuguese>Solo / MT</Portuguese>
+<French>Sol / MT</French>
+<Russian>Земля / ГЦ</Russian>
+<Italian>Terra / MT</Italian>
+<Czech>Země / MT</Czech>
+<Polish>Ziemia / MT</Polish>
+<Hungarian>Földi / MT</Hungarian>
+<Chinesesimp>地面 / 主目标</Chinesesimp>
+<Chinese>地面 / 主目標</Chinese>
+<Japanese>地上 / 主目標</Japanese>
+<Korean>지상 / 주 목표</Korean>
+<Original>Ground / MT</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2198">
+<English>Runway</English>
+<German>Runway</German>
+<Spanish>Pista</Spanish>
+<Portuguese>Pista</Portuguese>
+<French>Piste</French>
+<Russian>ВПП</Russian>
+<Italian>Pista</Italian>
+<Czech>Dráha</Czech>
+<Polish>Pas startowy</Polish>
+<Hungarian>Futópálya</Hungarian>
+<Chinesesimp>跑道</Chinesesimp>
+<Chinese>跑道</Chinese>
+<Japanese>滑走路</Japanese>
+<Korean>활주로</Korean>
+<Original>Runway</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2199">
+<English>Tags</English>
+<German>Datenblöcke</German>
+<Spanish>Etiquetas</Spanish>
+<Portuguese>Etiquetas</Portuguese>
+<French>Étiquettes</French>
+<Russian>Метки</Russian>
+<Italian>Etichette</Italian>
+<Czech>Popisky</Czech>
+<Polish>Etykiety</Polish>
+<Hungarian>Címkék</Hungarian>
+<Chinesesimp>数据标牌</Chinesesimp>
+<Chinese>數據標牌</Chinese>
+<Japanese>データタグ</Japanese>
+<Korean>데이터 태그</Korean>
+<Original>Tags</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2200">
+<English>RWY: CLEAR</English>
+<German>BAHN: FREI</German>
+<Spanish>PISTA: LIBRE</Spanish>
+<Portuguese>PISTA: LIVRE</Portuguese>
+<French>PISTE : LIBRE</French>
+<Russian>ВПП: СВОБОДНА</Russian>
+<Italian>PISTA: LIBERA</Italian>
+<Czech>DRÁHA: VOLNÁ</Czech>
+<Polish>PAS: WOLNY</Polish>
+<Hungarian>PÁLYA: SZABAD</Hungarian>
+<Chinesesimp>跑道: 空闲</Chinesesimp>
+<Chinese>跑道: 空閒</Chinese>
+<Japanese>滑走路: 異常なし</Japanese>
+<Korean>활주로: 비어 있음</Korean>
+<Original>RWY: CLEAR</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2201">
+<English>RWY: OCCUPIED!</English>
+<German>BAHN: BELEGT!</German>
+<Spanish>PISTA: ¡OCUPADA!</Spanish>
+<Portuguese>PISTA: OCUPADA!</Portuguese>
+<French>PISTE : OCCUPÉE !</French>
+<Russian>ВПП: ЗАНЯТА!</Russian>
+<Italian>PISTA: OCCUPATA!</Italian>
+<Czech>DRÁHA: OBSAZENA!</Czech>
+<Polish>PAS: ZAJĘTY!</Polish>
+<Hungarian>PÁLYA: FOGLALT!</Hungarian>
+<Chinesesimp>跑道: 已占用!</Chinesesimp>
+<Chinese>跑道: 已佔用!</Chinese>
+<Japanese>滑走路: 使用中!</Japanese>
+<Korean>활주로: 사용 중!</Korean>
+<Original>RWY: OCCUPIED!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2202">
+<English>TARGET MODE: Click radar position or hostile air contact...</English>
+<German>ZIELMODUS: Position oder roten Luftkontakt auf Radar anklicken...</German>
+<Spanish>MODO OBJETIVO: Haz clic en una posición o contacto aéreo hostil...</Spanish>
+<Portuguese>MODO ALVO: Clique em uma posição ou contato aéreo hostil...</Portuguese>
+<French>MODE CIBLE : Cliquez sur une position ou un contact aérien hostile...</French>
+<Russian>РЕЖИМ ЦЕЛИ: Нажмите на точку или вражескую воздушную цель...</Russian>
+<Italian>MODALITÀ BERSAGLIO: Clicca una posizione o un contatto aereo ostile...</Italian>
+<Czech>REŽIM CÍLE: Klikněte na pozici nebo nepřátelský vzdušný kontakt...</Czech>
+<Polish>TRYB CELU: Kliknij pozycję lub wrogi kontakt powietrzny...</Polish>
+<Hungarian>CÉL MÓD: Kattints egy pontra vagy ellenséges légi célra...</Hungarian>
+<Chinesesimp>目标模式：在雷达上点击位置或敌方空中目标...</Chinesesimp>
+<Chinese>目標模式：在雷達上點擊位置或敵方空中目標...</Chinese>
+<Japanese>目標指定モード：レーダー上の位置または敵航空機をクリック...</Japanese>
+<Korean>목표 모드: 레이더의 위치 또는 적 항공기를 클릭하세요...</Korean>
+<Original>TARGET MODE: Click radar position or hostile air contact...</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2203">
+<English>ATC: Request Takeoff Clearance</English>
+<German>ATC: Startfreigabe anfordern</German>
+<Spanish>ATC: Solicitar permiso de despegue</Spanish>
+<Portuguese>ATC: Solicitar autorização de decolagem</Portuguese>
+<French>ATC : Demander autorisation de décollage</French>
+<Russian>УВД: Запросить разрешение на взлёт</Russian>
+<Italian>ATC: Richiedi autorizzazione al decollo</Italian>
+<Czech>ATC: Požádat o povolení ke vzletu</Czech>
+<Polish>ATC: Poproś o zgodę na start</Polish>
+<Hungarian>ATC: Felszállási engedély kérése</Hungarian>
+<Chinesesimp>空管：请求起飞许可</Chinesesimp>
+<Chinese>空管：請求起飛許可</Chinese>
+<Japanese>ATC: 離陸許可を要請</Japanese>
+<Korean>ATC: 이륙 허가 요청</Korean>
+<Original>ATC: Request Takeoff Clearance</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2204">
+<English>ATC: Request Landing Clearance</English>
+<German>ATC: Landefreigabe anfordern</German>
+<Spanish>ATC: Solicitar permiso de aterrizaje</Spanish>
+<Portuguese>ATC: Solicitar autorização de pouso</Portuguese>
+<French>ATC : Demander autorisation d'atterrissage</French>
+<Russian>УВД: Запросить разрешение на посадку</Russian>
+<Italian>ATC: Richiedi autorizzazione all'atterraggio</Italian>
+<Czech>ATC: Požádat o povolení k přistání</Czech>
+<Polish>ATC: Poproś o zgodę na lądowanie</Polish>
+<Hungarian>ATC: Leszállási engedély kérése</Hungarian>
+<Chinesesimp>空管：请求降落许可</Chinesesimp>
+<Chinese>空管：請求降落許可</Chinese>
+<Japanese>ATC: 着陸許可を要請</Japanese>
+<Korean>ATC: 착륙 허가 요청</Korean>
+<Original>ATC: Request Landing Clearance</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2205">
+<English>ATC: Acknowledge / Clear Order</English>
+<German>ATC: Auftrag bestätigen / löschen</German>
+<Spanish>ATC: Confirmar / borrar orden</Spanish>
+<Portuguese>ATC: Confirmar / limpar ordem</Portuguese>
+<French>ATC : Confirmer / effacer l'ordre</French>
+<Russian>УВД: Подтвердить / снять приказ</Russian>
+<Italian>ATC: Conferma / cancella ordine</Italian>
+<Czech>ATC: Potvrdit / zrušit rozkaz</Czech>
+<Polish>ATC: Potwierdź / usuń rozkaz</Polish>
+<Hungarian>ATC: Parancs nyugtázása / törlése</Hungarian>
+<Chinesesimp>空管：确认 / 清除指令</Chinesesimp>
+<Chinese>空管：確認 / 清除指令</Chinese>
+<Japanese>ATC: 指示を確認・解除</Japanese>
+<Korean>ATC: 명령 확인 / 해제</Korean>
+<Original>ATC: Acknowledge / Clear Order</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2206">
+<English>[ATC %1] %2: CLEARED FOR TAKEOFF %3 (HDG %4°)</English>
+<German>[ATC %1] %2: STARTFREIGABE %3 ERTEILT (KURS %4°)</German>
+<Spanish>[ATC %1] %2: AUTORIZADO DESPEGUE %3 (RUMBO %4°)</Spanish>
+<Portuguese>[ATC %1] %2: DECOLAGEM AUTORIZADA %3 (PROA %4°)</Portuguese>
+<French>[ATC %1] %2 : AUTORISÉ DÉCOLLAGE %3 (CAP %4°)</French>
+<Russian>[УВД %1] %2: ВЗЛЁТ РАЗРЕШЁН %3 (КУРС %4°)</Russian>
+<Italian>[ATC %1] %2: AUTORIZZATO DECOLLO %3 (ROTTA %4°)</Italian>
+<Czech>[ATC %1] %2: VZLET POVOLEN %3 (KURZ %4°)</Czech>
+<Polish>[ATC %1] %2: ZGODA NA START %3 (KURS %4°)</Polish>
+<Hungarian>[ATC %1] %2: FELSZÁLLÁS ENGEDÉLYEZVE %3 (IRÁNY %4°)</Hungarian>
+<Chinesesimp>[空管 %1] %2: 准许起飞 %3 (航向 %4°)</Chinesesimp>
+<Chinese>[空管 %1] %2: 准許起飛 %3 (航向 %4°)</Chinese>
+<Japanese>[ATC %1] %2: 離陸許可 %3 (方位 %4°)</Japanese>
+<Korean>[ATC %1] %2: 이륙 허가 %3 (방위 %4°)</Korean>
+<Original>[ATC %1] %2: CLEARED FOR TAKEOFF %3 (HDG %4°)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2207">
+<English>[ATC %1] %2: CLEARED TO LAND %3 (HDG %4°)</English>
+<German>[ATC %1] %2: LANDEFREIGABE %3 ERTEILT (KURS %4°)</German>
+<Spanish>[ATC %1] %2: AUTORIZADO ATERRIZAJE %3 (RUMBO %4°)</Spanish>
+<Portuguese>[ATC %1] %2: POUSO AUTORIZADO %3 (PROA %4°)</Portuguese>
+<French>[ATC %1] %2 : AUTORISÉ ATTERRISSAGE %3 (CAP %4°)</French>
+<Russian>[УВД %1] %2: ПОСАДКА РАЗРЕШЕНА %3 (КУРС %4°)</Russian>
+<Italian>[ATC %1] %2: AUTORIZZATO ATTERRAGGIO %3 (ROTTA %4°)</Italian>
+<Czech>[ATC %1] %2: PŘISTÁNÍ POVOLENO %3 (KURZ %4°)</Czech>
+<Polish>[ATC %1] %2: ZGODA NA LĄDOWANIE %3 (KURS %4°)</Polish>
+<Hungarian>[ATC %1] %2: LESZÁLLÁS ENGEDÉLYEZVE %3 (IRÁNY %4°)</Hungarian>
+<Chinesesimp>[空管 %1] %2: 准许降落 %3 (航向 %4°)</Chinesesimp>
+<Chinese>[空管 %1] %2: 准許降落 %3 (航向 %4°)</Chinese>
+<Japanese>[ATC %1] %2: 着陸許可 %3 (方位 %4°)</Japanese>
+<Korean>[ATC %1] %2: 착륙 허가 %3 (방위 %4°)</Korean>
+<Original>[ATC %1] %2: CLEARED TO LAND %3 (HDG %4°)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2208">
+<English>[ATC %1] %2: HOLD POSITION / ORBIT %3</English>
+<German>[ATC %1] %2: POSITION HALTEN / WARTESCHLEIFE %3</German>
+<Spanish>[ATC %1] %2: MANTENGA POSICIÓN / ÓRBITA %3</Spanish>
+<Portuguese>[ATC %1] %2: MANTENHA POSIÇÃO / ÓRBITA %3</Portuguese>
+<French>[ATC %1] %2 : MAINTENEZ POSITION / ORBITE %3</French>
+<Russian>[УВД %1] %2: ОЖИДАНИЕ / ЗОНА ОЖИДАНИЯ %3</Russian>
+<Italian>[ATC %1] %2: MANTENERE POSIZIONE / ORBITA %3</Italian>
+<Czech>[ATC %1] %2: DRŽTE POZICI / VYČKÁVEJTE %3</Czech>
+<Polish>[ATC %1] %2: ZATRZYMAJ SIĘ / KRĄŻ %3</Polish>
+<Hungarian>[ATC %1] %2: POZÍCIÓ TARTÁSA / KÖRÖZÉS %3</Hungarian>
+<Chinesesimp>[空管 %1] %2: 原地待命 / 盘旋等待 %3</Chinesesimp>
+<Chinese>[空管 %1] %2: 原地待命 / 盤旋等待 %3</Chinese>
+<Japanese>[ATC %1] %2: 待機 / 旋回維持 %3</Japanese>
+<Korean>[ATC %1] %2: 위치 유지 / 선회 대기 %3</Korean>
+<Original>[ATC %1] %2: HOLD POSITION / ORBIT %3</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2209">
+<English>[ATC %1] %2: ABORT / GO AROUND! Runway or airspace obstructed!</English>
+<German>[ATC %1] %2: ABBRUCH / DURCHSTARTEN! Bahn oder Luftraum blockiert!</German>
+<Spanish>[ATC %1] %2: ¡ABORTAR / MOTOR Y AL AIRE! ¡Pista o espacio aéreo obstruido!</Spanish>
+<Portuguese>[ATC %1] %2: ABORTAR / ARREMETER! Pista ou espaço aéreo obstruído!</Portuguese>
+<French>[ATC %1] %2 : ANNULEZ / REMISE DES GAZ ! Piste ou espace aérien obstrué !</French>
+<Russian>[УВД %1] %2: ОТМЕНА / УХОД НА ВТОРОЙ КРУГ! Полоса или сектор заняты!</Russian>
+<Italian>[ATC %1] %2: INTERROMPERE / RIATTACCATA! Pista o spazio aereo ostruito!</Italian>
+<Czech>[ATC %1] %2: PŘERUŠIT / OPAKOVAT OKRUH! Dráha nebo prostor je blokován!</Czech>
+<Polish>[ATC %1] %2: PRZERWIJ / ODEJDŹ NA DRUGI KRĄG! Pas lub przestrzeń zablokowana!</Polish>
+<Hungarian>[ATC %1] %2: MEGSZAKÍTÁS / ÁTSTARTOLÁS! A pálya vagy a légtér foglalt!</Hungarian>
+<Chinesesimp>[空管 %1] %2: 中止 / 复飞！跑道或空域受阻！</Chinesesimp>
+<Chinese>[空管 %1] %2: 中止 / 重飛！跑道或空域受阻！</Chinese>
+<Japanese>[ATC %1] %2: 中止 / 着陸復行！滑走路または空域に障害あり！</Japanese>
+<Korean>[ATC %1] %2: 중단 / 복행! 활주로 또는 공역에 장애물 있음!</Korean>
+<Original>[ATC %1] %2: ABORT / GO AROUND! Runway or airspace obstructed!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2210">
+<English>[ATC %1] %2: TARGET ASSIGNED [%3] Grid %4 (%5 km, HDG %6°)</English>
+<German>[ATC %1] %2: ZIEL ZUGEWIESEN [%3] Planquadrat %4 (%5 km, Kurs %6°)</German>
+<Spanish>[ATC %1] %2: OBJETIVO ASIGNADO [%3] Cuadrícula %4 (%5 km, rumbo %6°)</Spanish>
+<Portuguese>[ATC %1] %2: ALVO DESIGNADO [%3] Grade %4 (%5 km, proa %6°)</Portuguese>
+<French>[ATC %1] %2 : CIBLE ASSIGNÉE [%3] Grille %4 (%5 km, cap %6°)</French>
+<Russian>[УВД %1] %2: ЦЕЛЬ НАЗНАЧЕНА [%3] Квадрат %4 (%5 км, курс %6°)</Russian>
+<Italian>[ATC %1] %2: BERSAGLIO ASSEGNATO [%3] Griglia %4 (%5 km, rotta %6°)</Italian>
+<Czech>[ATC %1] %2: CÍL PŘIDĚLEN [%3] Čtverec %4 (%5 km, kurz %6°)</Czech>
+<Polish>[ATC %1] %2: PRZYDZIELONO CEL [%3] Kwadrat %4 (%5 km, kurs %6°)</Polish>
+<Hungarian>[ATC %1] %2: CÉL KIJELÖLVE [%3] Rács %4 (%5 km, irány %6°)</Hungarian>
+<Chinesesimp>[空管 %1] %2: 已指派目标 [%3] 网格 %4 (%5 公里, 航向 %6°)</Chinesesimp>
+<Chinese>[空管 %1] %2: 已指派目標 [%3] 網格 %4 (%5 公里, 航向 %6°)</Chinese>
+<Japanese>[ATC %1] %2: 目標指定 [%3] グリッド %4 (%5 km, 方位 %6°)</Japanese>
+<Korean>[ATC %1] %2: 목표 지정됨 [%3] 격자 %4 (%5 km, 방위 %6°)</Korean>
+<Original>[ATC %1] %2: TARGET ASSIGNED [%3] Grid %4 (%5 km, HDG %6°)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2211">
+<English>[ATC %1] %2: ATC order cleared.</English>
+<German>[ATC %1] %2: ATC-Auftrag aufgehoben.</German>
+<Spanish>[ATC %1] %2: Orden ATC cancelada.</Spanish>
+<Portuguese>[ATC %1] %2: Ordem ATC cancelada.</Portuguese>
+<French>[ATC %1] %2 : Ordre ATC annulé.</French>
+<Russian>[УВД %1] %2: Приказ УВД снят.</Russian>
+<Italian>[ATC %1] %2: Ordine ATC annullato.</Italian>
+<Czech>[ATC %1] %2: Rozkaz ATC zrušen.</Czech>
+<Polish>[ATC %1] %2: Rozkaz ATC anulowany.</Polish>
+<Hungarian>[ATC %1] %2: ATC parancs törölve.</Hungarian>
+<Chinesesimp>[空管 %1] %2: 空管指令已取消。</Chinesesimp>
+<Chinese>[空管 %1] %2: 空管指令已取消。</Chinese>
+<Japanese>[ATC %1] %2: ATC 指示が解除されました。</Japanese>
+<Korean>[ATC %1] %2: ATC 명령이 해제되었습니다.</Korean>
+<Original>[ATC %1] %2: ATC order cleared.</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2212">
+<English>[ATC %1] ALL AIRCRAFT: %2</English>
+<German>[ATC %1] AN ALLE LUFTFAHRZEUGE: %2</German>
+<Spanish>[ATC %1] TODAS LAS AERONAVES: %2</Spanish>
+<Portuguese>[ATC %1] TODAS AS AERONAVES: %2</Portuguese>
+<French>[ATC %1] TOUS LES AÉRONEFS : %2</French>
+<Russian>[УВД %1] ВСЕМ БОРТАМ: %2</Russian>
+<Italian>[ATC %1] TUTTI I VELIVOLI: %2</Italian>
+<Czech>[ATC %1] VŠEM LETOUNŮM: %2</Czech>
+<Polish>[ATC %1] WSZYSTKIE STATKI POWIETRZNE: %2</Polish>
+<Hungarian>[ATC %1] MINDEN LÉGIJÁRMŰNEK: %2</Hungarian>
+<Chinesesimp>[空管 %1] 通告所有航空器: %2</Chinesesimp>
+<Chinese>[空管 %1] 通告所有航空器: %2</Chinese>
+<Japanese>[ATC %1] 全航空機へ: %2</Japanese>
+<Korean>[ATC %1] 모든 항공기에 알림: %2</Korean>
+<Original>[ATC %1] ALL AIRCRAFT: %2</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2213">
+<English>ATC request sent to Tower (%1).</English>
+<German>Anfrage an den Tower gesendet (%1).</German>
+<Spanish>Solicitud ATC enviada a la torre (%1).</Spanish>
+<Portuguese>Solicitação ATC enviada à torre (%1).</Portuguese>
+<French>Demande ATC envoyée à la tour (%1).</French>
+<Russian>Запрос УВД отправлен на вышку (%1).</Russian>
+<Italian>Richiesta ATC inviata alla torre (%1).</Italian>
+<Czech>Požadavek ATC odeslán na věž (%1).</Czech>
+<Polish>Prośba ATC wysłana do wieży (%1).</Polish>
+<Hungarian>ATC kérés elküldve a toronynak (%1).</Hungarian>
+<Chinesesimp>空管请求已发送至塔台 (%1)。</Chinesesimp>
+<Chinese>空管請求已傳送至塔台 (%1)。</Chinese>
+<Japanese>管制塔へ要請を送信しました (%1)。</Japanese>
+<Korean>관제탑에 요청을 전송했습니다 (%1).</Korean>
+<Original>ATC request sent to Tower (%1).</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2214">
+<English>ATC REQUEST: %1 (%2) requests %3!</English>
+<German>ATC-ANFRAGE: %1 (%2) fordert %3 an!</German>
+<Spanish>SOLICITUD ATC: ¡%1 (%2) solicita %3!</Spanish>
+<Portuguese>SOLICITAÇÃO ATC: %1 (%2) solicita %3!</Portuguese>
+<French>DEMANDE ATC : %1 (%2) demande %3 !</French>
+<Russian>ЗАПРОС УВД: %1 (%2) запрашивает %3!</Russian>
+<Italian>RICHIESTA ATC: %1 (%2) richiede %3!</Italian>
+<Czech>POŽADAVEK ATC: %1 (%2) žádá o %3!</Czech>
+<Polish>PROŚBA ATC: %1 (%2) prosi o %3!</Polish>
+<Hungarian>ATC KÉRÉS: %1 (%2) %3 engedélyt kér!</Hungarian>
+<Chinesesimp>空管请求：%1 (%2) 请求 %3！</Chinesesimp>
+<Chinese>空管請求：%1 (%2) 請求 %3！</Chinese>
+<Japanese>ATC 要請: %1 (%2) が %3 を要請！</Japanese>
+<Korean>ATC 요청: %1 (%2)이(가) %3을(를) 요청했습니다!</Korean>
+<Original>ATC REQUEST: %1 (%2) requests %3!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2215">
+<English>WARNING: Runway is currently OCCUPIED! Clearance was still sent.</English>
+<German>WARNUNG: Start-/Landebahn ist aktuell BELEGT! Freigabe wurde dennoch gesendet.</German>
+<Spanish>ADVERTENCIA: ¡La pista está OCUPADA! El permiso se envió igualmente.</Spanish>
+<Portuguese>AVISO: A pista está OCUPADA! A autorização foi enviada mesmo assim.</Portuguese>
+<French>ATTENTION : La piste est OCCUPÉE ! L'autorisation a tout de même été envoyée.</French>
+<Russian>ВНИМАНИЕ: ВПП сейчас ЗАНЯТА! Разрешение всё равно отправлено.</Russian>
+<Italian>ATTENZIONE: La pista è OCCUPATA! L'autorizzazione è stata comunque inviata.</Italian>
+<Czech>VAROVÁNÍ: Dráha je momentálně OBSAZENA! Povolení bylo přesto odesláno.</Czech>
+<Polish>OSTRZEŻENIE: Pas jest obecnie ZAJĘTY! Zgoda została mimo to wysłana.</Polish>
+<Hungarian>FIGYELEM: A futópálya jelenleg FOGLALT! Az engedély ennek ellenére elküldve.</Hungarian>
+<Chinesesimp>警告：跑道当前被占用！许可仍已发送。</Chinesesimp>
+<Chinese>警告：跑道目前被佔用！許可仍已傳送。</Chinese>
+<Japanese>警告：滑走路は現在使用中です！許可は送信されました。</Japanese>
+<Korean>경고: 활주로가 현재 사용 중입니다! 허가는 그대로 전송되었습니다.</Korean>
+<Original>WARNING: Runway is currently OCCUPIED! Clearance was still sent.</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2216">
+<English>ATC Radar</English>
+<German>ATC Flugradar</German>
+<Spanish>Radar ATC</Spanish>
+<Portuguese>Radar ATC</Portuguese>
+<French>Radar ATC</French>
+<Russian>Радар УВД</Russian>
+<Italian>Radar ATC</Italian>
+<Czech>Radar ATC</Czech>
+<Polish>Radar ATC</Polish>
+<Hungarian>ATC Radar</Hungarian>
+<Chinesesimp>空管雷达</Chinesesimp>
+<Chinese>空管雷達</Chinese>
+<Japanese>ATC レーダー</Japanese>
+<Korean>ATC 레이더</Korean>
+<Original>ATC Radar</Original>
 </Key>
 </Container>
 </Package>

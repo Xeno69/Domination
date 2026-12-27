@@ -8,21 +8,36 @@ class D_ArtilleryDialog2 {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
 		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1242);
+		class TargetsFrame: D_RscFrame {
+			x = 0.008; y = 0.052;
+			w = 0.484; h = 0.840;
+		};
+		class MapFrame: D_RscFrame {
+			x = 0.502; y = 0.052;
+			w = 0.490; h = 0.494;
+		};
+		class InfoCard: D_RscCardBG {
+			x = 0.502; y = 0.556;
+			w = 0.490; h = 0.384;
+		};
+		class InfoFrame: D_RscFrame {
+			x = 0.502; y = 0.556;
+			w = 0.490; h = 0.384;
+		};
 	};
 	class controls {
-		class Targets: RscListBox {
+		class Targets: D_RscListBox {
 			idc = 1000;
-			x = 0;
-			y = 0.043;
-			w = 0.499;
-			h = 0.85;
+			x = 0.008;
+			y = 0.052;
+			w = 0.484;
+			h = 0.840;
 			sizeEx = "2 * ((((safezoneW / safezoneH) min 1.2) / 1.2) / 25)";
 			onLBSelChanged = "_this call d_fnc_artmselchanged";
 		};
-		class RefreshTargetsButton: RscButton {
+		class RefreshTargetsButton: D_RscButton {
 			idc = 1010;
 			style = 2;
-			colorBackgroundActive[] = {1,1,1,0.1};
 			text = "$STR_DOM_MISSIONSTRING_1530";
 			action = "closeDialog 0;createDialog 'D_ArtilleryDialog2'";
 			x = 0.1; y = 0.902; w = 0.3;
@@ -30,47 +45,47 @@ class D_ArtilleryDialog2 {
 		class Map: D_RscMapControl {
 			idc = 1001;
 			colorBackground[] = {0.9, 0.9, 0.9, 0.9};
-			x = 0.5; y = 0.044;
-			w = 0.498; h = 0.5;
+			x = 0.502; y = 0.052;
+			w = 0.490; h = 0.494;
 			showCountourInterval = false;
 		};
-		class ArtyFireButton: RefreshTargetsButton {
+		class ArtyFireButton: D_RscButtonDanger {
 			idc = 1002;
-			colorBackgroundActive[] = {1,1,1,0.1};
+			style = 2;
 			text = "$STR_DOM_MISSIONSTRING_1244";
 			action = "call d_fnc_FireArty; closeDialog 0";
-			x = 0.6; y = 0.85;
+			x = 0.6; y = 0.85; w = 0.3;
 		};
-		class ReqFromTxt: RscText {
+		class ReqFromTxt: D_RscLabel {
 			idc = -1;
-			x = 0.55; y = 0.55;
-			w = 0.3; h = 0.1;
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
+			x = 0.53; y = 0.56;
+			w = 0.22; h = 0.09;
 			sizeEx = 0.032;
 			text = "$STR_DOM_MISSIONSTRING_1526";
 		};
-		class ReqFromNameTxt: ReqFromTxt {
+		class ReqFromNameTxt: D_RscValue {
 			idc = 2000;
-			x = 0.73;
+			x = 0.73; y = 0.56;
+			w = 0.25; h = 0.09;
+			sizeEx = 0.032;
 			text = "";
 		};
 		class ReqTypeTxt: ReqFromTxt {
-			y = 0.6;
+			y = 0.62;
 			text = "$STR_DOM_MISSIONSTRING_1527";
 		};
-		class ReqTypeSelTxt: ReqTypeTxt {
+		class ReqTypeSelTxt: ReqFromNameTxt {
 			idc = 2001;
-			x = 0.73;
+			y = 0.62;
 			text = "";
 		};
 		class ReqSalvosTxt: ReqFromTxt {
-			y = 0.65;
+			y = 0.68;
 			text = "$STR_DOM_MISSIONSTRING_1528";
 		};
-		class ReqNumSalvosTxt: ReqSalvosTxt {
+		class ReqNumSalvosTxt: ReqFromNameTxt {
 			idc = 2002;
-			x = 0.73;
+			y = 0.68;
 			text = "";
 		};
 		__CANCELCLOSEB(-1);

@@ -12,10 +12,12 @@ if (!isNil "d_eng_can_repfuel" && {!d_eng_can_repfuel}) then {
 };
 xr_death_pos = [];
 private _do_black = true;
+private _wasLeader = (player == leader (group player)) || {player getVariable ["xr_isleader", false]};
 if (player getVariable "xr_pluncon") then {
 	player call xr_fnc_CheckRespawn;
 } else {
 	player setVariable ["xr_pluncon", true, true];
+	["UNCON", player, _wasLeader] remoteExecCall ["d_fnc_handlegrpleader", 2];
 	if (xr_max_lives != -1) then {
 		private _lives = (player getVariable "xr_lives") - 1;
 		//__TRACE_1("lives left","_lives")

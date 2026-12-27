@@ -29,7 +29,7 @@ __TRACE_1("","_houseArray")
 private _created = false;
 private _cache = objNull;
 
-while {!_created} do {
+while {!_created && {_houseArray isNotEqualTo []}} do {
     private _idx = floor random count _houseArray;
 	__TRACE_2("","floor random count _houseArray","_idx")
 	private _house = _houseArray # _idx;
@@ -107,9 +107,10 @@ if (isNull _cache) exitWith {
 	d_sm_resolved = true;
 };
 
-private _num_mines = (floor (random 15)) max 10;
+private _num_mines = ((floor (random 15)) max 10) min (count _houseArray);
 
 for "_i" from 0 to (_num_mines - 1) do {
+	if (_houseArray isEqualTo []) exitWith {};
 	private _idx = floor random count _houseArray;
 	private _house = _houseArray # _idx;
 	if (!isNil "_house" && {!isNull _house}) then {
@@ -173,6 +174,11 @@ while {true} do {
 	};
 	sleep 5.123;
 	if (d_sm_resolved) exitWith {};
+};
+
+if (!isNull _cache) then {
+	_cache removeAllEventHandlers "killed";
+	_cache removeAllEventHandlers "handleDamage";
 };
 
 deleteMarker _cachemarker;

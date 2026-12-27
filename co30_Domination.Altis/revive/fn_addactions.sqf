@@ -5,6 +5,7 @@
 if (!hasInterface || {player == _this}) exitWith {};
 
 private _unit = _this;
+if (isNull _unit || {!alive _unit || {!(_unit getVariable ["xr_pluncon", false])}}) exitWith {};
 if (_unit getVariable ["xr_ReviveAction", -9999] == -9999) then {
 	private _id = [
 		/* 0 object */						_unit,

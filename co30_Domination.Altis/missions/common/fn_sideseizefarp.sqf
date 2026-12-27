@@ -39,21 +39,25 @@ while {!d_sm_farpseized && {!d_sm_resolved}} do {
 	sleep 2.5;
 };
 
-_flag setVariable ["d_farptaken", true, true];
-
 [_flag] remoteExecCall ["d_fnc_remactionssm", [0, -2] select isDedicated];
 remoteExecCall ["", _flag];
 
-d_retaken_farpspos pushBack _poss;
+if (!d_sm_resolved && {d_sm_farpseized}) then {
+	_flag setVariable ["d_farptaken", true, true];
 
-private _box = [_flag getVariable "d_farp_aboxmarker"] call d_fnc_aboxcreate;
-[_flag, _box] remoteExecCall ["d_fnc_ccreateboxfarp", [0, -2] select isDedicated];
-d_player_ammoboxes pushBack _box;
-publicVariable "d_player_ammoboxes";
+	d_retaken_farpspos pushBack _poss;
 
-private _ma = _flag getVariable "d_farp_marker";
-if (!isNil "_ma") then {
-	_ma setMarkerAlpha 1;
+	private _box = [_flag getVariable "d_farp_aboxmarker"] call d_fnc_aboxcreate;
+	[_flag, _box] remoteExecCall ["d_fnc_ccreateboxfarp", [0, -2] select isDedicated];
+	d_player_ammoboxes pushBack _box;
+	publicVariable "d_player_ammoboxes";
+
+	private _ma = _flag getVariable "d_farp_marker";
+	if (!isNil "_ma") then {
+		_ma setMarkerAlpha 1;
+	};
+
+	d_sm_winner = 2;
 };
 
 // 1243 - 1245
@@ -61,5 +65,4 @@ if (!isNil "_ma") then {
 d_sm_farpseized = nil;
 publicVariable "d_sm_farpseized";
 
-d_sm_winner = 2;
 d_sm_resolved = true;

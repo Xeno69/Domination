@@ -8,16 +8,27 @@ class D_AirDropDialog {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
 		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1228);
+		class MapFrame: D_RscFrame {
+			x = 0.02; y = 0.115;
+			w = 0.61; h = 0.80;
+		};
+		class DropsCard: D_RscCardBG {
+			x = 0.655; y = 0.115;
+			w = 0.335; h = 0.80;
+		};
+		class DropsFrame: D_RscFrame {
+			x = 0.655; y = 0.115;
+			w = 0.335; h = 0.80;
+		};
 	};
 	class controls {
 		__CANCELCLOSEB(-1);
-		class Drop3: RscButton {
+		class Drop3: D_RscButton {
 			idc = 11004;
 			style = 0;
-			colorBackgroundActive[] = {1,1,1,0.1};
 			text = "$STR_DOM_MISSIONSTRING_1230";
 			action = "d_x_drop_type = (d_X_Drop_Array select 2) select 1;closeDialog 0";
-			x = 0.68; y = 0.32; w = 0.3;
+			x = 0.675; y = 0.32; w = 0.295;
 		};
 		class Drop2: Drop3 {
 			idc = 11003;
@@ -61,16 +72,15 @@ class D_AirDropDialog {
 			action = "d_x_drop_type = (d_x_drop_array_custom_types select 4);closeDialog 0";
 			y = 0.62;
 		};
-		class DropMapText: RscText {
-			x = 0.02; y = 0.02;
-			w = 0.5; h = 0.1;
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
+		class DropMapText: D_RscLabel {
+			x = 0.02; y = 0.052;
+			w = 0.61; h = 0.055;
+			colorText[] = __D_TXT_MAIN;
 			text = "$STR_DOM_MISSIONSTRING_1234";
 		};
-		class DropText: DropMapText {
-			x = 0.68;
-			colorText[] = {1, 1, 1, 1};
+		class DropText: D_RscSectionHeader {
+			x = 0.675; y = 0.130;
+			w = 0.295; h = 0.045;
 			sizeEx = 0.03;
 			text = "$STR_DOM_MISSIONSTRING_1233";
 		};

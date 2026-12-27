@@ -51,6 +51,12 @@ if (d_bar_mhq_destroy == 0) then {
 if (!isNil "d_mt_mobile_hq_obj" && {alive d_mt_mobile_hq_obj}) then {
 	d_mt_mobile_hq_obj setVariable ["d_mt_done", true];
 };
+if (!isNil "d_mt_fortified_handle" && {!scriptDone d_mt_fortified_handle}) then {
+	terminate d_mt_fortified_handle;
+	d_mt_fortified_handle = nil;
+};
+d_mt_is_fortified = false;
+publicVariable "d_mt_is_fortified";
 d_mt_done = true;
 publicVariable "d_mt_done";
 
@@ -271,6 +277,9 @@ publicVariable "d_cur_tgt_building_positions_occupied";
 
 d_mt_tower_pos = [];
 publicVariable "d_mt_tower_pos";
+d_mt_tower_obj = objNull;
+d_mt_tower_orb_pos = [];
+publicVariable "d_mt_tower_orb_pos";
 
 sleep 0.245;
 

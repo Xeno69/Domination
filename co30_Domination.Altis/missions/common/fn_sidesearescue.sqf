@@ -6,13 +6,45 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_createarmor", false], ["_createinf", false]];
 
-private _raft_class = "C_Rubberboat";
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _raft_class = call {
+	if (d_vn && {isClass (configFile >> "CfgVehicles" >> "vn_o_boat_01_00")}) exitWith {"vn_o_boat_01_00"};
+	if (d_unsung && {isClass (configFile >> "CfgVehicles" >> "UNS_ASSAULT_BOAT_VC")}) exitWith {"UNS_ASSAULT_BOAT_VC"};
+	if (d_cup) exitWith {
+		if (isClass (configFile >> "CfgVehicles" >> "CUP_B_Zodiac_USMC")) exitWith {"CUP_B_Zodiac_USMC"};
+		if (isClass (configFile >> "CfgVehicles" >> "CUP_O_PBX_RU")) exitWith {"CUP_O_PBX_RU"};
+		""
+	};
+	if (_isNonVanilla) exitWith {""};
+	"C_Rubberboat"
+};
 
-private _enemy_boat = switch (d_enemy_side_short) do {
-	case "E": {"O_Boat_Armed_01_hmg_F"};
-	case "W": {"B_Boat_Armed_01_minigun_F"};
-	case "G": {"I_Boat_Armed_01_minigun_F"};
-	default {"O_Boat_Armed_01_hmg_F"};
+private _enemy_boat = if (!isNil "d_sm_speedboat" && {d_sm_speedboat isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)} && {!(_isNonVanilla && {((d_sm_speedboat select [0, 2]) in ["O_", "B_", "I_"])})}) then {
+	d_sm_speedboat
+} else {
+	if (_isNonVanilla) then {
+		""
+	} else {
+		switch (d_enemy_side_short) do {
+			case "E": {"O_Boat_Armed_01_hmg_F"};
+			case "W": {"B_Boat_Armed_01_minigun_F"};
+			case "G": {"I_Boat_Armed_01_minigun_F"};
+			default {"O_Boat_Armed_01_hmg_F"};
+		}
+	}
+};
+
+private _pilot_cls = if (!isNil "d_sm_pilottype" && {d_sm_pilottype isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_pilottype)} && {!(_isNonVanilla && {((d_sm_pilottype select [0, 2]) in ["O_", "B_", "I_"])})}) then {
+	d_sm_pilottype
+} else {
+	private _pl = ["allmen", d_own_side_short] call d_fnc_getunitlistm;
+	private _validPl = _pl select {_x isEqualType "" && {_x isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> _x)} && {!(_isNonVanilla && {((_x select [0, 2]) in ["O_", "B_", "I_"])})}};
+	if (_validPl isNotEqualTo []) then {_validPl # 0} else {""}
+};
+if (_raft_class isEqualTo "" || {_pilot_cls isEqualTo ""} || {_isNonVanilla && {_enemy_boat isEqualTo ""}}) exitWith {
+	diag_log "DOM sidesearescue: missing mod-native raft, pilot, or enemy boat class, aborting side mission cleanly";
+	d_sm_winner = 0;
+	d_sm_resolved = true;
 };
 
 private _is_water = surfaceIsWater _poss;
@@ -30,8 +62,9 @@ d_x_sm_vec_rem_ar pushBack _raft;
 sleep 1.5;
 
 private _owngroup = [d_side_player] call d_fnc_creategroup;
-private _pilot1 = _owngroup createUnit [d_sm_pilottype, _poss, [], 0, "NONE"];
-private _pilot2 = _owngroup createUnit [d_sm_pilottype, _poss, [], 0, "NONE"];
+_owngroup deleteGroupWhenEmpty true;
+private _pilot1 = _owngroup createUnit [_pilot_cls, _poss, [], 0, "NONE"];
+private _pilot2 = _owngroup createUnit [_pilot_cls, _poss, [], 0, "NONE"];
 [_pilot1, _pilot2] joinSilent _owngroup;
 
 {
@@ -70,7 +103,13 @@ for "_b" from 0 to 2 do {
 		private _cand = _poss getPos [140 + random 140, (_b * 120) + (random 40) - 20];
 		if (surfaceIsWater _cand) exitWith {_bpos = _cand};
 	};
-	if (_bpos isNotEqualTo []) then {
+	if (_bpos isEqualTo []) then {
+		for "_try" from 1 to 30 do {
+			private _cand = _poss getPos [120 + random 180, random 360];
+			if (surfaceIsWater _cand) exitWith {_bpos = _cand};
+		};
+	};
+	if (_bpos isNotEqualTo [] && {_enemy_boat isNotEqualTo ""}) then {
 		private _boat = createVehicle [_enemy_boat, _bpos, [], 0, "NONE"];
 		_boat setPosASL [_bpos # 0, _bpos # 1, 0.2];
 		_boat setDir (random 360);
@@ -112,6 +151,8 @@ private _resctimestarted = time;
 
 private _join_rescuer = {
 	params ["_units", "_rescuer"];
+	private _rvec = vehicle _rescuer;
+	private _can_board = _rvec != _rescuer && {alive _rvec && {speed _rvec < 25}};
 	{
 		if (alive _x) then {
 			if (!isNull objectParent _x) then {
@@ -124,6 +165,10 @@ private _join_rescuer = {
 			_x enableAI "PATH";
 			private _ogrp = group _x;
 			[_x] join _rescuer;
+			if (_can_board && {_rvec emptyPositions "cargo" > 0}) then {
+				_x assignAsCargo _rvec;
+				_x moveInCargo _rvec;
+			};
 			if (count units _ogrp == 0) then {deleteGroup _ogrp};
 		};
 	} forEach _units;
@@ -147,7 +192,7 @@ while {!_pilots_at_base && {!_is_dead && {!d_sm_resolved}}} do {
 			if (_near_any) then {
 				private _spos = getPosASL _raft;
 				private _smk = createVehicle ["SmokeShellOrange", [_spos # 0, _spos # 1, 1], [], 0, "CAN_COLLIDE"];
-				_smk setPosASL [_spos # 0, _spos # 1, (_spos # 2) + 0.5];
+				_smk attachTo [_raft, [0, 0, 0.35]];
 				_next_smoke = time + 55;
 			};
 		};
@@ -155,10 +200,10 @@ while {!_pilots_at_base && {!_is_dead && {!d_sm_resolved}}} do {
 		private _check_anchor = if (alive _pilot1) then {_pilot1} else {_pilot2};
 		private _nobjs = (_check_anchor nearEntities ["CAManBase", 30]) select {alive _x && {isPlayer _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}};
 		if (_nobjs isEqualTo []) then {
-			// Also detect players in boats or hovering helicopters within 35m
-			private _nvecs = (_check_anchor nearEntities [["Ship", "Air"], 35]) select {{isPlayer _x && {alive _x}} count (crew _x) > 0};
+			// Also detect players in boats or slow low-hovering helicopters within 35m
+			private _nvecs = (_check_anchor nearEntities [["Ship", "Air"], 35]) select {speed _x < 25 && {{isPlayer _x && {alive _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}} count (crew _x) > 0}};
 			if (_nvecs isNotEqualTo []) then {
-				private _pcrew = (crew (_nvecs # 0)) select {isPlayer _x && {alive _x}};
+				private _pcrew = (crew (_nvecs # 0)) select {isPlayer _x && {alive _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}};
 				if (_pcrew isNotEqualTo []) then {_nobjs = [_pcrew # 0]};
 			};
 		};

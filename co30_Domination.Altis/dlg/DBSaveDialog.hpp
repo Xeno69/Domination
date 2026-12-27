@@ -8,43 +8,48 @@ class D_DBSaveDialog {
 		COMMON_BACKGROUND_VIGNETTE;
 		COMMON_BACKGROUND_TILES;
 		__DDIALOG_BG($STR_DOM_MISSIONSTRING_1746);
+		class SaveCard: D_RscCardBG {
+			x = 0.05; y = 0.08;
+			w = 0.90; h = 0.85;
+		};
+		class SaveFrame: D_RscFrame {
+			x = 0.05; y = 0.08;
+			w = 0.90; h = 0.85;
+		};
 	};
 	class controls {
 		__CANCELCLOSEB(-1);
-		class SaveNameCaption: RscText {
-			x = 0.08; y = 0.08;
-			w = 0.7; h = 0.1;
-			sizeEx = 0.064;
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
-			shadow = 0;
+		class SaveNameCaption: D_RscSectionHeader {
+			x = 0.08; y = 0.11;
+			w = 0.84; h = 0.06;
+			sizeEx = 0.044;
 			text = "$STR_DOM_MISSIONSTRING_1747";
 		};
-		class EditBox: RscEdit {
+		class EditBox: D_RscEdit {
 			idc = 100;
-			x = 0.08; y = 0.2;
-			w = 0.6; h = 0.1;
-			sizeEx = 0.064;
+			x = 0.08; y = 0.20;
+			w = 0.60; h = 0.09;
+			sizeEx = 0.055;
 			text = "";
 			OnKeyDown = "if (ctrlText ((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 100) != '') then {((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 101) ctrlEnable true} else {((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 101) ctrlEnable false}";
 			default = true;
 		};
-		class SaveButton: RscButton {
+		class SaveButton: D_RscButtonPrimary {
 			idc = 101;
-			style = 0;
-			colorBackgroundActive[] = {1,1,1,0.1};
+			style = 2;
 			text = "$STR_DOM_MISSIONSTRING_1748"; 
 			action = "[ctrlText ((uiNamespace getVariable 'D_DBSaveDialog') displayCtrl 100), player] remoteExec ['d_fnc_saveprogress2db', 2];closeDialog 0";
-			x = 1 - 0.28; y = 0.22; w = 0.2;
+			x = 0.71; y = 0.21; w = 0.21; h = 0.07;
 		};
-		class SavedNamesCaption: RscText {
-			x = 0.08; y = 0.32; w = 0.4; h = 0.07;
+		class SavedNamesCaption: D_RscSectionHeader {
+			x = 0.08; y = 0.33; w = 0.60; h = 0.05;
+			sizeEx = 0.034;
 			text = "Saved games in database";
 		};
-		class SavedNames: RscListBox {
+		class SavedNames: D_RscListBox {
 			idc = 102;
-			x = 0.08; y = 0.4;
-			w = 0.6; h = 0.5;
+			x = 0.08; y = 0.40;
+			w = 0.60; h = 0.50;
 			onLBSelChanged = "_this call d_fnc_dbsave_lbchanged";
 		};
 	};

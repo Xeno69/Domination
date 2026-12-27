@@ -156,12 +156,52 @@ if (_rtype == 0) then { // player died
 		};
 	};
 	if (d_WithRevive == 1 && {!isNull (player getVariable "d_is_leader")}) then {
-		[player getVariable "d_is_leader", player] remoteExec ["d_fnc_selectLeader", groupOwner (player getVariable "d_is_leader")];
+		[player getVariable "d_is_leader", player] remoteExecCall ["d_fnc_selectLeader", 2];
 	};
 	private _clattachedobj = player getVariable ["d_p_clattachedobj", objNull];
 	if (!isNull _clattachedobj) then {
 		_clattachedobj attachTo [player, [0, -0.03, 0.07], "LeftShoulder"];
 	};
+	if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
+		if (isNil "d_atc_client_sidekey") then {
+			d_atc_client_sidekey = call {
+				if (d_player_side == blufor) exitWith {"W"};
+				if (d_player_side == opfor) exitWith {"E"};
+				"G"
+			};
+		};
+		player addAction [
+			format ["<t color='#52ff88'>%1</t>", localize "STR_DOM_MISSIONSTRING_2203"],
+			{
+				["PILOT_REQ", player, "REQ_TAKEOFF"] remoteExecCall ["d_fnc_atcradarserver", 2];
+				systemChat format [localize "STR_DOM_MISSIONSTRING_2213", localize "STR_DOM_MISSIONSTRING_2189"];
+				playSound "ReadoutClick";
+			},
+			nil, 1.5, false, true, "",
+			"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {(isTouchingGround (vehicle player) || {((getPosATL (vehicle player)) # 2) < 5}) && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}"
+		];
+		player addAction [
+			format ["<t color='#4de6ff'>%1</t>", localize "STR_DOM_MISSIONSTRING_2204"],
+			{
+				["PILOT_REQ", player, "REQ_LANDING"] remoteExecCall ["d_fnc_atcradarserver", 2];
+				systemChat format [localize "STR_DOM_MISSIONSTRING_2213", localize "STR_DOM_MISSIONSTRING_2190"];
+				playSound "ReadoutClick";
+			},
+			nil, 1.5, false, true, "",
+			"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {!(isTouchingGround (vehicle player)) && {((getPosATL (vehicle player)) # 2) >= 5 && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}}"
+		];
+		player addAction [
+			format ["<t color='#ffd24d'>%1</t>", localize "STR_DOM_MISSIONSTRING_2205"],
+			{
+				["PILOT_REQ", player, "ACK_CLEAR"] remoteExecCall ["d_fnc_atcradarserver", 2];
+				deleteMarkerLocal "d_atc_order_marker";
+				playSound "ReadoutClick";
+			},
+			nil, 1.4, false, true, "",
+			"vehicle player != player && {vehicle player isKindOf 'Air' && {((vehicle player) getVariable ['d_atc_order', []]) isNotEqualTo []}}"
+		];
+	};
+
 	if (d_disable_player_arty == 0) then {
 		if (!d_ifa3 && {!d_gmcwg && {!d_unsung && {!d_csla && {!d_vn && {!d_spe}}}}}) then {
 			player setVariable ["d_ld_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1520"], {call d_fnc_mark_artillery} , 0, 9, true, false, "", "d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}"]];

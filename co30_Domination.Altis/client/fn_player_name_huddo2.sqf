@@ -1,4 +1,4 @@
-// by Xeno
+// by Xeno (enhanced cursor-target nametag HUD)
 //#define __DEBUG__
 #include "..\x_setup.sqf"
 
@@ -16,25 +16,37 @@ if (!d_show_pname_hud && {!visibleMap && {isNil "d_is_sat_on"}}) then {
 			d_showPlayerNameRSC_shown = true;
 			0 spawn d_fnc_dosshowhuddo2spawn;
 		};
-		
-		private _name = [(name _ct) + d_phud_loc883, [getText((configOf _ct)>>"displayName") , name _ct] select (isPlayer _ct)] select !(_ct getVariable ["xr_pluncon", false]);
-		private _icon = getText((configOf _ct)>>"Icon");
+
+		private _isUncon = _ct getVariable ["xr_pluncon", false];
+		private _name = [(name _ct) + d_phud_loc883, [getText ((configOf _ct) >> "displayName"), name _ct] select (isPlayer _ct)] select !_isUncon;
+		private _icon = getText ((configOf _ct) >> "Icon");
 		if (_icon isNotEqualTo "") then {
-			_icon = getText(configFile>>"CfgVehicleIcons">>_icon);
+			_icon = getText (configFile >> "CfgVehicleIcons" >> _icon);
 		};
-		private _ctrtxt = [
-			format ["<img color='#FFFFFF' size='1.0' image='%1'/><t color='#b5f279' size='1.2'> %2</t><img color='#FFFFFF' size='1.0' image='%3'/><br/>",
-				(_ct call d_fnc_getrankpic) # 0,
-				_name,
-				_icon
-			],
-			format ["<img color='#FFFFFF' size='1.0' image='%1'/><t color='#b5f279' size='1.2'> %2</t><img color='#FFFFFF'size='1.0' image='%3'/><br/><t color='#b5f279' size='0.8'>Damage: </t><t color='#FFFFFF' size='0.8'>%4</t>",
-				(_ct call d_fnc_getrankpic) # 0,
-				_name,
-				_icon,
-				str(round ((damage _ct) * 90))
-			]
-		] select (d_no_ai && {player getUnitTrait "Medic"});
+		private _nameCol = call {
+			if (_isUncon) exitWith {"#ff5544"};
+			if (group _ct == group player && {_ct == leader (group player)}) exitWith {"#ffdc57"};
+			if (group _ct == group player) exitWith {"#70f599"};
+			if (_ct getUnitTrait "Medic") exitWith {"#6be0ff"};
+			"#eaf5ff"
+		};
+		private _dist = round (player distance _ct);
+		private _subLine = if (d_no_ai && {player getUnitTrait "Medic"}) then {
+			private _hp = round ((1 - damage _ct) * 100);
+			private _hpCol = if (_hp >= 75) then {"#70f599"} else {if (_hp >= 40) then {"#ffd64d"} else {"#ff5544"}};
+			format ["<t font='PuristaMedium' shadow='2' color='#c2d6cc' size='0.78'>%1 · %2m · </t><t font='PuristaMedium' shadow='2' color='%3' size='0.78'>HP %4%5</t>", groupId (group _ct), _dist, _hpCol, _hp, "%"]
+		} else {
+			format ["<t font='PuristaMedium' shadow='2' color='#c2d6cc' size='0.78'>%1 · %2m</t>", groupId (group _ct), _dist]
+		};
+
+		private _ctrtxt = format [
+			"<img color='#FFFFFF' size='0.95' shadow='2' image='%1'/><t font='PuristaSemibold' shadow='2' color='%2' size='1.12'> %3 </t><img color='#FFFFFF' size='0.9' shadow='2' image='%4'/><br/>%5",
+			(_ct call d_fnc_getrankpic) # 0,
+			_nameCol,
+			_name,
+			_icon,
+			_subLine
+		];
 		((uiNamespace getVariable "d_showPlayerNameRsc") displayCtrl 1000) ctrlSetStructuredText parseText _ctrtxt;
 	};
 } else {

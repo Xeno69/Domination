@@ -19,7 +19,8 @@ private _find_approach = {
 		private _dir = _base_bearing + (random 50) - 25;
 		private _dist = (_tgt_rad + 550) + (random 300);
 		private _cand = _tgt_pos getPos [_dist, _dir];
-		if (!surfaceIsWater _cand && {_cand distance2D d_FLAG_BASE > 800}) exitWith {
+		private _far_from_base = isNil "d_FLAG_BASE" || {isNull d_FLAG_BASE} || {_cand distance2D d_FLAG_BASE > 800};
+		if (!surfaceIsWater _cand && {_far_from_base}) exitWith {
 			_cand set [2, 0];
 			_res = _cand;
 		};
@@ -74,23 +75,33 @@ private _spawn_ca_wave = {
 		} else {
 			selectRandom ["tracked_apc", "wheeled_apc", "tank"]
 		};
-		private _reta = [1, _vpos, [_vtype, d_enemy_side_short] call d_fnc_getunitlistv, _vgrp, _vpos getDir _tgt_pos, true, true, true] call d_fnc_makevgroup;
-		_vgrp deleteGroupWhenEmpty true;
-		_vgrp allowFleeing 0;
-		d_delvecsmt append (_reta # 0);
-		d_delinfsm append (_reta # 1);
-		private _att_pt = call _pick_attack_point;
-		private _vwp1 = _vgrp addWaypoint [_att_pt, 35];
-		_vwp1 setWaypointType "SAD";
-		_vwp1 setWaypointBehaviour "AWARE";
-		_vwp1 setWaypointSpeed "NORMAL";
-		_vwp1 setWaypointCombatMode "RED";
-		private _vwp2 = _vgrp addWaypoint [_tgt_pos, 50];
-		_vwp2 setWaypointType "SAD";
+		private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+		private _vclass = [_vtype, d_enemy_side_short] call d_fnc_getunitlistv;
+		if (_vclass isEqualType "" && {_vclass isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> _vclass)} && {!(_isNonVanilla && {((_vclass select [0, 2]) in ["O_", "B_", "I_"])})}) then {
+			private _reta = [1, _vpos, _vclass, _vgrp, _vpos getDir _tgt_pos, true, true, true] call d_fnc_makevgroup;
+			_vgrp deleteGroupWhenEmpty true;
+			_vgrp allowFleeing 0;
+			d_delvecsmt append (_reta # 0);
+			d_delinfsm append (_reta # 1);
+			private _att_pt = call _pick_attack_point;
+			private _vwp1 = _vgrp addWaypoint [_att_pt, 35];
+			_vwp1 setWaypointType "SAD";
+			_vwp1 setWaypointBehaviour "AWARE";
+			_vwp1 setWaypointSpeed "NORMAL";
+			_vwp1 setWaypointCombatMode "RED";
+			private _vwp2 = _vgrp addWaypoint [_tgt_pos, 50];
+			_vwp2 setWaypointType "SAD";
+		} else {
+			deleteGroup _vgrp;
+		};
 	};
 };
 
-private _base_dir = d_FLAG_BASE getDir _tgt_pos;
+private _base_dir = if (!isNil "d_FLAG_BASE" && {!isNull d_FLAG_BASE}) then {
+	d_FLAG_BASE getDir _tgt_pos
+} else {
+	random 360
+};
 
 // Initial counter-attack from two flanking vectors
 [_base_dir, 1, true] call _spawn_ca_wave;

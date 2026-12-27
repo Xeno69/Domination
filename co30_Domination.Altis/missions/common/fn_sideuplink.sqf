@@ -82,6 +82,7 @@ private _spawn_qrf_wave = {
 	_wpos set [2, 0];
 
 	private _igrp = [d_side_enemy] call d_fnc_creategroup;
+	_igrp deleteGroupWhenEmpty true;
 	private _iunits = [_wpos, [selectRandom ["allmen", "specops"], d_enemy_side_short] call d_fnc_getunitlistm, _igrp, true, true] call d_fnc_makemgroup;
 	_igrp allowFleeing 0;
 	private _wp = _igrp addWaypoint [_target_pos, 25];
@@ -93,6 +94,7 @@ private _spawn_qrf_wave = {
 
 	if (_with_vec && {d_WithLessArmor_side != 2}) then {
 		private _vgrp = [d_side_enemy] call d_fnc_creategroup;
+		_vgrp deleteGroupWhenEmpty true;
 		private _vtype = selectRandom ["jeep_mg", "jeep_gl", "wheeled_apc", "tracked_apc"];
 		private _vpos = _wpos getPos [25, random 360];
 		_vpos set [2, 0];
@@ -140,6 +142,11 @@ while {time < _end_time && {!d_sm_uplink_destroyed && {alive _terminal && {!d_sm
 	};
 
 	sleep 2;
+};
+
+if (!isNull _terminal) then {
+	_terminal removeAllEventHandlers "HandleDamage";
+	_terminal removeAllEventHandlers "Explosion";
 };
 
 if (!d_sm_resolved) then {

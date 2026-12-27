@@ -15,18 +15,51 @@ if (!isNil "d_obj00_task") then {
 
 if (isNil "d_current_seize") then {d_current_seize = ""};
 
+private _is_fortified = missionNamespace getVariable ["d_mt_is_fortified", false];
+
 if (d_current_seize != d_cur_tgt_name) then {
 	private _tname = format ["d_obj%1", d_current_target_index + 2];
-	[true, _tname, [format [localize "STR_DOM_MISSIONSTRING_202", d_cur_tgt_name], format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name], format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name]], d_cur_tgt_pos, false, 2, true, "Attack", false] call d_fnc_taskcreate;
+	private _tdesc = format [localize "STR_DOM_MISSIONSTRING_202", d_cur_tgt_name];
+	if (_is_fortified) then {
+		_tdesc = _tdesc + "<br/><br/>" + format [localize "STR_DOM_MISSIONSTRING_2171", d_cur_tgt_name];
+	};
+	[true, _tname, [_tdesc, format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name], format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name]], d_cur_tgt_pos, false, 2, true, "Attack", false] call d_fnc_taskcreate;
 	d_current_task = _tname;
 	d_current_seize = d_cur_tgt_name;
 };
 
 playSound "d_IncomingChallenge2";
 
-if (!d_still_in_intro && {!isStreamFriendlyUIEnabled}) then {
-	hintSilent format [localize "STR_DOM_MISSIONSTRING_204", d_cur_tgt_name];
-	hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t>", format [localize "STR_DOM_MISSIONSTRING_204", d_cur_tgt_name]];
+private _fnc_showMtHint = {
+	params ["_tgtName", "_isFort"];
+	if (isStreamFriendlyUIEnabled || {d_force_isstreamfriendlyui == 1}) exitWith {};
+	if (_isFort) then {
+		private _fwarn = format [localize "STR_DOM_MISSIONSTRING_2171", _tgtName];
+		hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t><br/><br/><t color='#ffaa00' size='1.1' align='center'>%2</t>", format [localize "STR_DOM_MISSIONSTRING_204", _tgtName], _fwarn];
+		systemChat _fwarn;
+	} else {
+		hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t>", format [localize "STR_DOM_MISSIONSTRING_204", _tgtName]];
+	};
+};
+
+if (!d_still_in_intro) then {
+	[d_cur_tgt_name, _is_fortified] call _fnc_showMtHint;
+} else {
+	[d_cur_tgt_name, _is_fortified, _fnc_showMtHint] spawn {
+		scriptName "spawn_createnexttargetclient_intro";
+		params ["_tgtName", "_isFort", "_fnc_showMtHint"];
+		waitUntil {sleep 0.5; !d_still_in_intro};
+		sleep 1;
+		if (d_cur_tgt_name == _tgtName && {!(missionNamespace getVariable ["d_target_clear", false])}) then {
+			[_tgtName, _isFort] call _fnc_showMtHint;
+			if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
+				[1, format [localize "STR_DOM_MISSIONSTRING_1339", _tgtName]] call d_fnc_sideorsyschat;
+				if (!isNil "d_numcamps" && {d_numcamps > 0}) then {
+					[1, format [localize "STR_DOM_MISSIONSTRING_1365", d_numcamps]] call d_fnc_sideorsyschat;
+				};
+			};
+		};
+	};
 };
 
 #ifndef __TT__

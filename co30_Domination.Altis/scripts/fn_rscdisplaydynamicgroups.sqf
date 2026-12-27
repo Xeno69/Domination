@@ -285,13 +285,16 @@ switch _mode do {
 		private _display = uiNamespace getVariable ["d_dynamicGroups_display", displayNull];
 		if (isNull _display) exitWith {};
 
-		// Show groups section
-		(_display displayCtrl 10679) ctrlShow true;
-		_sectionGroups ctrlSetFade 0;
-		_sectionGroups ctrlCommit 0.2;
+		if (_initialUpdate) then {
+			// Show groups section
+			private _sectionGroups = _display displayCtrl 10679;
+			_sectionGroups ctrlShow true;
+			_sectionGroups ctrlSetFade 0;
+			_sectionGroups ctrlCommit 0.2;
 
-		// Disable the join button since groups section was just updated
-		(_display displayCtrl 9977) ctrlEnable false;
+			// Disable the join button initially until a valid group is selected
+			(_display displayCtrl 9977) ctrlEnable false;
+		};
 
 		private _friendlyGroups = ["GetAllGroupsOfSide", [side group player]] call d_fnc_dynamicgroups;
 
@@ -302,7 +305,9 @@ switch _mode do {
 		private _sidePlayers = _pllist select {isPlayer _x && {side group _x == side group player}};
 
 		if (uiNamespace getVariable ["BIS_dynamicGroups_showGroups", true]) then {
-			["OnTabGroupsButtonClick"] call d_fnc_rscdisplaydynamicgroups;
+			if (_initialUpdate) then {
+				["OnTabGroupsButtonClick"] call d_fnc_rscdisplaydynamicgroups;
+			};
 
 			["FillPlayersListbox", [_display displayCtrl 9880, _sidePlayers]] call d_fnc_rscdisplaydynamicgroups;
 			uiNamespace setVariable ["BIS_dynamicGroups_oldPlayers", _sidePlayers];
@@ -310,7 +315,9 @@ switch _mode do {
 			["FillGroupsListbox", [_friendlyGroups, _unsortedPlayers]] call d_fnc_rscdisplaydynamicgroups;
 			uiNamespace setVariable ["BIS_dynamicGroups_oldGroups", [_friendlyGroups, _unsortedPlayers]];
 		} else {
-			["OnTabPlayersButtonClick"] call d_fnc_rscdisplaydynamicgroups;
+			if (_initialUpdate) then {
+				["OnTabPlayersButtonClick"] call d_fnc_rscdisplaydynamicgroups;
+			};
 
 			["FillGroupsListbox", [_friendlyGroups, _unsortedPlayers]] call d_fnc_rscdisplaydynamicgroups;
 			uiNamespace setVariable ["BIS_dynamicGroups_oldGroups", [_friendlyGroups, _unsortedPlayers]];
@@ -323,24 +330,65 @@ switch _mode do {
 	case "FillGroupsListbox" : {
 		_params params [["_groupsList", [], [[]]], ["_unsortedPlayers", [], [[]]]];
 
-		// The selected index, this is used to know if we should manually select a list element in case it was selected before this update
-		private _selectedIndex 	= [-1, -1];
-		private _totalIndex	= -1;
-
 		private _display = uiNamespace getVariable ["d_dynamicGroups_display", displayNull];
 		if (isNull _display) exitWith {};
 
 		private _listbox = _display displayCtrl 9877;
 		if (isNull _listbox) exitWith {};
 
-		// Clear the tree
+		private _collapsedGroups = uiNamespace getVariable ["BIS_dynamicGroups_collapsedGroups", []];
+		private _maxUnitCount = missionNamespace getVariable ["BIS_dg_mupg", 99];
+
+		// Build snapshot to avoid clearing/resetting the tree scroll position when nothing changed
+		private _newGroupsSnapshot = [];
+		{
+			private _g = _x;
+			private _gPlayers = units _g;
+			private _gLeader = leader _g;
+			private _gPrivate = _g getVariable ["BIS_dg_pri", false];
+			private _wasKickedFrom = ["WasPlayerKickedFrom", [_g, player]] call d_fnc_dynamicgroups;
+			private _hasInvite = ["HasInvite", [_g, player]] call d_fnc_dynamicgroups;
+			private _locked = (_gPrivate || {_wasKickedFrom}) && {!(player in _gPlayers)} && {!_hasInvite};
+			private _gUnitsSnap = _gPlayers apply {
+				[
+					_x,
+					[_x] call BIS_fnc_getName,
+					_x == _gLeader,
+					alive _x,
+					alive _x && {_x getVariable ["BIS_revive_incapacitated", false] || {_x getVariable ["xr_pluncon", false] || {_x getVariable ["ace_isunconscious", false]}}},
+					group player == _g
+				]
+			};
+			_newGroupsSnapshot pushBack [_g, groupId _g, _g getVariable ["BIS_dg_ins", ""], _locked, _maxUnitCount, _gUnitsSnap];
+		} forEach _groupsList;
+
+		private _unsortedSnap = _unsortedPlayers apply {
+			[
+				_x,
+				[_x] call BIS_fnc_getName,
+				alive _x,
+				alive _x && {_x getVariable ["BIS_revive_incapacitated", false] || {_x getVariable ["xr_pluncon", false] || {_x getVariable ["ace_isunconscious", false]}}}
+			]
+		};
+		private _fullSnapshot = [_newGroupsSnapshot, _unsortedSnap];
+		private _oldSnapshot = uiNamespace getVariable ["BIS_dynamicGroups_oldGroupsList", []];
+
+		if (_fullSnapshot isEqualTo _oldSnapshot) exitWith {};
+		uiNamespace setVariable ["BIS_dynamicGroups_oldGroupsList", _fullSnapshot];
+
+		// Preserve currently selected tree item data (group name or player UID) before rebuilding
+		private _curSelPath = tvCurSel _listbox;
+		private _prevSelData = if (count _curSelPath > 0 && {(_curSelPath # 0) >= 0}) then {
+			_listbox tvData _curSelPath
+		} else {
+			""
+		};
+
+		// Clear the tree only when content actually changed
 		tvClear _listbox;
 
 		// Add them to the list box
 		{
-			private _index = _forEachIndex;
-			_totalIndex = _totalIndex + 1;
-
 			private _groupName 		= groupId _x;
 			private _groupPicture 	= _x getVariable ["BIS_dg_ins", ["LoadRandomInsignia"] call d_fnc_dynamicgroups];
 			private _groupIsPrivate = _x getVariable ["BIS_dg_pri", false];
@@ -349,14 +397,7 @@ switch _mode do {
 			private _wasKickedFrom	= ["WasPlayerKickedFrom", [_x, player]] call d_fnc_dynamicgroups;
 			private _hasInvite		= ["HasInvite", [_x, player]] call d_fnc_dynamicgroups;
 			private _locked			= (_groupIsPrivate || {_wasKickedFrom}) && {!(player in _groupPlayers)} && {!_hasInvite};
-			private _maxUnitCount	= missionNamespace getVariable ["BIS_dg_mupg", 99];
-			private _isFull			= count units _x >= _maxUnitCount;
-			private _autoName		= if (_maxUnitCount < 99) then {format ["%1  (%2/%3)", _groupName, count units _x, missionNamespace getVariable ["BIS_dg_mupg", 99]]} else { _groupName };
-
-			// Selected group?
-			if ((uiNamespace getVariable ["BIS_dynamicGroups_selectedGroupOrPlayer", [grpNull, objNull]]) select 0 == _x) then {
-				_selectedIndex = [_index, -1];
-			};
+			private _autoName		= if (_maxUnitCount < 99) then {format ["%1  (%2/%3)", _groupName, count units _x, _maxUnitCount]} else { _groupName };
 
 			private _texture = if (_locked) then {
 				"a3\Ui_f\data\GUI\Rsc\RscDisplayDynamicGroups\Lock.paa";
@@ -371,7 +412,7 @@ switch _mode do {
 			if (_locked) then { _listbox tvSetPictureColor [[_parent], [0.5, 0.5, 0.5, 1.0]]; } else { _listbox tvSetPictureColor [[_parent], [1,1,1,1]]; };
 			_listbox tvSetPictureColorSelected [[_parent], [1,1,1,1]];
 			_listbox tvSetPictureColorDisabled [[_parent], [1,1,1,1]];
-			if (_x in (uiNamespace getVariable ["BIS_dynamicGroups_collapsedGroups", []])) then { _listbox tvCollapse [_parent]; } else { _listbox tvExpand [_parent]; };
+			if (_x in _collapsedGroups) then { _listbox tvCollapse [_parent]; } else { _listbox tvExpand [_parent]; };
 
 			{
 				private _groupPlayerName 	= [_x] call BIS_fnc_getName;
@@ -387,11 +428,6 @@ switch _mode do {
 					case (player == _x) : 		{ [1.0, 0.6, 0.0, 1.0] };
 					case (_sameGroup) : 		{ [0.0, 0.5, 0.0, 1.0] };
 					default 					{ [1.0, 1.0, 1.0, 1.0] };
-				};
-
-				// Selected player?
-				if ((uiNamespace getVariable ["BIS_dynamicGroups_selectedGroupOrPlayer", [grpNull, objNull]]) select 1 == _x) then {
-					_selectedIndex = [_index, _forEachIndex];
 				};
 
 				if (_isDead) then {
@@ -411,34 +447,22 @@ switch _mode do {
 
 		if (_unsortedPlayers isNotEqualTo []) then {
 			// Add unsorted players to the list
-			private _parent = _listbox tvAdd [[], localize "STR_A3_RscDisplayDynamicGroups_Ungrouped"];
-			_listbox tvSetData [[_parent], localize "STR_A3_RscDisplayDynamicGroups_Ungrouped"];
+			private _ungroupedLbl = localize "STR_A3_RscDisplayDynamicGroups_Ungrouped";
+			private _parent = _listbox tvAdd [[], _ungroupedLbl];
+			_listbox tvSetData [[_parent], _ungroupedLbl];
 			_listbox tvSort [[_parent], true];
-			_listbox tvExpand [_parent];
-
-			_totalIndex = _totalIndex + 1;
-
-			// Selected group?
-			if (isNull ((uiNamespace getVariable ["BIS_dynamicGroups_selectedGroupOrPlayer", [grpNull, objNull]]) select 0)) then {
-				_selectedIndex = [count _groupsList, -1];
-			};
 
 			{
 				private _unsortedPlayerName 	= [_x] call BIS_fnc_getName;
 				private _unsortedPlayerIcon	= ["GetPlayerIcon", [_x]] call d_fnc_rscdisplaydynamicgroups;
-				_isDead			= !alive _x;
-				_isIncapacitated	= alive _x && {_x getVariable ["BIS_revive_incapacitated", false] || {_x getVariable ["xr_pluncon", false] || {_x getVariable ["ace_isunconscious", false]}}};
+				private _isDead			= !alive _x;
+				private _isIncapacitated	= alive _x && {_x getVariable ["BIS_revive_incapacitated", false] || {_x getVariable ["xr_pluncon", false] || {_x getVariable ["ace_isunconscious", false]}}};
 
 				private _color = switch (true) do {
 					case (_isDead) : 		{ [0.5, 0.5, 0.5, 0.6] };
 					case (_isIncapacitated) : 	{ [0.5, 0.0, 0.0, 1.0] };
 					case (player == _x) : 		{ [1.0, 0.6, 0.0, 1.0] };
 					default 			{ [1.0, 1.0, 1.0, 1.0] };
-				};
-
-				// Selected player?
-				if ((uiNamespace getVariable ["BIS_dynamicGroups_selectedGroupOrPlayer", [grpNull, objNull]]) select 1 == _x) then {
-					_selectedIndex = [_totalIndex, _forEachIndex];
 				};
 
 				if (_isDead) then {
@@ -453,21 +477,22 @@ switch _mode do {
 				_listbox tvSort [[_parent, _child], true];
 				_listbox tvSetPicture [[_parent, _child], _unsortedPlayerIcon];
 				_listbox tvSetPictureColor [[_parent, _child], _color];
-
-				if (localize "STR_A3_RscDisplayDynamicGroups_Ungrouped" in (uiNamespace getVariable ["BIS_dynamicGroups_collapsedGroups", []])) then {
-					_listbox tvCollapse [_parent];
-				} else {
-					_listbox tvExpand [_parent];
-				};
 			} forEach _unsortedPlayers;
+
+			if (_ungroupedLbl in _collapsedGroups) then {
+				_listbox tvCollapse [_parent];
+			} else {
+				_listbox tvExpand [_parent];
+			};
 		};
 
-		// If we had a previously selected element, try to re-set it if it still exists
-		if (_selectedIndex select 0 != -1) then {
-			if (_selectedIndex select 1 != -1) then {
-				_listbox tvSetCurSel _selectedIndex;
+		// Restore exact previously selected item after sorting, if it still exists
+		if (_prevSelData isNotEqualTo "") then {
+			private _restoredPath = ["TreeGetDataIndex", [_listbox, _prevSelData]] call d_fnc_rscdisplaydynamicgroups;
+			if (_restoredPath isNotEqualTo []) then {
+				_listbox tvSetCurSel _restoredPath;
 			} else {
-				_listbox tvSetCurSel [_selectedIndex select 0];
+				(_display displayCtrl 9977) ctrlEnable false;
 			};
 		};
 	};
@@ -493,10 +518,14 @@ switch _mode do {
 
 		// Make sure we need to update
 		if !(_newPlayersList isEqualTo _oldPlayersList) then {
+			// Preserve user's current selection before modifying rows
+			private _prevRow = lnbCurSelRow _listbox;
+			private _prevUid = if (!isNil "_prevRow" && {_prevRow >= 0}) then {_listbox lnbData [_prevRow, 0]} else {""};
+
 			// Store new list
 			uiNamespace setVariable [_targetList, _newPlayersList];
 
-			// The selected item index
+			// The fallback selected item index (local player)
 			private _curSel = -1;
 
 			// Fill listbox
@@ -517,6 +546,7 @@ switch _mode do {
 					case (_isIncapacitated) : 	{ [0.5, 0.0, 0.0, 1.0] };
 					case (player == _x) : 		{ [1.0, 0.6, 0.0, 1.0] };
 					case (_sameGroup) : 		{ [0.0, 0.5, 0.0, 1.0] };
+					default					{ [1.0, 1.0, 1.0, 1.0] };
 				};
 
 				if (_isDead) then {
@@ -529,13 +559,13 @@ switch _mode do {
 				private _index = ["LnbGetDataIndex", [_listbox, getPlayerUid _x]] call d_fnc_rscdisplaydynamicgroups;
 
 				if (_index == -1) then {
-					_listbox lnbAddRow [""];
-					_listbox lnbSetData [[_forEachIndex, 0], getPlayerUid _x];
-					_listbox lnbSetPicture [[_forEachIndex, 0], _texture];
-					_listbox lnbSetText [[_forEachIndex, 1], _name];
-					_listbox lnbSetColor [[_forEachIndex, 1], [1,1,1,1]];
-					_listbox lnbSetPictureColor [[_forEachIndex, 0], _color];
-					_listbox lnbSetPictureColorSelected [[_forEachIndex, 0], _color];
+					private _newRow = _listbox lnbAddRow [""];
+					_listbox lnbSetData [[_newRow, 0], getPlayerUid _x];
+					_listbox lnbSetPicture [[_newRow, 0], _texture];
+					_listbox lnbSetText [[_newRow, 1], _name];
+					_listbox lnbSetColor [[_newRow, 1], [1,1,1,1]];
+					_listbox lnbSetPictureColor [[_newRow, 0], _color];
+					_listbox lnbSetPictureColorSelected [[_newRow, 0], _color];
 				} else {
 					_listbox lnbSetPicture [[_index, 0], _texture];
 					_listbox lnbSetText [[_index, 1], _name];
@@ -543,15 +573,21 @@ switch _mode do {
 					_listbox lnbSetPictureColor [[_index, 0], _color];
 					_listbox lnbSetPictureColorSelected [[_index, 0], _color];
 				};
-
-				if (player == _x) then { _curSel = _forEachIndex; };
 			} forEach _playerList;
 
-			// Set selected item
-			_listbox lbSetCurSel _curSel;
-
-			// Delete leftovers
+			// Delete leftovers first so indices are final
 			{["LnbDeleteUnit", [_listbox, _x]] call d_fnc_rscdisplaydynamicgroups} forEach _unitElements;
+
+			// Restore previously selected row (or fall back to local player only if nothing was selected)
+			if (_prevUid isNotEqualTo "") then {
+				_curSel = ["LnbGetDataIndex", [_listbox, _prevUid]] call d_fnc_rscdisplaydynamicgroups;
+			};
+			if (_curSel == -1) then {
+				_curSel = ["LnbGetDataIndex", [_listbox, getPlayerUid player]] call d_fnc_rscdisplaydynamicgroups;
+			};
+			if (_curSel != -1) then {
+				_listbox lnbSetCurSelRow _curSel;
+			};
 		};
 	};
 
@@ -1127,7 +1163,7 @@ switch _mode do {
 
 		// Make sure that group is not private and player is not kicked from it, or player as invite
 		if (!_isFull && {_hasInvite || {!_groupPrivate && {!_wasKickedFrom}}}) then {
-			if (["PlayerHasGroup", [player]] call d_fnc_dynamicgroups) then {
+			if !(["PlayerHasGroup", [player]] call d_fnc_dynamicgroups) then {
 				["SendClientMessage", ["AddGroupMember", [_group, player]]] call d_fnc_dynamicgroups;
 			} else {
 				["SendClientMessage", ["SwitchGroup", [_group, player]]] call d_fnc_dynamicgroups;
@@ -1231,10 +1267,14 @@ switch _mode do {
 
 		private _data 				= _tree tvData _index;
 		private _collapsedGroups 	= uiNamespace getVariable ["BIS_dynamicGroups_collapsedGroups", []];
-		private _group				= ["GetGroupByName", [_data, side group player]] call d_fnc_dynamicgroups;
+		private _key = if (_data == localize "STR_A3_RscDisplayDynamicGroups_Ungrouped") then {
+			_data
+		} else {
+			["GetGroupByName", [_data, side group player]] call d_fnc_dynamicgroups
+		};
 
-		if (!isNull _group && {_group in _collapsedGroups}) then {
-			_collapsedGroups deleteAt (_collapsedGroups find _group);
+		if ((_key isEqualType "" || {!isNull _key}) && {_key in _collapsedGroups}) then {
+			_collapsedGroups deleteAt (_collapsedGroups find _key);
 			uiNamespace setVariable ["BIS_dynamicGroups_collapsedGroups", _collapsedGroups];
 		};
 	};
@@ -1244,10 +1284,14 @@ switch _mode do {
 
 		private _data 				= _tree tvData _index;
 		private _collapsedGroups 	= uiNamespace getVariable ["BIS_dynamicGroups_collapsedGroups", []];
-		private _group				= ["GetGroupByName", [_data, side group player]] call d_fnc_dynamicgroups;
+		private _key = if (_data == localize "STR_A3_RscDisplayDynamicGroups_Ungrouped") then {
+			_data
+		} else {
+			["GetGroupByName", [_data, side group player]] call d_fnc_dynamicgroups
+		};
 
-		if (!isNull _group && {!(_group in _collapsedGroups)}) then {
-			_collapsedGroups pushBack _group;
+		if ((_key isEqualType "" || {!isNull _key}) && {!(_key in _collapsedGroups)}) then {
+			_collapsedGroups pushBack _key;
 			uiNamespace setVariable ["BIS_dynamicGroups_collapsedGroups", _collapsedGroups];
 		};
 	};
@@ -1305,7 +1349,7 @@ switch _mode do {
 
 		if (isNull _player) exitWith {""};
 
-		private _icon 		= getText (configfile >> "CfgVehicles" >> typeOf _player >> "icon");
+		private _icon 		= getText ((configOf _player) >> "icon");
 		private _texture	= if (_icon isNotEqualTo "") then {getText (configfile >> "CfgVehicleIcons" >> _icon)} else {""};
 
 		_texture;

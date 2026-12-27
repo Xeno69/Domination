@@ -484,6 +484,43 @@ d_points_needed_18 = (d_points_needed # 6) + 200000;
 	};
 
 	addMissionEventHandler ["Draw3D", {call d_fnc_draw3dstuff}];
+	if (d_MissionType != 2) then {
+		0 spawn d_fnc_radiotowerorbs;
+	};
+
+	if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
+		0 spawn {
+			scriptName "spawn_setup_atcradar_client";
+			private _endT = time + 20;
+			waitUntil {sleep 0.5; !isNil "d_atc_terminals" || {time > _endT}};
+			if (isNil "d_atc_terminals") exitWith {};
+			private _sKey = call {
+				if (d_player_side == blufor) exitWith {"W"};
+				if (d_player_side == opfor) exitWith {"E"};
+				"G"
+			};
+			d_atc_client_sidekey = _sKey;
+			private _tInfo = d_atc_terminals getOrDefault [_sKey, []];
+			if (_tInfo isNotEqualTo []) then {
+				_tInfo params [["_termObj", objNull], "", ["_towerBldg", objNull]];
+				if (!isNull _towerBldg) then {
+					_towerBldg allowDamage false;
+				};
+				if (!isNull _termObj && {isNil {_termObj getVariable "d_atc_act_id"}}) then {
+					_termObj allowDamage false;
+					private _aid = _termObj addAction [
+						format ["<t color='#52ff88' size='1.15'>%1</t>", localize "STR_DOM_MISSIONSTRING_2180"],
+						{createDialog "D_ATCRadarDialog"},
+						nil, 6, true, true, "",
+						"alive player && {isNull objectParent player && {!(player getVariable ['xr_pluncon', false]) && {!(player getVariable ['ace_isunconscious', false]) && {isNull (uiNamespace getVariable ['D_ATCRadarDialog', displayNull])}}}}",
+						8
+					];
+					_termObj setVariable ["d_atc_act_id", _aid];
+					[_termObj, localize "STR_DOM_MISSIONSTRING_2216", 1.8, 0, 0] call d_fnc_addto3drawar;
+				};
+			};
+		};
+	};
 
 	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
 		"d_fpsresource" cutRsc ["d_fpsresource", "PLAIN"];
@@ -953,6 +990,44 @@ private _fnc_artvec = {
 [11, ["d_artyvecb_", "d_artyveco_"] select (d_player_side == opfor)] call _fnc_artvec;
 #endif
 
+if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
+	d_atc_client_sidekey = call {
+		if (d_player_side == blufor) exitWith {"W"};
+		if (d_player_side == opfor) exitWith {"E"};
+		"G"
+	};
+	player addAction [
+		format ["<t color='#52ff88'>%1</t>", localize "STR_DOM_MISSIONSTRING_2203"],
+		{
+			["PILOT_REQ", player, "REQ_TAKEOFF"] remoteExecCall ["d_fnc_atcradarserver", 2];
+			systemChat format [localize "STR_DOM_MISSIONSTRING_2213", localize "STR_DOM_MISSIONSTRING_2189"];
+			playSound "ReadoutClick";
+		},
+		nil, 1.5, false, true, "",
+		"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {(isTouchingGround (vehicle player) || {((getPosATL (vehicle player)) # 2) < 5}) && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}"
+	];
+	player addAction [
+		format ["<t color='#4de6ff'>%1</t>", localize "STR_DOM_MISSIONSTRING_2204"],
+		{
+			["PILOT_REQ", player, "REQ_LANDING"] remoteExecCall ["d_fnc_atcradarserver", 2];
+			systemChat format [localize "STR_DOM_MISSIONSTRING_2213", localize "STR_DOM_MISSIONSTRING_2190"];
+			playSound "ReadoutClick";
+		},
+		nil, 1.5, false, true, "",
+		"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {!(isTouchingGround (vehicle player)) && {((getPosATL (vehicle player)) # 2) >= 5 && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}}"
+	];
+	player addAction [
+		format ["<t color='#ffd24d'>%1</t>", localize "STR_DOM_MISSIONSTRING_2205"],
+		{
+			["PILOT_REQ", player, "ACK_CLEAR"] remoteExecCall ["d_fnc_atcradarserver", 2];
+			deleteMarkerLocal "d_atc_order_marker";
+			playSound "ReadoutClick";
+		},
+		nil, 1.4, false, true, "",
+		"vehicle player != player && {vehicle player isKindOf 'Air' && {((vehicle player) getVariable ['d_atc_order', []]) isNotEqualTo []}}"
+	];
+};
+
 if (d_disable_player_arty == 0) then {
 	if (!d_ifa3 && {!d_gmcwg && {!d_unsung && {!d_csla && {!d_vn && {!d_spe}}}}}) then {
 		player setVariable ["d_ld_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1520"], {call d_fnc_mark_artillery} , 0, 9, true, false, "", "d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}"]];
@@ -1049,6 +1124,7 @@ player setVariable ["xr_isleader", false];
 	sleep 10;
 	private _islead = leader (group player) == player;
 	player setVariable ["xr_isleader", _islead];
+	["INIT", player] remoteExecCall ["d_fnc_handlegrpleader", 2];
 	if (_islead) then {
 		{
 			[_x, false] remoteExecCall ["d_fnc_setleader", _x];
@@ -1408,7 +1484,12 @@ AWS_AMS_Disable = true;
 }] call BIS_fnc_addScriptedEventHandler;
 
 if (didJIP) then {
-	call d_fnc_updategrpmarker;
+	0 spawn {
+		scriptName "spawn_jip_updategrpmarker";
+		waitUntil {sleep 0.5; !isNil "d_still_in_intro" && {!d_still_in_intro}};
+		sleep 1;
+		call d_fnc_updategrpmarker;
+	};
 }; 
 
 diag_log [diag_frameno, diag_ticktime, time, "Dom x_setupplayer.sqf processed"];

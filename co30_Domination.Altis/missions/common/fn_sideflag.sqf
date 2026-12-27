@@ -31,12 +31,14 @@ sleep 15.111;
 
 d_sm_flag_failed = false;
 private _ownerthere = false;
+private _lastOwner = objNull;
 
 while {true} do {
 	private _owner = flagOwner _flag;
 	
 	if (!_ownerthere && {!isNull _owner}) then {
 		_ownerthere = true;
+		_lastOwner = _owner;
 		[_owner, 15] call d_fnc_setekmode;
 	};
 
@@ -46,6 +48,7 @@ while {true} do {
 			(getPosATL d_FLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 		};
 		_flag setFlagOwner objNull;
+		[_owner, 15, 0] call d_fnc_setekmode;
 		if (!d_sm_resolved) then {
 			d_sm_winner = 2;
 		};
@@ -57,6 +60,7 @@ while {true} do {
 			(getPosATL d_EFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 		};
 		_flag setFlagOwner objNull;
+		[_owner, 15, 0] call d_fnc_setekmode;
 		if (!d_sm_resolved) then {
 			d_sm_winner = 1;
 		};
@@ -67,6 +71,7 @@ while {true} do {
 			(getPosATL d_WFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 		};
 		_flag setFlagOwner objNull;
+		[_owner, 15, 0] call d_fnc_setekmode;
 		if (!d_sm_resolved) then {
 			d_sm_winner = 2;
 		};
@@ -83,11 +88,25 @@ while {true} do {
 		if (!isNil "_owner" && {!isNull _owner}) then {
 			[_owner, 15, 0] call d_fnc_setekmode;
 		};
+		if (!isNull _lastOwner && {isNil "_owner" || {_lastOwner != _owner}}) then {
+			[_lastOwner, 15, 0] call d_fnc_setekmode;
+		};
 	};
 	sleep 5.123;
-	if (d_sm_resolved) exitWith {};
+	if (d_sm_resolved) exitWith {
+		if (!isNull _flag) then {
+			private _curOwner = flagOwner _flag;
+			_flag setFlagOwner objNull;
+			if (!isNull _curOwner) then {
+				[_curOwner, 15, 0] call d_fnc_setekmode;
+			};
+		};
+		if (!isNull _lastOwner) then {
+			[_lastOwner, 15, 0] call d_fnc_setekmode;
+		};
+	};
 };
 
-deleteVehicle _flag;
+if (!isNull _flag) then {deleteVehicle _flag};
 
 d_sm_flag_failed = nil;
