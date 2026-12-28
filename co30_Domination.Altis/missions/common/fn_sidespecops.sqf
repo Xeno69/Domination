@@ -34,23 +34,23 @@ private _units = [];
 	_units append (units _x);
 } forEach _grps;
 
-d_num_species = 0;
+if (_units isEqualTo []) exitWith {
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
 
 {
 	_x allowFleeing 0;
-	_x addEventHandler ["killed", {
-		d_num_species = d_num_species + 1;
-		(_this # 0) removeAllEventHandlers "killed";
-	}];
 #ifdef __TT__
 	_x addEventHandler ["handleDamage", {call d_fnc_AddSMPoints}];
 #endif
 } forEach _units;
 
 sleep 2.123;
-private _endnum = (count _units) - 2;
+private _minAlive = 2 min ((count _units) - 1);
 
-while {d_num_species < _endnum} do {
+while {{alive _x} count _units > _minAlive && {!d_sm_resolved}} do {
 	{
 		if (_x distance2D _poss >= 400) then {
 			_x setDamage 1;
@@ -58,7 +58,6 @@ while {d_num_species < _endnum} do {
 		};
 	} forEach (_units select {alive _x});
 	sleep 4.631;
-	if (d_sm_resolved) exitWith {};
 };
 
 _units = nil;
@@ -82,4 +81,3 @@ if (!d_sm_resolved) then {
 };
 
 d_sm_resolved = true;
-d_num_species = nil;

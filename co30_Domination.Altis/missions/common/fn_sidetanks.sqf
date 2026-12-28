@@ -12,40 +12,48 @@ d_sm_points_opfor = 0;
 #endif
 
 private _tanks_ar = [];
-for "_ii" from 1 to (count _posi_array) - 1 do {
-	private _tank = createVehicle [d_sm_tank, _posi_array # _ii, [], 0, "NONE"];
-	_tank allowDamage false;
-	_tank spawn {
-		scriptName "spawn_sidetanksallowdamage";
-		sleep 30;
-		if (!isNull _this) then {_this allowDamage true};
-		__TRACE_1("damage1 allowed","_this")
-	};
-	private _tdir = if (count _dirs == (count _posi_array) - 1) then {
-		_dirs # (_ii - 1)
-	} else {
-		if (_ii < count _dirs) then {_dirs # _ii} else {0}
-	};
-	_tank setDir _tdir;
-	_tank setPos (_posi_array # _ii);
-	d_x_sm_vec_rem_ar pushBack _tank;
-	_tank lock true;
-#ifdef __TT__
-	_tank addEventHandler ["handleDamage", {call d_fnc_AddSMPoints}];
-#endif
-	_tanks_ar pushBack _tank;
-#ifdef __SPE__
-	// workaround for SPE, the SPE satchels virtually don't do any overall damage to tanks. Parts like tracks are destroyed but overall damage stays near 0
-	_tank addEventHandler ["handleDamage", {
-		__TRACE_1("","_this")
-		if ((_this # 4) isKindOf ["TimeBombCore", configFile >> "CfgAmmo"]) then {
-			params ["_tank"];
-			_tank removeEventHandler [_thisEvent, _thisEventHandler];
-			_tank setDamage 1;
+if (!isNil "d_sm_tank" && {d_sm_tank isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_tank)}}) then {
+	for "_ii" from 1 to (count _posi_array) - 1 do {
+		private _tank = createVehicle [d_sm_tank, _posi_array # _ii, [], 0, "NONE"];
+		_tank allowDamage false;
+		_tank spawn {
+			scriptName "spawn_sidetanksallowdamage";
+			sleep 30;
+			if (!isNull _this) then {_this allowDamage true};
+			__TRACE_1("damage1 allowed","_this")
 		};
-	}];
+		private _tdir = if (count _dirs == (count _posi_array) - 1) then {
+			_dirs # (_ii - 1)
+		} else {
+			if (_ii < count _dirs) then {_dirs # _ii} else {0}
+		};
+		_tank setDir _tdir;
+		_tank setPos (_posi_array # _ii);
+		d_x_sm_vec_rem_ar pushBack _tank;
+		_tank lock true;
+#ifdef __TT__
+		_tank addEventHandler ["handleDamage", {call d_fnc_AddSMPoints}];
 #endif
-	sleep 0.512;
+		_tanks_ar pushBack _tank;
+#ifdef __SPE__
+		// workaround for SPE, the SPE satchels virtually don't do any overall damage to tanks. Parts like tracks are destroyed but overall damage stays near 0
+		_tank addEventHandler ["handleDamage", {
+			__TRACE_1("","_this")
+			if ((_this # 4) isKindOf ["TimeBombCore", configFile >> "CfgAmmo"]) then {
+				params ["_tank"];
+				_tank removeEventHandler [_thisEvent, _thisEventHandler];
+				_tank setDamage 1;
+			};
+		}];
+#endif
+		sleep 0.512;
+	};
+};
+if (_tanks_ar isEqualTo []) exitWith {
+	diag_log "DOM sidetanks: no tanks spawned - aborting cleanly";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
 };
 
 sleep 2.333;

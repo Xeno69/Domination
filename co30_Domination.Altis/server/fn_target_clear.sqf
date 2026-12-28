@@ -90,6 +90,9 @@ _delete_marker_meh spawn {
 	} forEach _this;
 };
 
+// Delayed cleanup pass after 20 minutes for any leftover player-created markers around the old main target
+[+d_old_target_pos, (missionNamespace getVariable ["d_mttarget_radius_patrol", d_old_radius + 300]) + 600] spawn d_fnc_deloldmtusermarkers;
+
 
 #ifndef __TT__
 d_resolved_targets pushBack d_current_target_index;
@@ -277,6 +280,15 @@ publicVariable "d_cur_tgt_building_positions_occupied";
 
 d_mt_tower_pos = [];
 publicVariable "d_mt_tower_pos";
+d_mt_tower_power = false;
+publicVariable "d_mt_tower_power";
+d_mt_tower_gen = objNull;
+publicVariable "d_mt_tower_gen";
+d_mt_tower_top_pos = [];
+publicVariable "d_mt_tower_top_pos";
+d_mt_tower_defense_active = false;
+publicVariable "d_mt_tower_defense_active";
+d_mt_tower_alarm = false;
 d_mt_tower_obj = objNull;
 d_mt_tower_orb_pos = [];
 publicVariable "d_mt_tower_orb_pos";

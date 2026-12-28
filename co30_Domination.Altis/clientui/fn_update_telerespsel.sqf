@@ -180,8 +180,9 @@ if (!isNil "d_cur_map_endpos") then {
 	"d_exactpos_radius_mar" setMarkerAlphaLocal 1;
 	"d_exactpos_sel_mar" setMarkerPosLocal _end_pos;
 	"d_exactpos_sel_mar" setMarkerAlphaLocal 1;
-	(_disp displayCtrl 11003) ctrlShow true;
-	(_disp displayCtrl 11004) ctrlShow true;
+	private _showHelp = _wone == 0 || {ctrlShown (_disp displayCtrl 3000)};
+	(_disp displayCtrl 11003) ctrlShow _showHelp;
+	(_disp displayCtrl 11004) ctrlShow _showHelp;
 } else {
 	"d_exactpos_radius_mar" setMarkerPosLocal [0, 0, 0];
 	"d_exactpos_radius_mar" setMarkerAlphaLocal 0;

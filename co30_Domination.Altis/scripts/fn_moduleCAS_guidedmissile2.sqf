@@ -8,41 +8,50 @@
 params ["_target", "_startPos", "_missileType", ["_missileHeight", 500], "_instigator", ["_missileSpeed", 1300], ["_perSecondsChecks", 100], ["_minimalGuidance", false]];
 __TRACE_1("","_this")
 
-private _targetPos = [];
-if (_target isEqualType []) then {
-	_targetPos = _target;
+private _targetPos = if (_target isEqualType []) then {
+	_target
 } else {
-	_targetPos = getPosASL _target;
+	if (isNull _target) then {[]} else {getPosASL _target}
 };
 
-//if no target is found -> exit
-if (_targetPos isEqualTo []) exitWith {hintSilent "No Target Found!"};
+//if no valid target or ammo is found -> exit
+if (_targetPos isEqualTo [] || {_missileType isEqualTo ""}) exitWith {};
 
+private _spawnPos = +_startPos;
 if (_missileHeight > 0) then {
-	//create missile and setting pos
-	_startPos set [2, _missileHeight];
+	_spawnPos set [2, _missileHeight];
 };
 
 //creating missile
-private _missile = _missileType createVehicle _startPos;
+private _missile = _missileType createVehicle _spawnPos;
+if (isNull _missile) exitWith {};
 _missile setShotParents [_instigator, _instigator];
-_missile setDir (_missile getDir _targetPos);
-private _dirVer = asin ((((getPosASL _missile) # 2) - (_targetPos # 2)) / (_targetPos distance _missile));
-if (_dirVer isEqualType 0) then {// asin can return something like -1.#IND if the value isn't correct (asin 2 for example)
-    _dirVer = _dirVer * -1;
-    __TRACE_2("","_missile","_dirVer")
-    [_missile, _dirVer, 0] call BIS_fnc_setPitchBank;
+
+private _diff = _targetPos vectorDiff (getPosASL _missile);
+private _dist = vectorMagnitude _diff;
+if (_dist > 0.1) then {
+	private _vDir = _diff vectorMultiply (1 / _dist);
+	private _vSide = _vDir vectorCrossProduct [0, 0, 1];
+	private _vUp = if (vectorMagnitude _vSide > 0.001) then {
+		vectorNormalized (_vSide vectorCrossProduct _vDir)
+	} else {
+		[0, 1, 0]
+	};
+	_missile setVectorDirAndUp [_vDir, _vUp];
+	_missile setVelocity (_vDir vectorMultiply _missileSpeed);
 };
-__TRACE_1("","_dirVer")
-_flyingTime = (_targetPos distance _missile) / _missileSpeed;
-private _velocityX = ((_targetPos select 0) - ((getPosASL _missile) select 0)) / _flyingTime;
-private _velocityY = ((_targetPos select 1) - ((getPosASL _missile) select 1)) / _flyingTime;
-private _velocityZ = ((_targetPos select 2) - ((getPosASL _missile) select 2)) / _flyingTime;
-_missile setVelocity [_velocityX, _velocityY, _velocityZ];
 
-sleep 7;
-
-if (alive _missile) then {
-    // self detonate
-    _missile setDamage 1;
+if (canSuspend) then {
+	sleep 7;
+	if (alive _missile) then {
+		_missile setDamage 1;
+	};
+} else {
+	_missile spawn {
+		scriptName "spawn_guidedmissile2_cleanup";
+		sleep 7;
+		if (alive _this) then {
+			_this setDamage 1;
+		};
+	};
 };

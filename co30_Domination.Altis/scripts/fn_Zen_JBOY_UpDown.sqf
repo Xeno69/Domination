@@ -18,41 +18,59 @@ if (!isServer) exitWith {};
 
 __TRACE_1("","_this")
 
-//  Parameters:
+params [
+	["_dude", objNull, [objNull]],
+	["_stances", ["UP", "MIDDLE"], [[]]],
+	["_dudeOStance", "AUTO", [""]],
+	["_type", 1, [0]]
+];
 
-params ["_dude", "_stances", "_dudeOStance", "_type"];
+if (isNull _dude || {!alive _dude || {count _stances < 2 || {_dude getVariable ["d_zen_updown_active", false]}}}) exitWith {};
 
+_dude setVariable ["d_zen_updown_active", true];
+
+private _s0 = _stances # 0;
+private _s1 = _stances # 1;
+private _useFirst = (unitPos _dude != _s0);
 private _iterations = 0;
 
 while {alive _dude && {_iterations < 12}} do {
-	if (unitpos _dude == _stances # 0) then {
-		_dude setUnitPos (_stances # 1);
-	} else {
-		_dude setUnitPos (_stances # 0);
+	if (isNull objectParent _dude) then {
+		_dude setUnitPos ([_s1, _s0] select _useFirst);
+		_useFirst = !_useFirst;
 	};
 
-	sleep (1.5 + (random 6));
+	sleep (1.5 + random 6);
 
 	if (!alive _dude) exitWith {};
 
-	if (isNull (_dude findNearestEnemy _dude)) then { // If no known enemies then increment iterations so that guys stop popping up and down
-		//systemchat "no known enemies found";
+	if (isNull (_dude findNearestEnemy _dude)) then {
 		_iterations = _iterations + 1;
 	};
 	__TRACE_1("","_iterations")
-	sleep 0.12;
 };
-if (alive _dude) then {
-	_dude setUnitPos _dudeOStance;
-	if (_type == 0) then {
-		_dude addeventhandler ["FiredNear", {
-			[_this # 0, ["DOWN", "MIDDLE"], unitPos (_this # 0), 0] spawn d_fnc_Zen_JBOY_UpDown;
-			(_this # 0) removeEventHandler ["FiredNear", _thisEventHandler];
-		}];
-	} else {
-		_dude addeventhandler ["FiredNear", {
-			[_this # 0, ["UP", "MIDDLE"], unitPos (_this # 0), 1] spawn d_fnc_Zen_JBOY_UpDown;
-			(_this # 0) removeEventHandler ["FiredNear", _thisEventHandler];
-		}];
+
+if (!isNull _dude) then {
+	_dude setVariable ["d_zen_updown_active", nil];
+	if (alive _dude) then {
+		_dude setUnitPos _dudeOStance;
+		private _ehCode = if (_type == 0) then {
+			{
+				params ["_u"];
+				_u removeEventHandler ["FiredNear", _thisEventHandler];
+				if !(_u getVariable ["d_zen_updown_active", false]) then {
+					[_u, ["DOWN", "MIDDLE"], unitPos _u, 0] spawn d_fnc_Zen_JBOY_UpDown;
+				};
+			}
+		} else {
+			{
+				params ["_u"];
+				_u removeEventHandler ["FiredNear", _thisEventHandler];
+				if !(_u getVariable ["d_zen_updown_active", false]) then {
+					[_u, ["UP", "MIDDLE"], unitPos _u, 1] spawn d_fnc_Zen_JBOY_UpDown;
+				};
+			}
+		};
+		_dude setVariable ["d_zen_fneh", _dude addEventHandler ["FiredNear", _ehCode]];
 	};
 };

@@ -4,7 +4,7 @@
 
 params ["_cur_sm_idx"];
 
-if !((_cur_sm_idx - 50000) in (keys d_sm_hash)) exitWith {
+if !((_cur_sm_idx - 50000) in d_sm_hash) exitWith {
 	diag_log format ["Side mission idx %1 not found!!!!", _cur_sm_idx];
 };
 
@@ -140,21 +140,11 @@ switch (toLowerANSI (_sm_ar # 1)) do {
 		[d_x_sm_pos # 0, "Land_Device_assembled_F", _sm_ar # 7, false, false, true, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc] spawn d_fnc_sideobject;
 	};
 	case "sam": {
-		private _samtypes = 
-#ifdef __OWN_SIDE_OPFOR__
-			["B_SAM_System_03_F", "B_Radar_System_01_F"];
-#endif
-#ifdef __OWN_SIDE_BLUFOR__
-			call {
-				if (d_vn) exitWith {
-					["vn_sa2", "vn_o_static_rsna75"]
-				};
-				["O_SAM_System_04_F", "O_Radar_System_02_F"];
-			};
-#endif
-#ifdef __OWN_SIDE_INDEPENDENT__
-			["I_E_SAM_System_03_F", "I_E_Radar_System_01_F"];
-#endif
+		private _samtypes = switch (d_enemy_side_short) do {
+			case "W": {["B_SAM_System_03_F", "B_Radar_System_01_F"]};
+			case "E": {if (d_vn) then {["vn_sa2", "vn_o_static_rsna75"]} else {["O_SAM_System_04_F", "O_Radar_System_02_F"]}};
+			default {["I_E_SAM_System_03_F", "I_E_Radar_System_01_F"]};
+		};
 		[d_x_sm_pos # 0, random 360, _samtypes, false, false, (_sm_ar # 3) call _boolorarrayfnc, (_sm_ar # 4) call _boolorarrayfnc, false, false, true, true] spawn d_fnc_sideobjects;
 	};
 	case "cache": {

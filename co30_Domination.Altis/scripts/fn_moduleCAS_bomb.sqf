@@ -27,7 +27,7 @@ if (_side == blufor) then {
 };
 #endif
 
-if (d_with_ranked || {d_database_found}) then {
+if ((d_with_ranked || {d_database_found}) && {!isNull _callero}) then {
 	_callero addScore -(d_ranked_a # 22);
 };
 
@@ -84,33 +84,43 @@ if (d_force_isstreamfriendlyui == 1) then {
 	_logic1 kbTell [_logic, _topicside, "CASUnavailable", _channel];
 };
 
-private "_bomb";
 private _altitude = 500;
-if (_wtype == 0) then {
-	_bomb = "Bomb_04_F";
-	sleep (2 max random 5);
-};
-if (_wtype == 1) then {
-	_bomb = "M_Scalpel_AT"; // todo
-	sleep 1;
-};
+private _bomb = "Bomb_04_F";
+private _delay = 2 max (random 5);
 
 #ifdef __VN__
-// default bomb type for SOG
-if (_wtype == 0) then {
-	_bomb = "vn_bomb_500_mk82_he_ammo";
-	sleep (2 max random 5);
+switch (_wtype) do {
+	case 0: {
+		_bomb = "vn_bomb_500_mk82_he_ammo";
+	};
+	case 1: {
+		_bomb = "M_Scalpel_AT";
+		_delay = 1;
+	};
+	case 2: {
+		_bomb = "vn_bomb_500_blu1b_fb_ammo";
+	};
+	case 3: {
+		_bomb = "vn_bomb_15000_blu82_dc_ammo";
+	};
 };
-if (_wtype == 2) then {
-	// napalm
-	_bomb = "vn_bomb_500_blu1b_fb_ammo";
-	sleep (2 max random 5);
-};
-if (_wtype == 3) then { 
-	_bomb = "vn_bomb_15000_blu82_dc_ammo"; // todo
-	sleep (2 max random 5);
+#else
+switch (_wtype) do {
+	case 0: {
+		_bomb = "Bomb_04_F";
+	};
+	case 1: {
+		_bomb = "M_Scalpel_AT";
+		_delay = 1;
+	};
 };
 #endif
+
+if !(isClass (configFile >> "CfgAmmo" >> _bomb)) then {
+	_bomb = "Bomb_04_F";
+};
+
+sleep _delay;
 
 private _callerpos = getPos _callero;
 

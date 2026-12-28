@@ -15,24 +15,33 @@ if (!isServer) exitWith {};
 
 params ["_target_radius", "_target_center"];
 
+private _mt_idx = d_current_target_index;
 private _event_name = "KILL_TRIGGERMAN";
 private _mt_event_key = format ["d_X_MTEVENT_%1_%2", d_cur_tgt_name, _event_name];
 
 diag_log [format ["start event: %1", _mt_event_key]];
 
+private _pilot_cls = if (!isNil "d_sm_pilottype" && {d_sm_pilottype isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_pilottype)}}) then {
+	d_sm_pilottype
+} else {
+	private _pl = ["allmen", d_own_side_short] call d_fnc_getunitlistm;
+	if (_pl isNotEqualTo []) then {_pl # 0} else {switch (d_own_side_short) do {case "W": {"B_Helipilot_F"}; case "E": {"O_helipilot_F"}; default {"I_helipilot_F"}}}
+};
+
 //position the event site at max distance 65% of target radius and min 25% of target radius
-private _poss = [[[_target_center, (d_cur_target_radius * 0.65)]],[[_target_center, (d_cur_target_radius * 0.25)]]] call BIS_fnc_randomPos;
+private _poss = [[[_target_center, (d_cur_target_radius * 0.65)]],[[_target_center, (d_cur_target_radius * 0.25)], "water"]] call BIS_fnc_randomPos;
+if (_poss isEqualTo [0, 0]) then {_poss = _target_center};
 private _x_mt_event_ar = [];
 
 //find a suitable building
-_buildings_array_sorted_by_distance = [[_poss, 200] call d_fnc_getbldgswithpositions, _poss] call d_fnc_sortarraybydistance;
+private _buildings_array_sorted_by_distance = [[_poss, 200] call d_fnc_getbldgswithpositions, _poss] call d_fnc_sortarraybydistance;
 private _unitsNotGarrisoned = [];
 private _bldg = nil;
 private _marker = nil;
 
 // create a temporary unit to help find a suitable building
 private _tempgroup = [d_own_side] call d_fnc_creategroup;
-private _tempunit = _tempgroup createUnit [d_sm_pilottype, [0,0,0], [], 0, "NONE"];
+private _tempunit = _tempgroup createUnit [_pilot_cls, [0,0,0], [], 0, "NONE"];
 
 {
 	_unitsNotGarrisoned = [getPos _x, [_tempunit], 199, false, false, false, false, 2, true, true, true] call d_fnc_Zen_OccupyHouse; // dry run
@@ -53,7 +62,8 @@ if (isNil "_bldg") exitWith {
 // only trigger the event when players are within 125x125 area of the building
 private _trigger = [getPos _bldg, [125,125,0,false,30], ["ANYPLAYER","PRESENT",true], ["this","thisTrigger setVariable ['d_event_start', true]",""]] call d_fnc_CreateTriggerLocal;
 
-waitUntil {sleep 0.1;!isNil {_trigger getVariable "d_event_start"}};
+waitUntil {sleep 1; d_mt_done || {d_current_target_index != _mt_idx || {!isNil {_trigger getVariable "d_event_start"}}}};
+if (d_mt_done || {d_current_target_index != _mt_idx}) exitWith {deleteVehicle _trigger};
 
 // event begins
 private _distance_to_rescue = 3.5; // meters
@@ -77,11 +87,11 @@ d_kb_logic1 kbTell [
 private _prisonerGroup = [d_own_side] call d_fnc_creategroup;
 
 __TRACE_1("","_prisonerGroup")
-private _pos = (getPos _bldg) findEmptyPosition [0, 99, d_sm_pilottype];
+private _pos = (getPos _bldg) findEmptyPosition [0, 99, _pilot_cls];
 if (_pos isEqualTo []) then { _pos = _poss };
 
 // create pilot1
-private _pilot1 = _prisonerGroup createUnit [d_sm_pilottype, _pos, [], 0, "NONE"];
+private _pilot1 = _prisonerGroup createUnit [_pilot_cls, _pos, [], 0, "NONE"];
 _x_mt_event_ar pushBack _pilot1;
 _allActors pushBack _pilot1;
 [_pilot1, 15] call d_fnc_nodamoffdyn;
@@ -108,20 +118,26 @@ if (d_with_dynsim == 0) then {
 
 sleep 2.333;
 
-// create 1 enemy with unusual hat/bandanna to help players identify them
+// create 1 enemy triggerman directly (do NOT use d_fnc_CreateInf so SM cleanup never deletes MT event units)
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
 private _hat_type = selectRandom ["H_Cap_red", "H_Shemag_olive_hs", "H_Bandanna_surfer"];
-private _enemyGuardGroup = (["specops", 0, "allmen", 1, getPos _bldg , 5, false, true, 1] call d_fnc_CreateInf) # 0;
+private _enemyGuardGroup = [d_side_enemy] call d_fnc_creategroup;
+_enemyGuardGroup deleteGroupWhenEmpty true;
+private _guardUnits = [getPos _bldg, ["allmen", d_enemy_side_short] call d_fnc_getunitlistm, _enemyGuardGroup, true, true, 1] call d_fnc_makemgroup;
+_enemyGuardGroup allowFleeing 0;
 {
 	[_x, 5] call d_fnc_nodamoffdyn;
 	_x forceSpeed 0;
 	_x unlinkItem (hmd _x); //remove nvgs
-	removeHeadgear _x;
-	_x addHeadgear _hat_type;
+	if (!_isNonVanilla && {isClass (configFile >> "CfgWeapons" >> _hat_type)}) then {
+		removeHeadgear _x;
+		_x addHeadgear _hat_type;
+	};
 	_x removeWeapon (secondaryWeapon _x); //remove launcher
 	removeBackpack _x;
 	_allActors pushBack _x;
 	_x_mt_event_ar pushBack _x;
-} forEach (units _enemyGuardGroup);
+} forEach _guardUnits;
 
 private _triggerman = leader _enemyGuardGroup;
 
@@ -140,7 +156,10 @@ private _success = false;
 private _start_fuse = time;
 private _warning_given = false;
 
-while {sleep 3.14; !d_mt_done; !_all_dead} do {
+while {sleep 3.14; !d_mt_done && {d_current_target_index == _mt_idx && {!_all_dead}}} do {
+	if (!alive _pilot1) exitWith {
+		_all_dead = true;
+	};
 	private _elapsed_time = (time - _start_fuse);
 	if (!alive _triggerman) exitWith {
 		_all_dead = true;
@@ -158,10 +177,9 @@ while {sleep 3.14; !d_mt_done; !_all_dead} do {
 		_warning_given = true;
 	};
 	// check if detonation time has elapsed
-	if (_elapsed_time > _defuse_time_limit) then {
+	if (_elapsed_time > _defuse_time_limit) exitWith {
 		_all_dead = true;
-		_bomb_type = "Rocket_04_HE_F";
-		_bomb = _bomb_type createVehicle [0,0,5000];
+		private _bomb = "Rocket_04_HE_F" createVehicle [0,0,5000];
 		_bomb setPosASL eyePos _pilot1;
 		// inform the players of the failure
 		sleep 7;
@@ -169,9 +187,7 @@ while {sleep 3.14; !d_mt_done; !_all_dead} do {
 	};
 };
 
-if (!_success) then {
-	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventSidePrisonersFail",d_kbtel_chan];
-} else {
+if (_success) then {
 	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventDetonateSuccess",d_kbtel_chan];
 	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventSidePrisonersSucceed",d_kbtel_chan];
 	diag_log ["killtriggerman success"];
@@ -187,6 +203,10 @@ if (!_success) then {
 	{
 		_x addScore _event_succeed_points;
 	} forEach ((allPlayers - entities "HeadlessClient_F") select {!(_x isKindOf "VirtualMan_F")});
+} else {
+	if (_all_dead) then {
+		d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventSidePrisonersFail",d_kbtel_chan];
+	};
 };
 
 deleteVehicle _trigger;
@@ -196,9 +216,10 @@ d_mt_event_messages_array deleteAt (d_mt_event_messages_array find _eventDescrip
 publicVariable "d_mt_event_messages_array";
 
 if (d_ai_persistent_corpses == 0) then {
-	waitUntil {sleep 10; d_mt_done};
+	waitUntil {sleep 5; d_mt_done || {d_current_target_index != _mt_idx}};
 } else {
-	sleep 120;
+	private _tEnd = time + 120;
+	waitUntil {sleep 5; time >= _tEnd || {d_mt_done || {d_current_target_index != _mt_idx}}};
 };
 
 // cleanup

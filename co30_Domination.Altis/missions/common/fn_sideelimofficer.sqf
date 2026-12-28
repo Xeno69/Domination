@@ -21,8 +21,20 @@ if (!_issniper) then {
 		_poss = _nposs;
 	};
 };
+if (isNil "_type" || {_type isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _type)}}) exitWith {
+	diag_log ["DOM sideelimofficer: invalid officer/sniper class", _type, "- aborting cleanly"];
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
 private _ogroup = [d_side_enemy] call d_fnc_creategroup;
 private _sm_vec = _ogroup createUnit [_type, _poss, [], 0, "NONE"];
+if (isNull _sm_vec) exitWith {
+	deleteGroup _ogroup;
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
 [_sm_vec] joinSilent _ogroup;
 _sm_vec allowDamage false;
 _sm_vec spawn {

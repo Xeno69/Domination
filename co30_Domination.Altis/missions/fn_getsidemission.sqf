@@ -64,8 +64,11 @@ if (_cur_sm_idx < 50000) then {
 sleep 7.012;
 [_cur_sm_idx] call d_fnc_s_sm_up;
 
-if (random 100 > 50 && {!(toLowerANSI d_x_sm_type in ["convoy", "deliver", "prisoners", "evac", "specops", "searescue", "boatraid"])}) then {
+private _smTypeL = toLowerANSI d_x_sm_type;
+if (random 100 > 50 && {!(_smTypeL in ["convoy", "deliver", "prisoners", "evac", "specops", "searescue", "boatraid", "minesnaval"])}) then {
 	d_sm_check_trigger = [d_x_sm_pos # 0, [30, 30, 0, false], ["ANYPLAYER", "PRESENT", false], ["this", "0 spawn d_fnc_smsurprise; deleteVehicle d_sm_check_trigger", ""]] call d_fnc_createtriggerlocal;
 };
 
-d_sm_check_trigger22 = [d_x_sm_pos # 0, [50, 50, 0, false], ["ANYPLAYER", "PRESENT", true], ["this", "0 spawn d_clear_smtrees", ""]] call d_fnc_createtriggerlocal;
+if !(_smTypeL in ["searescue", "boatraid", "minesnaval"]) then {
+	d_sm_check_trigger22 = [d_x_sm_pos # 0, [50, 50, 0, false], ["ANYPLAYER", "PRESENT", true], ["this", "0 spawn d_fnc_clear_smtrees", ""]] call d_fnc_createtriggerlocal;
+};

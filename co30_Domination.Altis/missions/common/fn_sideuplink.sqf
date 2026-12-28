@@ -42,7 +42,12 @@ while {!d_sm_uplink_started && {!d_sm_resolved && {alive _terminal}}} do {
 	sleep 2.5;
 };
 
-if (d_sm_resolved) exitWith {
+if (d_sm_resolved || {!alive _terminal}) exitWith {
+	remoteExecCall ["", _terminal];
+	if (!d_sm_resolved) then {
+		d_sm_winner = -1500;
+		d_sm_resolved = true;
+	};
 	d_sm_uplink_started = nil;
 	publicVariable "d_sm_uplink_started";
 };
@@ -52,8 +57,8 @@ _terminal allowDamage true;
 d_sm_uplink_destroyed = false;
 _terminal setVariable ["d_term_dmg", 0];
 _terminal addEventHandler ["HandleDamage", {
-	params ["_obj", "", "_dmg"];
-	if (_dmg > 0) then {
+	params ["_obj", "_sel", "_dmg"];
+	if (_sel isEqualTo "" && {_dmg > 0}) then {
 		private _tot = (_obj getVariable ["d_term_dmg", 0]) + _dmg;
 		_obj setVariable ["d_term_dmg", _tot];
 		if (_tot >= 2.0) then {d_sm_uplink_destroyed = true};
@@ -144,6 +149,7 @@ while {time < _end_time && {!d_sm_uplink_destroyed && {alive _terminal && {!d_sm
 	sleep 2;
 };
 
+remoteExecCall ["", _terminal];
 if (!isNull _terminal) then {
 	_terminal removeAllEventHandlers "HandleDamage";
 	_terminal removeAllEventHandlers "Explosion";

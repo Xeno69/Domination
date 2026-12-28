@@ -12,11 +12,12 @@ if (!isNil "d_sm_ew_pp_ar") then {
 	d_sm_ew_pp_ar = nil;
 };
 
-private _was_gps = shownGPS;
+if (isNil "d_sm_ew_was_gps") then {
+	d_sm_ew_was_gps = shownGPS;
+};
 private _pp_grain = ppEffectCreate ["FilmGrain", 2050];
 private _pp_chrom = ppEffectCreate ["ChromAberration", 2051];
 d_sm_ew_pp_ar = [_pp_grain, _pp_chrom];
-d_sm_ew_was_gps = _was_gps;
 
 if (!isStreamFriendlyUIEnabled) then {
 	[1, localize "STR_DOM_MISSIONSTRING_2132"] call d_fnc_sideorsyschat;
@@ -48,6 +49,7 @@ if (!isNil "d_sm_ew_pp_ar") then {
 	d_sm_ew_pp_ar = nil;
 };
 
-if (_was_gps) then {
+if (missionNamespace getVariable ["d_sm_ew_was_gps", false]) then {
 	showGPS true;
 };
+d_sm_ew_was_gps = nil;

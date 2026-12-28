@@ -6,6 +6,7 @@ __TRACE_1("","_this")
 if (!hasInterface) exitWith {};
 
 params ["_obj", "_type"];
+if (isNull _obj) exitWith {};
 
 if (_type == 0) exitWith {
 	_obj addAction [localize "STR_DOM_MISSIONSTRING_2024", {[_this # 0, 3] call BIS_fnc_dataTerminalAnimate}, nil, 1, true, true, "", "_target animationSourcePhase 'Antenna_source' == 0 && {d_player_canu}", 5];
@@ -16,7 +17,7 @@ if (_type == 0) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
 		/* 4 condition to show */			"_target animationSourcePhase 'Antenna_source' == 3 && {!(missionNamespace getVariable ['d_data_was_send', true]) && {player distance2D _target <= 5 && {d_player_canu}}}",
-		/* 5 condition for action */		"true",
+		/* 5 condition for action */		"_target animationSourcePhase 'Antenna_source' == 3 && {!(missionNamespace getVariable ['d_data_was_send', true]) && {_caller distance2D _target <= 5 && {d_player_canu}}}",
 		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_1838")},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
@@ -44,7 +45,7 @@ if (_type == 1) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 4 condition to show */			"!(missionNamespace getVariable ['d_sm_leak_sealed', true]) && {d_player_canu && {player distance2D _target <= 8}}",
-		/* 5 condition for action */		"true",
+		/* 5 condition for action */		"!(missionNamespace getVariable ['d_sm_leak_sealed', true]) && {d_player_canu && {_caller distance2D _target <= 8}}",
 		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2026")},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
@@ -72,10 +73,14 @@ if (_type == 2) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 4 condition to show */			"!(missionNamespace getVariable ['d_sm_farpseized', true]) && {d_player_canu && {player distance2D _target <= 6}}",
-		/* 5 condition for action */		"true",
+		/* 5 condition for action */		"!(missionNamespace getVariable ['d_sm_farpseized', true]) && {d_player_canu && {_caller distance2D _target <= 6}}",
 		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2032")},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
+#ifdef __TT__
+			d_sm_side_caller = side group _caller;
+			publicVariable "d_sm_side_caller";
+#endif
 			d_sm_farpseized = true;
 			publicVariable "d_sm_farpseized";
 			systemChat (localize "STR_DOM_MISSIONSTRING_2030");
@@ -97,10 +102,14 @@ if (_type == 3) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
 		/* 4 condition to show */			"alive _target && {!(missionNamespace getVariable ['d_sm_uav_data_recovered', true]) && {d_player_canu && {player distance2D _target <= 6}}}",
-		/* 5 condition for action */		"alive _target",
+		/* 5 condition for action */		"alive _target && {!(missionNamespace getVariable ['d_sm_uav_data_recovered', true]) && {d_player_canu && {_caller distance2D _target <= 6}}}",
 		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2123")},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
+#ifdef __TT__
+			d_sm_side_caller = side group _caller;
+			publicVariable "d_sm_side_caller";
+#endif
 			d_sm_uav_data_recovered = true;
 			publicVariable "d_sm_uav_data_recovered";
 		},
@@ -120,10 +129,14 @@ if (_type == 4) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 4 condition to show */			"!(missionNamespace getVariable ['d_sm_ew_disabled', true]) && {d_player_canu && {player distance2D _target <= 5}}",
-		/* 5 condition for action */		"true",
+		/* 5 condition for action */		"!(missionNamespace getVariable ['d_sm_ew_disabled', true]) && {d_player_canu && {_caller distance2D _target <= 5}}",
 		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2130")},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
+#ifdef __TT__
+			d_sm_side_caller = side group _caller;
+			publicVariable "d_sm_side_caller";
+#endif
 			d_sm_ew_disabled = true;
 			publicVariable "d_sm_ew_disabled";
 			systemChat (localize "STR_DOM_MISSIONSTRING_2131");
@@ -144,10 +157,14 @@ if (_type == 5) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
 		/* 4 condition to show */			"!(missionNamespace getVariable ['d_sm_uplink_started', true]) && {d_player_canu && {player distance2D _target <= 5}}",
-		/* 5 condition for action */		"true",
+		/* 5 condition for action */		"!(missionNamespace getVariable ['d_sm_uplink_started', true]) && {d_player_canu && {_caller distance2D _target <= 5}}",
 		/* 6 code executed on start */		{},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
+#ifdef __TT__
+			d_sm_side_caller = side group _caller;
+			publicVariable "d_sm_side_caller";
+#endif
 			d_sm_uplink_started = true;
 			publicVariable "d_sm_uplink_started";
 		},
@@ -167,12 +184,14 @@ if (_type == 6) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_search_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_search_ca.paa",
 		/* 4 condition to show */			"!isNil 'd_sm_bb_carrier' && {isNull d_sm_bb_carrier && {d_player_canu && {player distance2D _target <= 4}}}",
-		/* 5 condition for action */		"true",
+		/* 5 condition for action */		"!isNil 'd_sm_bb_carrier' && {isNull d_sm_bb_carrier && {d_player_canu && {_caller distance2D _target <= 4}}}",
 		/* 6 code executed on start */		{},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
-			d_sm_bb_carrier = _caller;
-			publicVariable "d_sm_bb_carrier";
+			if (isNull (missionNamespace getVariable ["d_sm_bb_carrier", objNull])) then {
+				d_sm_bb_carrier = _caller;
+				publicVariable "d_sm_bb_carrier";
+			};
 		},
 		/* 9 code executed on interruption */	{},
 		/* 10 arguments */					[],
@@ -190,10 +209,14 @@ if (_type == 7) exitWith {
 		/* 2 idle icon */					"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 3 progress icon */				"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_hack_ca.paa",
 		/* 4 condition to show */			"alive _target && {!(missionNamespace getVariable ['d_sm_ied_defused', true]) && {d_player_canu && {player distance2D _target <= 4}}}",
-		/* 5 condition for action */		"alive _target",
+		/* 5 condition for action */		"alive _target && {!(missionNamespace getVariable ['d_sm_ied_defused', true]) && {d_player_canu && {_caller distance2D _target <= 4}}}",
 		/* 6 code executed on start */		{systemChat (localize "STR_DOM_MISSIONSTRING_2153")},
 		/* 7 code executed per tick */		{},
 		/* 8 code executed on completion */	{
+#ifdef __TT__
+			d_sm_side_caller = side group _caller;
+			publicVariable "d_sm_side_caller";
+#endif
 			d_sm_ied_defused = true;
 			publicVariable "d_sm_ied_defused";
 			systemChat (localize "STR_DOM_MISSIONSTRING_2154");

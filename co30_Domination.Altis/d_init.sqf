@@ -36,8 +36,8 @@ if (hasInterface) then {
 	d_curviewdistance = _vd;
 	d_curobjectdistance = _vd + 100;
 	
-	d_ViewDistanceVec = profileNamespace getVariable ["dom_viewdistancevec", d_curviewdistance];
-	d_ViewDistanceAir = profileNamespace getVariable ["dom_viewdistanceair", d_curviewdistance];
+	d_ViewDistanceVec = (profileNamespace getVariable ["dom_viewdistancevec", d_curviewdistance]) min d_MaxViewDistance;
+	d_ViewDistanceAir = (profileNamespace getVariable ["dom_viewdistanceair", d_curviewdistance]) min d_MaxViewDistance;
 	
 	d_VD_Combi_use_InfVD = profileNamespace getVariable ["dom_vd_combi_use_infvd", false];
 	
@@ -76,18 +76,17 @@ if (d_GrasAtStart == 1) then {
 			d_graslayer_index = 1;
 			setTerrainGrid 25;
 		} else {
-			private _tg = profileNamespace getVariable ["dom_terraingrid", getTerrainGrid];
+			private _tg = profileNamespace getVariable ["dom_terraingrid", 25];
 			diag_log ["DOM terraingrid at start:", _tg];
+			private _tmpidx = [50, 25, 12.5, 6.25, 3.125] find _tg;
+			if (_tmpidx == -1) then {
+				_tg = 25;
+				_tmpidx = 1;
+			};
 			if (_tg != getTerrainGrid) then {
 				setTerrainGrid _tg;
-				private _tmpidx = [50, 25, 12.5, 6.25, 3.125] find _tg;
-				if (_tmpidx != -1) then {
-					d_graslayer_index = _tmpidx;
-				};
-			} else {
-				setTerrainGrid 25;
-				d_graslayer_index = 1;
 			};
+			d_graslayer_index = _tmpidx;
 		};
 	};
 };
@@ -101,16 +100,19 @@ call d_fnc_maketarget_names;
 d_service_buildings = [[], [], []];
 #ifndef __TT__
 if (d_dis_servicep == 1) then {
-	if (markerPos "d_base_jet_sb" isNotEqualTo [0,0,0]) then {
-		d_service_buildings set [0, [markerPos "d_base_jet_sb", markerDir "d_base_jet_sb"]];
+	private _mpos = markerPos "d_base_jet_sb";
+	if (_mpos isNotEqualTo [0,0,0]) then {
+		d_service_buildings set [0, [_mpos, markerDir "d_base_jet_sb"]];
 	};
 	if (!d_ifa3 && {!d_spe}) then {
-		if (markerPos "d_base_chopper_sb" isNotEqualTo [0,0,0]) then {
-			d_service_buildings set [1, [markerPos "d_base_chopper_sb", markerDir "d_base_chopper_sb"]];
+		_mpos = markerPos "d_base_chopper_sb";
+		if (_mpos isNotEqualTo [0,0,0]) then {
+			d_service_buildings set [1, [_mpos, markerDir "d_base_chopper_sb"]];
 		};
 	};
-	if (markerPos "d_base_wreck_sb" isNotEqualTo [0,0,0]) then {
-		d_service_buildings set [2, [markerPos "d_base_wreck_sb", markerDir "d_base_wreck_sb"]];
+	_mpos = markerPos "d_base_wreck_sb";
+	if (_mpos isNotEqualTo [0,0,0]) then {
+		d_service_buildings set [2, [_mpos, markerDir "d_base_wreck_sb"]];
 	};
 };
 d_FLAG_BASE allowDamage false;
@@ -123,7 +125,8 @@ if (isServer) then {
 // position base, side a and b length, direction and circle (false)/rectangle(true), like trigger; for the enemy at base area and marker
 "d_base_marker" setMarkerAlphaLocal 0;
 private _msize = markerSize "d_base_marker";
-d_base_array = [[markerPos "d_base_marker" # 0, markerPos "d_base_marker" # 1, 1.9], _msize # 0, _msize # 1, markerDir "d_base_marker", true];
+private _bmpos = markerPos "d_base_marker";
+d_base_array = [[_bmpos # 0, _bmpos # 1, 1.9], _msize # 0, _msize # 1, markerDir "d_base_marker", true];
 #else
 d_EFLAG_BASE allowDamage false;
 d_WFLAG_BASE allowDamage false;
@@ -132,9 +135,11 @@ d_WFLAG_BASE allowDamage false;
 "d_base_marker_e" setMarkerAlphaLocal 0;
 private _msize = markerSize "d_base_marker_w";
 private _msize2 = markerSize "d_base_marker_e";
+private _bmposw = markerPos "d_base_marker_w";
+private _bmpose = markerPos "d_base_marker_e";
 d_base_array = [
-	[[markerPos "d_base_marker_w" # 0, markerPos "d_base_marker_w" # 1, 1.9], _msize # 0, _msize # 1, markerDir "d_base_marker_w", true], // blufor
-	[[markerPos "d_base_marker_e" # 0, markerPos "d_base_marker_e" # 1, 1.9], _msize2 # 0, _msize2 # 1, markerDir "d_base_marker_e", true] // opfor
+	[[_bmposw # 0, _bmposw # 1, 1.9], _msize # 0, _msize # 1, markerDir "d_base_marker_w", true], // blufor
+	[[_bmpose # 0, _bmpose # 1, 1.9], _msize2 # 0, _msize2 # 1, markerDir "d_base_marker_e", true] // opfor
 ];
 #endif
 
@@ -166,10 +171,11 @@ if (isServer) then {
 	
 	// marker position of the player ammobox at base and other player ammoboxes (marker always needs to start with d_player_ammobox_pos)
 	// note, in the TT version add the side to the array too
-	private _allMapMarkers = allMapMarkers select {_x find "d_player_ammobox_pos" == 0};
+	private _allMarkers = allMapMarkers;
+	private _allMapMarkers = _allMarkers select {_x find "d_player_ammobox_pos" == 0};
 
 #ifndef __TT__
-	private _farpmarkers = allMapMarkers select {_x select [0, 13] == "d_farp_marker"};
+	private _farpmarkers = _allMarkers select {_x find "d_farp_marker" == 0};
 
 	d_player_ammoboxes = [];
 	private _smmcounter = 1243;
@@ -181,59 +187,48 @@ if (isServer) then {
 	{
 		private _mark = _x;
 		private _markerpos = markerPos _mark;
-		private _idxflag = -1;
+		private _idxflag = _all_farp_flags findIf {_markerpos distance2D _x < 20};
+		private _farpFlag = if (_idxflag != -1) then {_all_farp_flags # _idxflag} else {objNull};
 		if (_markerpos distance2D _the_carrier > 200) then {
-			_idxflag = _all_farp_flags findIf {_markerpos distance2D _x < 20};
-			if (_idxflag != -1) then {
+			if (!isNull _farpFlag) then {
 				if (d_retakefarps == 1) then {
-					(_all_farp_flags # _idxflag) setVariable ["d_farptaken", true, true];
+					_farpFlag setVariable ["d_farptaken", true, true];
 				};
-				if (isNil {(_all_farp_flags # _idxflag) getVariable "d_farptaken"}) then {
-					(_all_farp_flags # _idxflag) setVariable ["d_farp_aboxmarker", _mark];
+				if (isNil {_farpFlag getVariable "d_farptaken"}) then {
+					_farpFlag setVariable ["d_farp_aboxmarker", _mark];
 					_mark setMarkerAlpha 0;
-					private _name = format ["%1 %2", localize "STR_DOM_MISSIONSTRING_1762", _icounter, true];
-					(_all_farp_flags # _idxflag) setVariable ["d_name", _name, true];
+					private _name = format ["%1 %2", localize "STR_DOM_MISSIONSTRING_1762", _icounter];
+					_farpFlag setVariable ["d_name", _name, true];
 					_icounter = _icounter + 1;
+					private _idx = _farpmarkers findIf {_markerpos distance2D markerPos _x < 40};
+					if (_idx != -1) then {
+						private _fmk = _farpmarkers # _idx;
+						_farpFlag setVariable ["d_farp_marker", _fmk];
+						_fmk setMarkerAlpha 0;
+					};
 				} else {
 					_idxflag = -1;
 				};
 			};
-			if (_idxflag != -1) then {
-				private _idx = _farpmarkers findIf {_markerpos distance2D markerPos _x < 40};
-				if (_idx != -1) then {
-					(_all_farp_flags # _idxflag) setVariable ["d_farp_marker", _farpmarkers # _idx];
-					(_farpmarkers # _idx) setMarkerAlpha 0;
-				};
-			};
 		} else {
-			_idxflag = _all_farp_flags findIf {_markerpos distance2D _x < 20};
-			if (_idxflag != -1) then {
-				(_all_farp_flags # _idxflag) setVariable ["d_farptaken", true, true];
+			if (!isNull _farpFlag) then {
+				_farpFlag setVariable ["d_farptaken", true, true];
 				_idxflag = -1;
 			};
 		};
 		if (_idxflag == -1) then {
-			d_player_ammoboxes pushBack ([_x] call d_fnc_aboxcreate);
+			d_player_ammoboxes pushBack ([_mark] call d_fnc_aboxcreate);
 		} else {
 			if (d_retakefarps == 0) then {
-				[format ["d_smm|%1|farp", _smmcounter], (_all_farp_flags # _idxflag), "ICON", "ColorBlack", [1, 1], "", 0, "Empty"] call d_fnc_CreateMarkerGlobal;
+				[format ["d_smm|%1|farp", _smmcounter], _farpFlag, "ICON", "ColorBlack", [1, 1], "", 0, "Empty"] call d_fnc_CreateMarkerGlobal;
 				_smmcounter = _smmcounter + 1;
 			};
 		};
 	} forEach _allMapMarkers;
 #else
 	d_player_ammoboxes = [[], []];
-
-	private _tempar = d_player_ammoboxes # 1;
-	private _rem = _allMapMarkers select {_x find "d_player_ammobox_pos_e" == 0};
 	{
-		_tempar pushBack ([_x] call d_fnc_aboxcreate);
-	} forEach _rem;
-	_allMapMarkers = _allMapMarkers - _rem;
-
-	_tempar = d_player_ammoboxes # 0;
-	{
-		_tempar pushBack ([_x] call d_fnc_aboxcreate);
+		(d_player_ammoboxes # ([0, 1] select (_x find "d_player_ammobox_pos_e" == 0))) pushBack ([_x] call d_fnc_aboxcreate);
 	} forEach _allMapMarkers;
 #endif
 	publicVariable "d_player_ammoboxes";
@@ -399,7 +394,7 @@ if (isNil "d_cur_tgt_enemy_units") then {
 	d_cur_tgt_enemy_units = [];
 };
 
-if (isNil "d_mt_tower") then {
+if (isNil "d_mt_tower_pos") then {
 	d_mt_tower_pos = [];
 };
 
@@ -410,9 +405,7 @@ if (isNil "d_object_spawn_blacklist_common") then {
 };
 
 if (isNil "d_object_spawn_blacklist_civs") then {
-	d_object_spawn_blacklist_civs = [
-		#include "init\d_bldg_blacklist_common.sqf"
-		,
+	d_object_spawn_blacklist_civs = d_object_spawn_blacklist_common + [
 		#include "init\d_bldg_blacklist_civs.sqf"
 	];
 };
@@ -437,7 +430,7 @@ if (isServer) then {
 #ifndef __TT__
 	0 spawn {
 		scriptName "spawn_initx_createbase";
-		waitUntil {time > 0};
+		waitUntil {sleep 0.1; time > 0};
 		sleep 2;
 
 		private _mmm = markerPos "d_base_sb_ammoload";
@@ -539,21 +532,34 @@ if (isServer) then {
 	//0-99 = MHQ, 100-199 = Medic vehicles, 200-299 = Fuel, Repair, Reammo trucks, 300-399 = Engineer Salvage trucks, 400-499 = Transport trucks
 	// new in 3.70  third parameter for MHQ means a message will be displayed for a MHQ if it gets destroyed
 	private _vecsar = [[d_vec_mhq_1,0,localize "STR_DOM_MISSIONSTRING_12"],[d_vec_mhq_2,1, localize "STR_DOM_MISSIONSTRING_13"],[d_vec_med_1,100],[d_vec_rep_1,200],[d_vec_fuel_1,201],[d_vec_ammo_1,202], [d_vec_rep_2,203],[d_vec_fuel_2,204], [d_vec_ammo_2,205], [d_vec_eng_1,300], [d_vec_eng_2,301], [d_vec_trans_1,400], [d_vec_trans_2,401]] select {!isNil {_x # 0}};
+	private _wreckIdx = 0;
+	private _boats = [];
+	private _specialv = [];
 	{
-		_vecsar pushBack [_x, 500 + _forEachIndex];
-	} forEach (vehicles select {(str _x) find "d_vec_wreck_" == 0});
+		private _vstr = str _x;
+		call {
+			if (_vstr find "d_vec_wreck_" == 0) exitWith {
+				_vecsar pushBack [_x, 500 + _wreckIdx];
+				_wreckIdx = _wreckIdx + 1;
+			};
+			if (_vstr find "d_boat_" == 0) exitWith {
+				_boats pushBack _x;
+			};
+			if (_vstr find "d_vecs_special_" == 0) exitWith {
+				_specialv pushBack _x;
+			};
+		};
+	} forEach vehicles;
 	if (!isNil "d_additional_mhqs") then {
 		{
 			private _num = 2 + _forEachIndex;
-			_vecsar pushBack [_x, _num, "MHQ " + str (_num)];
+			_vecsar pushBack [_x, _num, "MHQ " + str _num];
 		} forEach d_additional_mhqs;
 	};
 	_vecsar call d_fnc_initvrespawn2;
 	{
 		[_x, 300, false] spawn d_fnc_vehirespawn;
-	} forEach (vehicles select {(str _x) find "d_boat_" == 0});
-	
-	private _specialv = vehicles select {(str _x) find "d_vecs_special_" == 0};
+	} forEach _boats;
 	if (_specialv isNotEqualTo []) then {
 		_specialv call d_fnc_initvecsspecial;
 	};
@@ -654,10 +660,11 @@ if (isServer) then {
 
 if (hasInterface) then {
 #ifndef __TT__
+	private _allHeliH = allMissionObjects "HeliH";
 	if (d_dis_servicep == 1) then {
 		{
 			[format ["d_wreck_service%1", _forEachIndex], _x,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_0",0,"n_service"] call d_fnc_CreateMarkerLocal;
-		} forEach ((allMissionObjects "HeliH") select {(str _x) select [0, 11] == "d_wreck_rep"});
+		} forEach (_allHeliH select {(str _x) find "d_wreck_rep" == 0});
 		if (!isNil "d_jet_trigger") then {
 			["d_aircraft_service", d_jet_trigger,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_2",0,"n_service"] call d_fnc_CreateMarkerLocal;
 		};
@@ -678,7 +685,7 @@ if (hasInterface) then {
 	};
 	{
 		[format ["d_Ammobox_Reload%1", _forEachIndex],_x,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_5",0,"hd_dot"] call d_fnc_CreateMarkerLocal;
-	} forEach ((allMissionObjects "HeliH") select {(str _x) select [0, 10] == "D_AMMOLOAD"});
+	} forEach (_allHeliH select {(str _x) find "D_AMMOLOAD" == 0});
 	["d_teleporter", d_FLAG_BASE,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_6",0,"mil_flag"] call d_fnc_CreateMarkerLocal;
 	
 	if (d_without_sm_bonus == 0) then {
@@ -726,14 +733,32 @@ if (hasInterface) then {
 		"Start","d_chopper_serviceR","d_wreck_serviceR","d_teleporter_1","d_aircraft_serviceR","bonus_airR","bonus_vehiclesR","d_Ammobox ReloadR","Start_opfor","d_vehicle_serviceR", "d_runwaymarker_o", "d_runwaymarker"];
 #endif
 
+	private _bbFlags = [];
+	private _rpFlags = [];
+	{
+		private _fstr = str _x;
+		if (_fstr find "d_flag_bb" == 0) then {
+#ifndef __TT__
+			if (!isNil {_x getVariable "d_farptaken"}) then {
+				_bbFlags pushBack _x;
+			};
+#else
+			_bbFlags pushBack _x;
+#endif
+		} else {
+			if (_fstr find "d_respawn_point" == 0) then {
+				_rpFlags pushBack _x;
+			};
+		};
+	} forEach (allMissionObjects "FlagCarrierCore");
+
 	private _icounter_o = 0;
 	private _icounter_b = 0;
 	private _icounter_i = 0;
-	private _allmissobjs = allMissionObjects "FlagCarrierCore";
 	{
 #ifndef __TT__
 		private _fla = _x;
-		if (d_additional_respawn_points isEqualTo [] || {d_additional_respawn_points findIf {count _x > 7 && {(_x # 7) == _fla}} == -1}) Then {
+		if (d_additional_respawn_points isEqualTo [] || {d_additional_respawn_points findIf {count _x > 6 && {(_x # 6) == _fla}} == -1}) then {
 #endif
 		private _side = _x getVariable ["d_flagside", blufor];
 		private _name = _x getVariable "d_name";
@@ -756,10 +781,8 @@ if (hasInterface) then {
 		d_additional_respawn_points pushBack [format ["d_add_farp_%1", _x], str _x, _name, _side, d_vec_at_farp == 0, getPosASL _x, _x];
 #ifndef __TT__
 		};
-	} forEach ((_allmissobjs select {(str _x) find "d_flag_bb" == 0}) select {!isNil {_x getVariable "d_farptaken"}});
-#else
-	} forEach (_allmissobjs select {(str _x) find "d_flag_bb" == 0});
 #endif
+	} forEach _bbFlags;
 	_icounter_o = 0;
 	_icounter_b = 0;
 	_icounter_i = 0;
@@ -782,7 +805,7 @@ if (hasInterface) then {
 			_name = format ["%1 %2", localize "STR_DOM_MISSIONSTRING_1826", _icounter];
 		};
 		d_additional_respawn_points pushBack [format ["d_add_farp_%1", _x], str _x, _name, _side, true, getPosASL _x, _x];
-	} forEach (_allmissobjs select {(str _x) find "d_respawn_point" == 0});
+	} forEach _rpFlags;
 
 	if (d_with_ranked) then {
 		call {
@@ -819,8 +842,11 @@ if (hasInterface) then {
 };
 
 if (d_EnablePhronkFurniture > 0) then {
-	PF_Range=d_EnablePhronkFurniture; //Activation range on buildings to spawn furniture (Default = 60)
-	if (isServer)then {PFrun = false; 0 spawn compileFinal(preprocessFile"PF\init.sqf")};
+	PF_Range = d_EnablePhronkFurniture; //Activation range on buildings to spawn furniture (Default = 60)
+	if (isServer) then {
+		PFrun = false;
+		0 spawn compileScript ["PF\init.sqf", true];
+	};
 };
 d_init_processed = true;
 

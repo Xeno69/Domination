@@ -28,10 +28,9 @@ if (_dtype == 0) then {
 		(_display displayCtrl 1003) ctrlShow false;
 		(_display displayCtrl 1000) ctrlEnable false;
 		(_display displayCtrl 1000) ctrlShow false;
-		(_display displayCtrl 3000) ctrlShow false;
+		{(_display displayCtrl _x) ctrlShow false} forEach [3000, 900, 11003, 11004];
 	} else {
-		(_display displayCtrl 3000) ctrlShow false;
-		(_display displayCtrl 1000) ctrlShow false;
+		{(_display displayCtrl _x) ctrlShow false} forEach [3000, 900, 11003, 11004, 1000];
 	};
 	//__TRACE_1("","d_tk_forgive")
 	if (d_tk_forgive == 1 || {d_no_teamkill == 0}) then {

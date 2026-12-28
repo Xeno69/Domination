@@ -6,16 +6,21 @@ if !(isServer) exitWith {};
 params ["_posi_array", "_dirs"];
 
 private _boats_ar = [];
-private _boatt =
-#ifdef __OWN_SIDE_BLUFOR__
-	"O_Boat_Transport_01_F";
-#endif
-#ifdef __OWN_SIDE_OPFOR__
-	"B_Boat_Transport_01_F";
-#endif
-#ifdef __OWN_SIDE_INDEPENDENT__
-	"O_Boat_Transport_01_F";
-#endif
+private _boatt = call {
+	if (d_vn && {isClass (configFile >> "CfgVehicles" >> "vn_o_boat_01_00")}) exitWith {"vn_o_boat_01_00"};
+	if (d_unsung && {isClass (configFile >> "CfgVehicles" >> "UNS_ASSAULT_BOAT_VC")}) exitWith {"UNS_ASSAULT_BOAT_VC"};
+	if (!isNil "d_sm_speedboat" && {d_sm_speedboat isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)}}) exitWith {d_sm_speedboat};
+	switch (d_enemy_side_short) do {
+		case "W": {"B_Boat_Transport_01_F"};
+		case "G": {"I_Boat_Transport_01_F"};
+		default {"O_Boat_Transport_01_F"};
+	}
+};
+if !(_boatt isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> _boatt)}) exitWith {
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
 for "_ii" from 0 to 3 do {
 	private _boat = createVehicle [_boatt, _posi_array # _ii, [], 0, "NONE"];
 	_boat setDir (_dirs # _ii);

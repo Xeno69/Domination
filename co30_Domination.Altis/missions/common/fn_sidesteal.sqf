@@ -4,10 +4,12 @@
 if !(isServer) exitWith {};
 
 sleep 10.213;
+if (d_sm_resolved) exitWith {};
 
 params ["_vec", ["_vpos", []], ["_vdir", -4.5], ["_vtype", ""], ["_docreatearmor", false], ["_docreateinf", false]];
 
 if (isNull _vec) then {
+	if (isNil "_vtype" || {_vtype isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _vtype)}}) exitWith {};
 	_vpos set [2, 0];
 	_vec = createVehicle [_vtype, _vpos, [], 0, "CAN_COLLIDE"];
 	_vec allowDamage false;
@@ -20,6 +22,13 @@ if (isNull _vec) then {
 		if (!isNull _this) then {_this allowDamage true};
 	};
 	sleep 1;
+};
+
+if (isNull _vec) exitWith {
+	diag_log ["DOM sidesteal: failed to spawn vehicle class", _vtype, "- aborting cleanly"];
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
 };
 
 if !(_vec isKindOf "Air") then {

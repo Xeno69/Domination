@@ -14,6 +14,7 @@ if (isNil "_pos_center") exitWith {
 		diag_log ["fn_createarmor.sqf _fnc_scriptNameParent: ", _fnc_scriptNameParent];
 	};
 	diag_log ["fn_createarmor.sqf _this: ", _this];
+	[]
 };
 if (_radius < 50) then {
 	_do_patrol = false;
@@ -22,6 +23,7 @@ __TRACE_3("","_pos_center","_radius","_do_patrol")
 private _ret_grps = [];
 
 private _with_less_armor_side = [d_WithLessArmor_side, selectRandom [0, 1, 2]] select (d_WithLessArmor_side == 3);
+if (_with_less_armor_side == 2) exitWith {[]};
 
 for "_nr" from 0 to 2 do {
 	private _nrg = [_this # (1 + (_nr * 2)), selectRandom [0, 1]] select (_with_less_armor_side == 1);
@@ -38,7 +40,7 @@ for "_nr" from 0 to 2 do {
 				private "_pos";
 				if (_radius > 0) then {
 					_pos = [_pos_center, _radius, 2] call d_fnc_GetRanPointCircle;
-					if (_pos isEqualTo []) then {
+					if (_pos isEqualTo [] || {_istatatic && {isOnRoad _pos}}) then {
 						for "_ee" from 0 to 99 do {
 							_pos = [_pos_center, _radius, 2] call d_fnc_GetRanPointCircle;
 							if (_istatatic && {isOnRoad _pos}) then {
@@ -87,6 +89,7 @@ for "_nr" from 0 to 2 do {
 				[_newgroup, 15, _dohc] spawn {
 					scriptName "spawn createarmor";
 					sleep (_this # 1);
+					if (isNull (_this # 0)) exitWith {};
 					if (_this # 2) then {
 						(_this # 0) call d_fnc_addgrp2hc;
 					};

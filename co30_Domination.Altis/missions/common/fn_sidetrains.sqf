@@ -8,6 +8,15 @@ if (!isServer) exitWith {};
 
 params ["_pos", "_trains"];
 
+_trains = _trains select {!isNil "_x" && {!isNull _x}};
+if (_trains isEqualTo []) exitWith {
+	diag_log "DOM sidetrains: no valid train objects - aborting cleanly";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+d_x_sm_vec_rem_ar append _trains;
+
 sleep 2.333;
 ["specops", 2, "allmen", 2, _pos, 200, true] spawn d_fnc_CreateInf;
 sleep 2.333;

@@ -7,7 +7,7 @@ if !(isServer) exitWith {};
 params ["_poss", ["_createarmor", false], ["_createinf", false]];
 
 // Pick mod/faction-native mortar from d_veh_a_<side> idx 8 ("arty"); never fall back to vanilla mortar in non-vanilla mods
-private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf || {d_ws}}}}}}}}}};
 private _vehTable = missionNamespace getVariable [format ["d_veh_a_%1", d_enemy_side_short], []];
 private _artyList = if (count _vehTable > 8) then { _vehTable # 8 } else { [] };
 private _mortarCandidates = _artyList select {
@@ -29,6 +29,7 @@ private _mortar_class = if (_mortarCandidates isNotEqualTo []) then {
 };
 if (_mortar_class isEqualTo "") exitWith {
 	diag_log "DOM sidemortarpit: no mod-native StaticMortar available, aborting side mission cleanly";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
 	d_sm_winner = 0;
 	d_sm_resolved = true;
 };
@@ -128,8 +129,7 @@ while {!d_sm_resolved && {{alive _x} count _mortars > 0}} do {
 				{!(_x getVariable ["xr_pluncon", false])} &&
 				{!(_x getVariable ["ace_isunconscious", false])} &&
 				{(vehicle _x) isKindOf "Land"} &&
-				{private _d = _x distance2D _poss; _d > 130 && {_d < 1800}} &&
-				{(_x distance2D _poss < 850) || {(d_side_enemy knowsAbout _x) >= 1.5}}
+				{private _d = _x distance2D _poss; _d > 130 && {_d < 1800 && {_d < 850 || {(d_side_enemy knowsAbout _x) >= 1.5}}}}
 			};
 			if (_targets isNotEqualTo []) then {
 				private _tgt = selectRandom _targets;

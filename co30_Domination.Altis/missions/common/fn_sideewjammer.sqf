@@ -70,6 +70,8 @@ while {!d_sm_ew_disabled && {alive _radar && {!d_sm_resolved}}} do {
 };
 
 deleteMarker _ew_mar;
+remoteExecCall ["", _radar];
+remoteExecCall ["", _terminal];
 
 d_sm_ew_disabled = true;
 publicVariable "d_sm_ew_disabled";

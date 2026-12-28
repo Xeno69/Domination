@@ -2,7 +2,7 @@
 //#define __DEBUG__
 #include "..\x_setup.sqf"
 
-if (!hasInterface || {isStreamFriendlyUIEnabled}) exitWith {};
+if (!hasInterface || {isStreamFriendlyUIEnabled || {!alive player || {player getVariable ["xr_pluncon", false] || {player getVariable ["ace_isunconscious", false]}}}}) exitWith {};
 
 params ["_strkey", ["_arg1", ""], ["_arg2", ""], ["_do_hint", false]];
 

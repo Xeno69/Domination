@@ -24807,6 +24807,125 @@
 <Korean>[ATC %1] %2: 현재 위치에서 이륙 허가 (방위 %3°)</Korean>
 <Original>[ATC %1] %2: CLEARED FOR TAKEOFF FROM PRESENT POSITION (HDG %3°)</Original>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2218">
+<English>Shut down Radio Tower generator</English>
+<German>Funkmast-Generator abschalten</German>
+<Spanish>Apagar generador de la torre de radio</Spanish>
+<Portuguese>Desligar gerador da torre de rádio</Portuguese>
+<French>Couper le générateur de la tour radio</French>
+<Russian>Отключить генератор радиовышки</Russian>
+<Italian>Spegni generatore della torre radio</Italian>
+<Czech>Vypnout generátor rádiové věže</Czech>
+<Polish>Wyłącz generator wieży radiowej</Polish>
+<Hungarian>Rádiótorony generátorának leállítása</Hungarian>
+<Chinesesimp>关闭无线电塔发电机</Chinesesimp>
+<Chinese>關閉無線電塔發電機</Chinese>
+<Japanese>電波塔の発電機を停止</Japanese>
+<Korean>라디오 타워 발전기 끄기</Korean>
+<Original>Shut down Radio Tower generator</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2219">
+<English>Radio tower generator disabled! Searchlight and alarm system are now offline.</English>
+<German>Funkmast-Generator ausgeschaltet! Suchscheinwerfer und Alarmsystem sind jetzt deaktiviert.</German>
+<Spanish>¡Generador de la torre de radio desactivado! El reflector y la alarma están fuera de servicio.</Spanish>
+<Portuguese>Gerador da torre de rádio desativado! O holofote e o sistema de alarme estão offline.</Portuguese>
+<French>Générateur de la tour radio coupé ! Le projecteur et l'alarme sont hors service.</French>
+<Russian>Генератор радиовышки отключён! Прожектор и система тревоги выведены из строя.</Russian>
+<Italian>Generatore della torre radio disattivato! Riflettore e sistema d'allarme ora sono spenti.</Italian>
+<Czech>Generátor rádiové věže vyřazen! Světlomet a poplašný systém jsou mimo provoz.</Czech>
+<Polish>Generator wieży radiowej wyłączony! Reflektor i system alarmowy są nieaktywne.</Polish>
+<Hungarian>A rádiótorony generátora kikapcsolva! A keresőfény és a riasztórendszer leállt.</Hungarian>
+<Chinesesimp>无线电塔发电机已关闭！探照灯和警报系统现已离线。</Chinesesimp>
+<Chinese>無線電塔發電機已關閉！探照燈和警報系統現已離線。</Chinese>
+<Japanese>電波塔の発電機を停止しました！サーチライトと警報システムが無効化されました。</Japanese>
+<Korean>라디오 타워 발전기가 비활성화되었습니다! 탐조등과 경보 시스템이 꺼졌습니다.</Korean>
+<Original>Radio tower generator disabled! Searchlight and alarm system are now offline.</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2220">
+<English>ALERT! Radio tower alarm triggered — enemy patrols are converging on the tower!</English>
+<German>ALARM! Funkmast-Alarm ausgelöst — feindliche Patrouillen rücken zum Turm vor!</German>
+<Spanish>¡ALERTA! Alarma de la torre de radio activada — ¡las patrullas enemigas convergen hacia la torre!</Spanish>
+<Portuguese>ALERTA! Alarme da torre de rádio acionado — patrulhas inimigas estão convergindo para a torre!</Portuguese>
+<French>ALERTE ! Alarme de la tour radio déclenchée — des patrouilles ennemies convergent vers la tour !</French>
+<Russian>ТРЕВОГА! Сработала сигнализация радиовышки — вражеские патрули стягиваются к вышке!</Russian>
+<Italian>ALLARME! Allarme della torre radio attivato — le pattuglie nemiche stanno convergendo sulla torre!</Italian>
+<Czech>POPLACH! Spuštěn alarm rádiové věže — nepřátelské hlídky se stahují k věži!</Czech>
+<Polish>ALARM! Uruchomiono alarm wieży radiowej — wrogie patrole zbliżają się do wieży!</Polish>
+<Hungarian>RIADÓ! A rádiótorony riasztója megszólalt — ellenséges járőrök tartanak a torony felé!</Hungarian>
+<Chinesesimp>警报！无线电塔警报已触发——敌方巡逻队正朝电塔集结！</Chinesesimp>
+<Chinese>警報！無線電塔警報已觸發——敵方巡邏隊正朝電塔集結！</Chinese>
+<Japanese>警報！電波塔の警報が作動 — 敵のパトロール部隊が電波塔へ集結中！</Japanese>
+<Korean>경보! 라디오 타워 경보가 울렸습니다 — 적 순찰대가 타워로 집결하고 있습니다!</Korean>
+<Original>ALERT! Radio tower alarm triggered — enemy patrols are converging on the tower!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2221">
+<English>CRUISE MISSILE INBOUND! Impact near %1 in approximately %2s — take cover!</English>
+<German>CRUISE MISSILE IM ANFLUG! Einschlag bei %1 in ca. %2 s — in Deckung gehen!</German>
+<Spanish>¡MISIL DE CRUCERO EN CAMINO! Impacto cerca de %1 en aprox. %2 s — ¡a cubierto!</Spanish>
+<Portuguese>MÍSSIL DE CRUZEIRO A CAMINHO! Impacto perto de %1 em aprox. %2 s — procure cobertura!</Portuguese>
+<French>MISSILE DE CROISIÈRE EN APPROCHE ! Impact près de %1 dans env. %2 s — à couvert !</French>
+<Russian>КРЫЛАТАЯ РАКЕТА НА ПОДЛЁТЕ! Удар в районе %1 примерно через %2 с — в укрытие!</Russian>
+<Italian>MISSILE DA CROCIERA IN ARRIVO! Impatto vicino a %1 in circa %2 s — al riparo!</Italian>
+<Czech>ŘÍZENÁ STŘELA NA CESTĚ! Dopad u %1 za cca %2 s — do krytu!</Czech>
+<Polish>POCISK MANEWRUJĄCY W DRODZE! Uderzenie w rejonie %1 za ok. %2 s — kryć się!</Polish>
+<Hungarian>CIRKÁLÓRAKÉTA KÖZELEG! Becsapódás %1 közelében kb. %2 mp múlva — fedezékbe!</Hungarian>
+<Chinesesimp>巡航导弹来袭！预计约 %2 秒后击中 %1 附近——立即寻找掩护！</Chinesesimp>
+<Chinese>巡弋飛彈來襲！預計約 %2 秒後擊中 %1 附近——立即尋找掩護！</Chinese>
+<Japanese>巡航ミサイル接近中！%1 付近に約 %2 秒後に着弾 — 退避せよ！</Japanese>
+<Korean>순항 미사일 접근 중! 약 %2초 후 %1 인근에 탄착 — 엄폐하십시오!</Korean>
+<Original>CRUISE MISSILE INBOUND! Impact near %1 in approximately %2s — take cover!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2222">
+<English>WARNING: YOUR VEHICLE IS TARGETED BY A CRUISE MISSILE (~%1s)! EVADE OR DISMOUNT!</English>
+<German>WARNUNG: EUER FAHRZEUG WIRD VON EINER CRUISE MISSILE ANVISIERT (ca. %1 s)! AUSWEICHEN ODER ABSITZEN!</German>
+<Spanish>ADVERTENCIA: ¡VUESTRO VEHÍCULO ES OBJETIVO DE UN MISIL DE CRUCERO (~%1 s)! ¡EVADID O DESEMBARCAD!</Spanish>
+<Portuguese>AVISO: SEU VEÍCULO É ALVO DE UM MÍSSIL DE CRUZEIRO (~%1 s)! DESVIE OU DESEMBARQUE!</Portuguese>
+<French>ATTENTION : VOTRE VÉHICULE EST VISÉ PAR UN MISSILE DE CROISIÈRE (~%1 s) ! ESQUIVEZ OU DÉBARQUEZ !</French>
+<Russian>ВНИМАНИЕ: ВАША ТЕХНИКА — ЦЕЛЬ КРЫЛАТОЙ РАКЕТЫ (~%1 с)! УХОДИТЕ ИЗ-ПОД УДАРА ИЛИ СПЕШИВАЙТЕСЬ!</Russian>
+<Italian>ATTENZIONE: IL VOSTRO VEICOLO È BERSAGLIO DI UN MISSILE DA CROCIERA (~%1 s)! EVITATE O SCENDETE!</Italian>
+<Czech>VAROVÁNÍ: VAŠE VOZIDLO JE CÍLEM ŘÍZENÉ STŘELY (~%1 s)! UHNETE NEBO VYSTUPTE!</Czech>
+<Polish>OSTRZEŻENIE: WASZ POJAZD JEST CELEM POCISKU MANEWRUJĄCEGO (~%1 s)! UNIK LUB EWAKUACJA!</Polish>
+<Hungarian>FIGYELEM: A JÁRMŰVETEKET CIRKÁLÓRAKÉTA CÉLOZTA BE (~%1 mp)! TÉRJETEK KI VAGY SZÁLLJATOK KI!</Hungarian>
+<Chinesesimp>警告：你的载具已被巡航导弹锁定（约 %1 秒）！立即规避或下车！</Chinesesimp>
+<Chinese>警告：你的載具已被巡弋飛彈鎖定（約 %1 秒）！立即規避或下車！</Chinese>
+<Japanese>警告：搭乗車両が巡航ミサイルに狙われています（約 %1 秒）！回避または降車せよ！</Japanese>
+<Korean>경고: 탑승 차량이 순항 미사일에 조준되었습니다 (약 %1초)! 회피하거나 하차하십시오!</Korean>
+<Original>WARNING: YOUR VEHICLE IS TARGETED BY A CRUISE MISSILE (~%1s)! EVADE OR DISMOUNT!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2223">
+<English>points for disabling the radio tower generator!</English>
+<German>Punkte für das Abschalten des Funkmast-Generators!</German>
+<Spanish>¡puntos por desactivar el generador de la torre de radio!</Spanish>
+<Portuguese>pontos por desativar o gerador da torre de rádio!</Portuguese>
+<French>points pour avoir coupé le générateur de la tour radio !</French>
+<Russian>очков за отключение генератора радиовышки!</Russian>
+<Italian>punti per aver disattivato il generatore della torre radio!</Italian>
+<Czech>bodů za vyřazení generátoru rádiové věže!</Czech>
+<Polish>punktów za wyłączenie generatora wieży radiowej!</Polish>
+<Hungarian>pont a rádiótorony generátorának leállításáért!</Hungarian>
+<Chinesesimp>分（关闭无线电塔发电机）！</Chinesesimp>
+<Chinese>分（關閉無線電塔發電機）！</Chinese>
+<Japanese>ポイント（電波塔の発電機を停止）！</Japanese>
+<Korean>점 (라디오 타워 발전기 비활성화)!</Korean>
+<Original>points for disabling the radio tower generator!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2224">
+<English>INTEL: The radio tower is heavily fortified with an active alarm and searchlight system! Locate and disable the camouflaged field generator nearby to shut down its defenses.</English>
+<German>AUFKLÄRUNG: Der Funkmast ist stark befestigt und verfügt über ein aktives Alarm- und Scheinwerfersystem! Findet und deaktiviert den getarnten Feldgenerator in der Nähe, um die Verteidigung abzuschalten.</German>
+<Spanish>INTELIGENCIA: ¡La torre de radio está fuertemente fortificada con alarma y reflector activos! Localizad y desactivad el generador camuflado cercano para anular sus defensas.</Spanish>
+<Portuguese>INTELIGÊNCIA: A torre de rádio está fortemente fortificada com alarme e holofote ativos! Localize e desative o gerador camuflado próximo para desligar suas defesas.</Portuguese>
+<French>RENSEIGNEMENT : La tour radio est lourdement fortifiée avec alarme et projecteur actifs ! Localisez et coupez le générateur camouflé à proximité pour neutraliser ses défenses.</French>
+<Russian>РАЗВЕДКА: Радиовышка сильно укреплена и оснащена активной системой тревоги и прожектором! Найдите и отключите замаскированный генератор поблизости, чтобы вывести защиту из строя.</Russian>
+<Italian>INTEL: La torre radio è fortemente fortificata con sistema d'allarme e riflettore attivi! Trovate e disattivate il generatore mimetizzato nelle vicinanze per spegnere le difese.</Italian>
+<Czech>PRŮZKUM: Rádiová věž je silně opevněna aktivním alarmem a světlometem! Najděte a vyřaďte maskovaný polní generátor poblíž, abyste obranu vypnuli.</Czech>
+<Polish>WYWIAD: Wieża radiowa jest silnie ufortyfikowana z aktywnym alarmem i reflektorem! Znajdź i wyłącz zamaskowany generator polowy w pobliżu, aby wyłączyć obronę.</Polish>
+<Hungarian>FELDERÍTÉS: A rádiótorony erősen megerősített, aktív riasztóval és keresőfénnyel! Keresd meg és kapcsold ki a közeli álcázott generátort a védelem leállításához.</Hungarian>
+<Chinesesimp>情报：无线电塔防御严密，配有运行中的警报与探照灯系统！找到并关闭附近的伪装野战发电机以瘫痪其防御。</Chinesesimp>
+<Chinese>情報：無線電塔防禦嚴密，配有運行中的警報與探照燈系統！找到並關閉附近的偽裝野戰發電機以癱瘓其防禦。</Chinese>
+<Japanese>情報：電波塔は厳重に要塞化され、警報装置とサーチライトが作動中！近くの偽装された発電機を見つけて停止させ、防衛システムを無力化せよ。</Japanese>
+<Korean>첩보: 라디오 타워가 경보 및 탐조등 시스템으로 강력히 요새화되어 있습니다! 인근에 위장된 야전 발전기를 찾아 비활성화하여 방어 체계를 무력화하십시오.</Korean>
+<Original>INTEL: The radio tower is heavily fortified with an active alarm and searchlight system! Locate and disable the camouflaged field generator nearby to shut down its defenses.</Original>
+</Key>
 </Container>
 </Package>
 </Project>

@@ -6,7 +6,7 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_createarmor", false], ["_createinf", false]];
 
-private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf || {d_ws}}}}}}}}}};
 private _raft_class = call {
 	if (d_vn && {isClass (configFile >> "CfgVehicles" >> "vn_o_boat_01_00")}) exitWith {"vn_o_boat_01_00"};
 	if (d_unsung && {isClass (configFile >> "CfgVehicles" >> "UNS_ASSAULT_BOAT_VC")}) exitWith {"UNS_ASSAULT_BOAT_VC"};
@@ -43,6 +43,7 @@ private _pilot_cls = if (!isNil "d_sm_pilottype" && {d_sm_pilottype isNotEqualTo
 };
 if (_raft_class isEqualTo "" || {_pilot_cls isEqualTo ""} || {_isNonVanilla && {_enemy_boat isEqualTo ""}}) exitWith {
 	diag_log "DOM sidesearescue: missing mod-native raft, pilot, or enemy boat class, aborting side mission cleanly";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
 	d_sm_winner = 0;
 	d_sm_resolved = true;
 };
@@ -151,8 +152,8 @@ private _resctimestarted = time;
 
 private _join_rescuer = {
 	params ["_units", "_rescuer"];
-	private _rvec = vehicle _rescuer;
-	private _can_board = _rvec != _rescuer && {alive _rvec && {speed _rvec < 25}};
+	private _rvec = objectParent _rescuer;
+	private _can_board = !isNull _rvec && {alive _rvec && {speed _rvec < 25}};
 	{
 		if (alive _x) then {
 			if (!isNull objectParent _x) then {
@@ -164,23 +165,31 @@ private _join_rescuer = {
 			_x setUnitPos "AUTO";
 			_x enableAI "PATH";
 			private _ogrp = group _x;
-			[_x] join _rescuer;
 			if (_can_board && {_rvec emptyPositions "cargo" > 0}) then {
 				_x assignAsCargo _rvec;
 				_x moveInCargo _rvec;
+			};
+			[_x] join _rescuer;
+			if (_can_board && {isNull objectParent _x && {_rvec emptyPositions "cargo" > 0}}) then {
+				[_x, _rvec] remoteExecCall ["moveInCargo", _x];
 			};
 			if (count units _ogrp == 0) then {deleteGroup _ogrp};
 		};
 	} forEach _units;
 };
 
+#ifdef __TT__
+private _winner_side = 0;
+#endif
+
 while {!_pilots_at_base && {!_is_dead && {!d_sm_resolved}}} do {
-	if (isMultiplayer) then {
-		while {(call d_fnc_PlayersNumber) == 0} do {
+	if (isMultiplayer && {(call d_fnc_PlayersNumber) == 0}) then {
+		while {(call d_fnc_PlayersNumber) == 0 && {!d_sm_resolved}} do {
 			_resctimestarted = time;
 			sleep 2;
 		};
 	};
+	if (d_sm_resolved) exitWith {};
 
 	if (!alive _pilot1 && {!alive _pilot2}) exitWith {
 		_is_dead = true;
@@ -200,12 +209,14 @@ while {!_pilots_at_base && {!_is_dead && {!d_sm_resolved}}} do {
 		private _check_anchor = if (alive _pilot1) then {_pilot1} else {_pilot2};
 		private _nobjs = (_check_anchor nearEntities ["CAManBase", 30]) select {alive _x && {isPlayer _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}};
 		if (_nobjs isEqualTo []) then {
-			// Also detect players in boats or slow low-hovering helicopters within 35m
-			private _nvecs = (_check_anchor nearEntities [["Ship", "Air"], 35]) select {speed _x < 25 && {{isPlayer _x && {alive _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}} count (crew _x) > 0}};
-			if (_nvecs isNotEqualTo []) then {
-				private _pcrew = (crew (_nvecs # 0)) select {isPlayer _x && {alive _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}};
-				if (_pcrew isNotEqualTo []) then {_nobjs = [_pcrew # 0]};
-			};
+			// Also detect players in boats, slow low-hovering helicopters, or land vehicles (for shoreline rescues) within 35m
+			private _searchTypes = if (_is_water) then {["Ship", "Air"]} else {["Ship", "Air", "LandVehicle"]};
+			{
+				if (speed _x < 25) then {
+					private _pcrew = (crew _x) select {isPlayer _x && {alive _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}};
+					if (_pcrew isNotEqualTo []) exitWith {_nobjs = [_pcrew # 0]};
+				};
+			} forEach (_check_anchor nearEntities [_searchTypes, 35]);
 		};
 
 		if (_nobjs isNotEqualTo []) then {
@@ -219,12 +230,23 @@ while {!_pilots_at_base && {!_is_dead && {!d_sm_resolved}}} do {
 			_is_dead = true;
 		};
 	} else {
+#ifndef __TT__
 		if ((alive _pilot1 && {_pilot1 distance2D d_FLAG_BASE < 60}) || {alive _pilot2 && {_pilot2 distance2D d_FLAG_BASE < 60}}) exitWith {
 			_pilots_at_base = true;
 		};
 		if (!isNil "d_flag_airfield" && {(alive _pilot1 && {_pilot1 distance2D d_flag_airfield < 60}) || {alive _pilot2 && {_pilot2 distance2D d_flag_airfield < 60}}}) exitWith {
 			_pilots_at_base = true;
 		};
+#else
+		if ((alive _pilot1 && {_pilot1 distance2D d_WFLAG_BASE < 60}) || {alive _pilot2 && {_pilot2 distance2D d_WFLAG_BASE < 60}}) exitWith {
+			_pilots_at_base = true;
+			_winner_side = 2;
+		};
+		if ((alive _pilot1 && {_pilot1 distance2D d_EFLAG_BASE < 60}) || {alive _pilot2 && {_pilot2 distance2D d_EFLAG_BASE < 60}}) exitWith {
+			_pilots_at_base = true;
+			_winner_side = 1;
+		};
+#endif
 		if ((alive _pilot1 && {!(isPlayer [leader (group _pilot1)])}) || {alive _pilot2 && {!(isPlayer [leader (group _pilot2)])}}) then {
 			_rescued = false;
 		};
@@ -241,10 +263,17 @@ if (!d_sm_resolved) then {
 		d_sm_winner = -700;
 	} else {
 		if (_pilots_at_base) then {
+#ifndef __TT__
 			if (d_with_ranked || {d_database_found}) then {
 				(getPosATL d_FLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 			};
 			d_sm_winner = 2;
+#else
+			if (d_with_ranked || {d_database_found}) then {
+				(getPosATL ([d_WFLAG_BASE, d_EFLAG_BASE] select (_winner_side == 1))) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
+			};
+			d_sm_winner = _winner_side;
+#endif
 		};
 	};
 };

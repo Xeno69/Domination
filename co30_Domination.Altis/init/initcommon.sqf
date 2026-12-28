@@ -3,41 +3,24 @@
 #include "..\x_setup.sqf"
 diag_log [diag_frameno, diag_ticktime, time, "Executing Dom initcommon.sqf"];
 
-if (isNil "paramsArray") then {
-	if (isClass (getMissionConfig "Params")) then {
-		private _conf = getMissionConfig "Params";
-		private ["_paramName", "_paramval", "_tidx"];
-		for "_i" from 0 to (count _conf - 1) do {
-			_paramName = configName (_conf select _i);
-			_paramval = getNumber (_conf>>_paramName>>"default");
-			if (_paramval != -66) then {
-				missionNamespace setVariable [_paramName, _paramval];
-#ifndef __SPE__
-				_tidx = getArray (_conf>>_paramName>>"values") find _paramval;
-				diag_log ["Mission parameter: ", getText (_conf>>_paramName>>"title"), _paramName, " Value: ", getArray (_conf>>_paramName>>"texts") # _tidx, " Index: ", _paramval];
-#endif
-			} else {
-#ifndef __SPE__
-				diag_log ["Mission parameter: ", getText (_conf>>_paramName>>"title")];
-#endif
-			};
-		};
-	};
-} else {
+if (isClass (getMissionConfig "Params")) then {
 	private _conf = getMissionConfig "Params";
-	private ["_paramName", "_paramval", "_tidx"];
-	for "_i" from 0 to (count paramsArray - 1) do {
-		_paramName = configName (_conf select _i);
-		_paramval = paramsArray select _i;
+	private _hasParamsArray = !isNil "paramsArray";
+	private _cnt = if (_hasParamsArray) then {(count paramsArray) min (count _conf)} else {count _conf};
+	for "_i" from 0 to (_cnt - 1) do {
+		private _pCfg = _conf select _i;
+		private _paramName = configName _pCfg;
+		private _paramval = if (_hasParamsArray) then {paramsArray # _i} else {getNumber (_pCfg >> "default")};
 		if (_paramval != -66) then {
-			missionNamespace setVariable [configName (_conf select _i), _paramval];
+			missionNamespace setVariable [_paramName, _paramval];
 #ifndef __SPE__
-			_tidx = getArray (_conf>>_paramName>>"values") find _paramval;
-			diag_log ["Mission parameter: ", getText (_conf>>_paramName>>"title"), _paramName, " Value: ", getArray (_conf>>_paramName>>"texts") # _tidx, " Index: ", _paramval];
+			private _tidx = (getArray (_pCfg >> "values")) find _paramval;
+			private _txtVal = if (_tidx != -1) then {(getArray (_pCfg >> "texts")) # _tidx} else {str _paramval};
+			diag_log ["Mission parameter: ", getText (_pCfg >> "title"), _paramName, " Value: ", _txtVal, " Index: ", _paramval];
 #endif
 		} else {
 #ifndef __SPE__
-			diag_log ["Mission parameter: ", getText (_conf>>_paramName>>"title")];
+			diag_log ["Mission parameter: ", getText (_pCfg >> "title")];
 #endif
 		};
 	};
@@ -170,16 +153,10 @@ if (isNil "d_ranked_a") then {
 		30 // points a player needs for a combat UAV
 	];
 } else {
-	if (count d_ranked_a < 25) then {
-		if (count d_ranked_a == 22) then {
-			d_ranked_a append [20, 20, 30];
-		};
-		if (count d_ranked_a == 23) then {
-			d_ranked_a append [20, 30];
-		};
-		if (count d_ranked_a == 24) then {
-			d_ranked_a append [30];
-		};
+	switch (count d_ranked_a) do {
+		case 22: {d_ranked_a append [20, 20, 30]};
+		case 23: {d_ranked_a append [20, 30]};
+		case 24: {d_ranked_a append [30]};
 	};
 };
 
@@ -237,12 +214,12 @@ if (d_ifa3 || {d_spe}) then {
 if (d_gmcwg) then {
 	d_p_vecs append [
 		["D_TR11",500,"d_truck11","n_support","ColorGreen","W1",""],
-		["D_TR12",501,"d_truck11","n_support","ColorGreen","W2",""],
-		["D_TR13",502,"d_truck12","n_support","ColorGreen","W3",""],
-		["D_TR14",503,"d_truck13","n_support","ColorGreen","W4",""],
-		["D_TR15",504,"d_truck14","n_support","ColorGreen","W5",""],
-		["D_TR16",505,"d_truck15","n_support","ColorGreen","W6",""],
-		["D_TR17",506,"d_truck16","n_support","ColorGreen","W7",""]
+		["D_TR12",501,"d_truck12","n_support","ColorGreen","W2",""],
+		["D_TR13",502,"d_truck13","n_support","ColorGreen","W3",""],
+		["D_TR14",503,"d_truck14","n_support","ColorGreen","W4",""],
+		["D_TR15",504,"d_truck15","n_support","ColorGreen","W5",""],
+		["D_TR16",505,"d_truck16","n_support","ColorGreen","W6",""],
+		["D_TR17",506,"d_truck17","n_support","ColorGreen","W7",""]
 	];
 };
 #else

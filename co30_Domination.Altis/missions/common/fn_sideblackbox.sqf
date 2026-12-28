@@ -64,9 +64,32 @@ private _ambush_spawned = false;
 private _delivered = false;
 private _last_carrier_pos = +_bb_pos;
 private _last_carrier_in_air = false;
+private _has_carrier = false;
+#ifdef __TT__
+private _winner_side = 0;
+#endif
+
+private _fnc_drop_bbox = {
+	_has_carrier = false;
+	if (_last_carrier_in_air || {(_last_carrier_pos # 2) > 15} || {(_last_carrier_pos # 2) < 0}) then {
+		_last_carrier_pos set [2, 0.05];
+	};
+	if (surfaceIsWater _last_carrier_pos) then {
+		_last_carrier_pos = +_bb_pos;
+	};
+	_bbox = [_last_carrier_pos] call _spawn_bbox;
+	d_sm_bb_carrier = objNull;
+	publicVariable "d_sm_bb_carrier";
+	private _sm_mar_name = format ["d_XMISSIONM%1", d_cur_sm_idx + 1];
+	if (markerPos _sm_mar_name isNotEqualTo [0, 0, 0]) then {
+		_sm_mar_name setMarkerPos _last_carrier_pos;
+	};
+	["STR_DOM_MISSIONSTRING_2142"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
+};
 
 while {!_delivered && {!d_sm_resolved}} do {
 	if (!isNull d_sm_bb_carrier) then {
+		_has_carrier = true;
 		if (!isNull _bbox) then {
 			deleteVehicle _bbox;
 			_bbox = objNull;
@@ -103,25 +126,28 @@ while {!_delivered && {!d_sm_resolved}} do {
 		if (alive d_sm_bb_carrier && {!((d_sm_bb_carrier) getVariable ["xr_pluncon", false]) && {!((d_sm_bb_carrier) getVariable ["ace_isunconscious", false])}}) then {
 			_last_carrier_pos = getPosATL d_sm_bb_carrier;
 			_last_carrier_in_air = (vehicle d_sm_bb_carrier) isKindOf "Air";
+#ifndef __TT__
 			if (d_sm_bb_carrier distance2D d_FLAG_BASE < 50 || {!isNil "d_flag_airfield" && {d_sm_bb_carrier distance2D d_flag_airfield < 50}}) exitWith {
 				_delivered = true;
 			};
+#else
+			if (d_sm_bb_carrier distance2D d_WFLAG_BASE < 50) exitWith {
+				_delivered = true;
+				_winner_side = 2;
+			};
+			if (d_sm_bb_carrier distance2D d_EFLAG_BASE < 50) exitWith {
+				_delivered = true;
+				_winner_side = 1;
+			};
+#endif
 		} else {
-			// Carrier died, disconnected, or went unconscious -> drop black box
-			if (_last_carrier_in_air || {(_last_carrier_pos # 2) > 15} || {(_last_carrier_pos # 2) < 0}) then {
-				_last_carrier_pos set [2, 0.05];
-			};
-			if (surfaceIsWater _last_carrier_pos) then {
-				_last_carrier_pos = +_bb_pos;
-			};
-			_bbox = [_last_carrier_pos] call _spawn_bbox;
-			d_sm_bb_carrier = objNull;
-			publicVariable "d_sm_bb_carrier";
-			private _sm_mar_name = format ["d_XMISSIONM%1", d_cur_sm_idx + 1];
-			if (markerPos _sm_mar_name isNotEqualTo [0, 0, 0]) then {
-				_sm_mar_name setMarkerPos _last_carrier_pos;
-			};
-			["STR_DOM_MISSIONSTRING_2142"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
+			// Carrier died or went unconscious -> drop black box
+			call _fnc_drop_bbox;
+		};
+	} else {
+		if (_has_carrier) then {
+			// Carrier disconnected while holding the black box -> drop/respawn cleanly
+			call _fnc_drop_bbox;
 		};
 	};
 
@@ -129,13 +155,23 @@ while {!_delivered && {!d_sm_resolved}} do {
 };
 
 if (_bb_mar isNotEqualTo "") then {deleteMarker _bb_mar};
-if (!isNull _bbox) then {deleteVehicle _bbox};
+if (!isNull _bbox) then {
+	remoteExecCall ["", _bbox];
+	deleteVehicle _bbox;
+};
 
 if (!d_sm_resolved && {_delivered}) then {
+#ifndef __TT__
 	if (d_with_ranked || {d_database_found}) then {
 		(getPosATL d_FLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 	};
 	d_sm_winner = 2;
+#else
+	if (d_with_ranked || {d_database_found}) then {
+		(getPosATL ([d_WFLAG_BASE, d_EFLAG_BASE] select (_winner_side == 1))) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
+	};
+	d_sm_winner = _winner_side;
+#endif
 };
 
 d_sm_bb_carrier = nil;

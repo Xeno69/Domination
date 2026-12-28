@@ -8,13 +8,26 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_dir", 0], "_types", ["_dovup", true], ["_dolock", false], ["_createarmor", false], ["_createinf", false], ["_random", false], ["_camo", false], ["_makecrew", false], ["_radar", false]];
 
+#ifdef __TT__
+d_sm_points_blufor = 0;
+d_sm_points_opfor = 0;
+#endif
+
+private _validTypes = _types select {!isNil "_x" && {_x isEqualType "" && {_x isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> _x)}}}};
+if (_validTypes isEqualTo []) exitWith {
+	diag_log ["DOM sideobjects: no valid vehicle classes in", _types, "- aborting cleanly"];
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+
 private _vecs = [];
 private _usevecs = [];
 if (!_random) then {
-	_usevecs = _types;
+	_usevecs = _validTypes;
 } else {
-	for "_i" from 1 to count _types do {
-		_usevecs pushBack selectRandom _types;
+	for "_i" from 1 to count _validTypes do {
+		_usevecs pushBack selectRandom _validTypes;
 	};
 };
 
@@ -73,7 +86,7 @@ private _vec = objNull;
 	if (_radar) then {
 		_vec setVehicleRadar 1;
 	};
-	if (_camo) then {
+	if (_camo && {!isNil "d_sm_camo_net" && {d_sm_camo_net isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_camo_net)}}}) then {
 		sleep 0.25;
 		private _camonet = createVehicle [d_sm_camo_net, getPos _vec, [], 0, "NONE"];
 		_camonet allowDamage false;
@@ -102,6 +115,12 @@ if (_createinf) then {
 	["specops", 2, "allmen", (floor (random 3)) min 1, _poss, 300, true] spawn d_fnc_CreateInf;
 };
 
+if (_vecs isEqualTo []) exitWith {
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+
 sleep 2;
 
 while {!d_sm_resolved && {{alive _x} count _vecs > 0}} do {
@@ -109,7 +128,19 @@ while {!d_sm_resolved && {{alive _x} count _vecs > 0}} do {
 };
 
 if (!d_sm_resolved) then {
+#ifndef __TT__
 	d_sm_winner = 2;
+#else
+	if (d_sm_points_blufor > d_sm_points_opfor) then {
+		d_sm_winner = 2;
+	} else {
+		if (d_sm_points_opfor > d_sm_points_blufor) then {
+			d_sm_winner = 1;
+		} else {
+			d_sm_winner = 123;
+		};
+	};
+#endif
 };
 
 d_sm_resolved = true;

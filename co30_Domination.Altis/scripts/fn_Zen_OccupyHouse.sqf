@@ -30,8 +30,6 @@
 //  (opt.) 13. _targetBuilding Object, target building may be passeda
 // Return: Array of objects, the units that were not garrisoned
 
-#define I(X) X = X + 1;
-#define EVAL(X) (X call _comparator)
 #define EYE_HEIGHT 1.53
 #define CHECK_DISTANCE 5
 #define FOV_ANGLE 10
@@ -56,25 +54,6 @@ params [
 
 __TRACE_1("","_this")
 
-private [
-	"_Zen_ExtendPosition",
-	"_j",
-	"_building",
-	"_randomIndex",
-	"_startAngle",
-	"_i",
-	"_checkPos",
-	"_hitCount",
-	"_isRoof",
-	"_edge",
-	"_k",
-	"_array",
-	"_Zen_InsertionSort",
-	"_Zen_ArrayShuffle"
-];
-
-private _positionsUsed = [];
-
 if (_center isEqualTo [0,0,0]) exitWith {
 	[0, "Zen_Occupy House Error : Invalid position given."] call d_fnc_sideorsyschat;
 	diag_log "Zen_Occupy House Error : Invalid position given.";
@@ -84,539 +63,439 @@ if (_center isEqualTo [0,0,0]) exitWith {
 if (_units isEqualTo [] || {isNull (_units # 0)}) exitWith {
 	[0, "Zen_Occupy House Error : No units given."] call d_fnc_sideorsyschat;
 	diag_log "Zen_Occupy House Error : No units given.";
-	([])
+	[]
 };
 
-_Zen_ExtendPosition = {
-	params ["_center", "_dist", "_phi", "_z"];
-
-	([(_center # 0) + (_dist * (cos _phi)), (_center # 1) + (_dist * (sin _phi)), _z])
-};
-
-_Zen_InsertionSort = {
-	params ["_array", "_comparator"];
-
-	if (_array isEqualTo []) exitWith {};
-	
-	private ["_element", "_value"];
-
-	for "_i" from 1 to (count _array - 1) do {
-		scopeName "forI";
-		_element = _array select _i;
-		_value = EVAL(_element);
-
-		for [{_j = _i}, {_j >= 1}, {_j = _j - 1}] do {
-			if (_value > EVAL(_array select (_j - 1))) then {
-				breakTo "forI";
-			};
-			_array set [_j, _array select (_j - 1)];
-		};
-
-		_array set [_j, _element];
-	};
-};
-
-_Zen_ArrayShuffle = {
-	params ["_array"];
-	if (count _array > 1) then {
-		private ["_temp"];
-		for "_i" from 0 to (count _array - 1) do {
-			_j = _i + floor random ((count _array) - _i);
-			_temp = _array select _i;
-			_array set [_i, _array select _j];
-			_array set [_j, _temp];
-		};
-	};
-};
-
-_spawn_script_enable_movement = {
-	params ["_uuidx"];
-	_uuidx spawn {
-		scriptName "allow movement if d_priority_targets isNotEqualTo []";
-		while { true } do {
-			sleep 10 + random 5;
-			if (d_priority_targets isNotEqualTo []) then {
+private _fnc_spawnPriorityMovement = {
+	params ["_u"];
+	_u spawn {
+		scriptName "spawn_zoh_priority_movement";
+		while {alive _this} do {
+			sleep (10 + random 5);
+			if (!alive _this) exitWith {};
+			if (!isNil "d_priority_targets" && {d_priority_targets isNotEqualTo []}) then {
 				private _ptarget = d_priority_targets # 0;
-				_this forceSpeed -1;
-				_this doMove getPosATL _ptarget;
-				sleep 3;
-				// shoot at the priority target if visible to the unit
-				if ([_this, _ptarget] call d_fnc_isvisible) then {
-					_this doTarget _ptarget;
-					_this doSuppressiveFire (getPosASL _ptarget);
+				if (!isNull _ptarget && {alive _ptarget}) then {
+					_this forceSpeed -1;
+					_this doMove (getPosATL _ptarget);
+					sleep 3;
+					if (alive _this && {alive _ptarget && {[_this, _ptarget] call d_fnc_isvisible}}) then {
+						_this doTarget _ptarget;
+						_this doSuppressiveFire (getPosASL _ptarget);
+					};
 				};
 			};
 		};
 	};
 };
 
-_check_vertical_jumps = {
-	params ["_uuidx"];
-	_uuidx spawn {
-		scriptName "check if unit is vertically jumping and delete if true";
+private _fnc_checkVerticalJumps = {
+	params ["_u"];
+	_u spawn {
+		scriptName "spawn_zoh_check_vertical_jumps";
 		sleep 3;
-		private _startposz = (getPosASL _this) select 2;
-		sleep 3; 
-		private _posz = (getPosASL _this) select 2;
-		if (abs (_posz - _startposz) > 0.1) exitWith {
-			// found a jumper (unit hovers up and down)
+		if (!alive _this) exitWith {};
+		private _startposz = (getPosASL _this) # 2;
+		sleep 3;
+		if (!alive _this) exitWith {};
+		if (abs (((getPosASL _this) # 2) - _startposz) > 0.1) then {
 			deleteVehicle _this;
 		};
 	};
 };
 
-private _buildingsArrayFiltered = [];
-
-// use targetBuilding if it was passed
-if !(isNull _targetBuilding) then {
-	//diag_log [format ["occupy script was passed a target building with %1 positions: %2", count (_targetBuilding buildingPos -1), _targetBuilding]];
-	_buildingsArrayFiltered = [_targetBuilding];
+private _buildingsArrayFiltered = if !(isNull _targetBuilding) then {
+	[_targetBuilding]
 } else {
-	_buildingsArrayFiltered = [_center, _buildingRadius] call d_fnc_getbldgswithpositions;
-	if (count _buildingsArrayFiltered == 0) then {
-		__TRACE_2("Error no buildings were found","_buildingRadius","_center")
-    } else {
-    	//diag_log [format ["occupyhouse found suitable building list: %1", _buildingsArrayFiltered]];
-    };
+	[_center, _buildingRadius] call d_fnc_getbldgswithpositions
 };
 
-private _buildingPosArray = [];
+if (_buildingsArrayFiltered isEqualTo []) exitWith {
+	__TRACE_2("Error no buildings were found","_buildingRadius","_center")
+	+_units
+};
 
+// Pre-build [building, positions] pairs with native sort / in-place Fisher-Yates shuffle
+private _buildingPosArray = [];
 {
 	private _parray = _x buildingPos -1;
-	// some buildings in the safe list have one or more bad position, remove bad positions here
-	if (["chapel_v1_f", toLowerANSI (getModelInfo _x # 0)] call BIS_fnc_inString) then {
+	if ((toLowerANSI ((getModelInfo _x) # 0)) find "chapel_v1_f" != -1 && {count _parray > 1}) then {
 		_parray deleteAt 1;
 	};
-	// add positions
-	_buildingPosArray pushBack _parray;
+	if (_parray isNotEqualTo []) then {
+		if (_sortHeight) then {
+			private _sorted = _parray apply {[-(_x # 2), _x]};
+			_sorted sort true;
+			_parray = _sorted apply {_x # 1};
+		} else {
+			private _cnt = count _parray;
+			if (_cnt > 1) then {
+				for "_si" from 0 to (_cnt - 2) do {
+					private _sj = _si + floor (random (_cnt - _si));
+					private _tmp = _parray # _si;
+					_parray set [_si, _parray # _sj];
+					_parray set [_sj, _tmp];
+				};
+			};
+		};
+		_buildingPosArray pushBack [_x, _parray];
+	};
 } forEach _buildingsArrayFiltered;
 
-__TRACE_1("","_buildingPosArray")
+if (_buildingPosArray isEqualTo []) exitWith {+_units};
 
-if (_sortHeight) then {
-	{
-		0 = [_x, {-1 * (_this select 2)}] call _Zen_InsertionSort;
-	} forEach _buildingPosArray;
-} else {
-	{
-		0 = [_x] call _Zen_ArrayShuffle;
-	} forEach _buildingPosArray;
+// O(1) lookup HashMap mirroring d_cur_tgt_building_positions_occupied
+private _occupiedMap = createHashMap;
+if (isNil "d_cur_tgt_building_positions_occupied") then {
+	d_cur_tgt_building_positions_occupied = [];
 };
-
-__TRACE_1("placing units count","count _units")
-private _unitIndex = 0;
-private _tmpPosArray = [];
-private _theBuilding = nil;
-private _skipAngleCheck = false;
-__TRACE("start of forEach _buildingPosArray")
 {
-	scopeName "for";
-	private _posArray = _x;
-	__TRACE_2("","_building","_posArray")
+	_occupiedMap set [_x, true];
+} forEach d_cur_tgt_building_positions_occupied;
 
-	if (count _posArray == 0) then {
-		diag_log ["_posArray is empty, non-fatal but should never happen (causes the next 'while' loop to be skipped)"];
-	};
+private _fovZOffset = CHECK_DISTANCE * (tan FOV_ANGLE);
+private _canYield = canSuspend;
+private _unitCount = count _units;
+private _unitIndex = 0;
+private _lastBuilding = (_buildingPosArray # 0) # 0;
+private _checkCenterDist = (_distanceFromBuildingCenter isEqualType 0) && {_distanceFromBuildingCenter > 0};
+private _hasEvents = d_with_MainTargetEvents != 0;
 
-	while {count _posArray > 0} do {
-		scopeName "while";
-		__TRACE_1("","_posArray")
-		if (_unitIndex >= count _units) exitWith {
-			//diag_log ["all units have been placed! exiting while loop."];
-		};
-		private _skip_position = false;
-		private _housePosBeforeEyeHeight = _posArray select 0;
-		__TRACE_1("","_housePosBeforeEyeHeight")
-		_posArray deleteAt 0;
-		private _housePos = [_housePosBeforeEyeHeight select 0, _housePosBeforeEyeHeight select 1, (_housePosBeforeEyeHeight select 2) + (getTerrainHeightASL _housePosBeforeEyeHeight) + EYE_HEIGHT];
-		// must re-detect the building object
-		private _bldgs_list = [];
-		if !(isNull _targetBuilding) then {
-			//diag_log ["target building was provided, no need to redetect"];
-			_theBuilding = _targetBuilding;
-		} else {
-			// collect a list of buildings so we can attempt to redetect the target building
-			_bldgs_list = [_housePos, 199] call d_fnc_getbldgswithpositions;
-		};
-		
-		if (_bldgs_list isEqualTo [] && {isNil "_theBuilding"}) then {
-			diag_log ["position skipped, unexpectedly could not get the building object"];
-			_skip_position = true;
-		} else {
-			if (count _bldgs_list > 1 && {isNil "_theBuilding"}) then {
-				//diag_log [ format ["there are %1 buildings in the array, selecting the first element", count _bldgs_list]];
-				_theBuilding = _bldgs_list select 0;
-			};
-		};
-		// NOTE - next part has problems, disabling for now
-		//if (!_skip_position && {_isRequireRoofOverhead && {!((_housePosBeforeEyeHeight) call d_fnc_iscoveredposition)}}) then {
-		//	diag_log ["position skipped, position must be covered with building overhead"];
-		//	_skip_position = true;
-		//};
-		if (!_skip_position && {!isNil "_theBuilding"}) then {
-			//diag_log [format ["_theBuilding is provided: %1", _theBuilding]];
-			//diag_log [format ["position checking... distance from center: %1 --- %2", (_housePos distance2D _theBuilding), _distanceFromBuildingCenter]];
-		};
-		if (!_skip_position && {!isNil "_theBuilding" && {_distanceFromBuildingCenter > 0 && {(_housePos distance2D _theBuilding) > _distanceFromBuildingCenter}}}) then {
-			// the position is too far from the center of the building (limit is set by parameter)
-			//diag_log [format ["position skipped, too far from center: distance %1 > _distanceFromBuildingCenter %2", (_housePos distance2D _theBuilding), _distanceFromBuildingCenter]];
-			_skip_position = true;
-		};
-		// disabled for now, allow civilians to spawn above the first floor
-		//if (!_skip_position && {!isNil "_theBuilding" && {((_housePos # 2) - (getTerrainHeightASL _housePos)) > 6}} && side (_units select _unitIndex) == civilian) then {
-		//	// the position is too high above the terrain for a civilian unit (prevents putting them in sniper locations)
-		//	//diag_log [format ["position skipped, too high: height above terrain is %1 > 6", ((_housePos # 2) - (getTerrainHeightASL _housePos))]];
-		//	_skip_position = true;
-		//};
-		sleep 0.01;
-		if (!_skip_position && {!isNil "_theBuilding" && {side (_units select _unitIndex) == civilian}}) then {
-			// use dimensions from boundingBoxReal to check if the position is too near the edges of the building
-			// this helps avoid placing civilians in exposed positions (balcony, front porch, etc.) but it's not perfect
-			private _bbr = boundingBoxReal _theBuilding;
-			private _pmin = _bbr select 0;
-			private _pmax = _bbr select 1;
-			private _pcenter = getPos _theBuilding;
-			private _minx = _pcenter # 0 + _pmin # 0 + (0.65*abs(_pmin # 0));
-			if (_housePos # 0 < _minx) then {
-				//diag_log ["x axis failed min"];
-				_housePos set [0, _minx];
-			};
-			private _maxx = _pcenter # 0 + _pmax # 0 - (0.65*abs(_pmax # 0));
-			if (_housePos # 0 > _maxx) then {
-				//diag_log ["x axis failed max"];
-				_housePos set [0, _maxx];
-			};
-			private _miny = _pcenter # 1 + _pmin # 1 + (0.65*abs(_pmin # 1));
-			if (_housePos # 1 < _miny) then {
-				//diag_log ["y axis failed min"];
-				_housePos set [1, _miny];
-			};
-			private _maxy = _pcenter # 1 + _pmax # 1 - (0.65*abs(_pmax # 1));
-			if (_housePos # 1 > _maxy) then {
-				//diag_log ["y axis failed max"];
-				_housePos set [1, _maxy];
-			};
-		};
-		if (!_skip_position && {(d_cur_tgt_building_positions_occupied find _housePos) != -1}) then {
-			//diag_log ["we already used this position, force to reuse as a fuzzy position"];
-			_positionsUsed pushBack _housePos;
-			_skip_position = true;
-		};
-		if (!_skip_position && {!isNil "_theBuilding" && {side (_units select _unitIndex) == civilian}}) then {
-			// skip the angle check when placing a civilian unit
-			_skipAngleCheck = true;
-		};
+__TRACE_1("placing units count","_unitCount")
 
-		if !(_skip_position) then {
-			_startAngle = (round random 10) * (round random 36);
-			for "_i" from _startAngle to (_startAngle + 350) step 10 do {
-				_checkPos = [_housePos, CHECK_DISTANCE, 90 - _i, _housePos select 2] call _Zen_ExtendPosition;
-				if (!lineIntersects [_checkPos, _checkPos vectorAdd [0, 0, 25], objNull, objNull] || {_skipAngleCheck}) then {
-					if (_skipAngleCheck || {!lineIntersects [_housePos, _checkPos, objNull, objNull]}) then {
-						_checkPos = [_housePos, CHECK_DISTANCE, 90 - _i, (_housePos select 2) + (CHECK_DISTANCE * tan FOV_ANGLE)] call _Zen_ExtendPosition;
-						if (!lineIntersects [_housePos, _checkPos, objNull, objNull] || {_skipAngleCheck}) then {
-							_hitCount = 0;
-							for "_k" from 30 to 360 step 30 do {
-								_checkPos = [_housePos, 20, 90 - _k, _housePos select 2] call _Zen_ExtendPosition;
-								if (lineIntersects [_housePos, _checkPos, objNull, objNull]) then {
-									I(_hitCount)
-								};
-	
-								if (_hitCount >= ROOF_CHECK) exitWith {
-									//diag_log [format ["stopped checking steps at: %1 _hitCount equal to ROOF_CHECK: %2", _k, ROOF_CHECK]];
+private _keepGoing = true;
+while {_unitIndex < _unitCount && {_keepGoing}} do {
+	private _placedInPass = false;
+
+	{
+		if (_unitIndex >= _unitCount) exitWith {};
+
+		_x params ["_theBuilding", "_posArray"];
+		_lastBuilding = _theBuilding;
+
+		// Cache per-building bounding box lazily only if needed for civilians
+		private _civBoundsCached = false;
+		private _minx = 0;
+		private _maxx = 0;
+		private _miny = 0;
+		private _maxy = 0;
+
+		while {_posArray isNotEqualTo [] && {_unitIndex < _unitCount}} do {
+			private _housePosBeforeEyeHeight = _posArray deleteAt 0;
+			private _curUnit = _units # _unitIndex;
+			if (isNull _curUnit || {!alive _curUnit}) then {
+				_unitIndex = _unitIndex + 1;
+				continue;
+			};
+
+			private _terrainZ = getTerrainHeightASL _housePosBeforeEyeHeight;
+			private _housePos = [
+				_housePosBeforeEyeHeight # 0,
+				_housePosBeforeEyeHeight # 1,
+				(_housePosBeforeEyeHeight # 2) + _terrainZ + EYE_HEIGHT
+			];
+
+			if (_checkCenterDist && {(_housePos distance2D _theBuilding) > _distanceFromBuildingCenter}) then {
+				continue;
+			};
+
+			private _isCiv = (side _curUnit == civilian);
+			if (_isCiv) then {
+				if (!_civBoundsCached) then {
+					private _bbr = boundingBoxReal _theBuilding;
+					private _pmin = _bbr # 0;
+					private _pmax = _bbr # 1;
+					private _pcenter = getPos _theBuilding;
+					_minx = (_pcenter # 0) + (_pmin # 0) + (0.65 * abs (_pmin # 0));
+					_maxx = (_pcenter # 0) + (_pmax # 0) - (0.65 * abs (_pmax # 0));
+					_miny = (_pcenter # 1) + (_pmin # 1) + (0.65 * abs (_pmin # 1));
+					_maxy = (_pcenter # 1) + (_pmax # 1) - (0.65 * abs (_pmax # 1));
+					_civBoundsCached = true;
+				};
+				if ((_housePos # 0) < _minx) then {_housePos set [0, _minx]};
+				if ((_housePos # 0) > _maxx) then {_housePos set [0, _maxx]};
+				if ((_housePos # 1) < _miny) then {_housePos set [1, _miny]};
+				if ((_housePos # 1) > _maxy) then {_housePos set [1, _maxy]};
+			};
+
+			if (_housePos in _occupiedMap) then {
+				continue;
+			};
+
+			private _hx = _housePos # 0;
+			private _hy = _housePos # 1;
+			private _hz = _housePos # 2;
+
+			// Determine once per position whether this spot is an exposed roof (instead of repeating inside the 36-angle loop)
+			private _isRoof = false;
+			private _chosenAngle = -1;
+
+			if (_isCiv) then {
+				// Civilians skip heavy raycast angle scan, only check roof if roofs are disallowed
+				if (!_putOnRoof) then {
+					if !(lineIntersects [_housePos, [_hx, _hy, _hz + 25], objNull, objNull]) then {
+						private _hitCount = 0;
+						for "_k" from 30 to 360 step 30 do {
+							if (lineIntersects [_housePos, [_hx + (20 * (sin _k)), _hy + (20 * (cos _k)), _hz], objNull, objNull]) then {
+								_hitCount = _hitCount + 1;
+								if (_hitCount >= ROOF_CHECK) exitWith {};
+							};
+						};
+						_isRoof = _hitCount < ROOF_CHECK;
+					};
+				};
+				if (!_isRoof || {_putOnRoof}) then {
+					_chosenAngle = random 360;
+				};
+			} else {
+				// Check roof status once before scanning angles
+				private _hasSkyAbove = !(lineIntersects [_housePos, [_hx, _hy, _hz + 25], objNull, objNull]);
+				if (_hasSkyAbove) then {
+					private _hitCount = 0;
+					for "_k" from 30 to 360 step 30 do {
+						if (lineIntersects [_housePos, [_hx + (20 * (sin _k)), _hy + (20 * (cos _k)), _hz], objNull, objNull]) then {
+							_hitCount = _hitCount + 1;
+							if (_hitCount >= ROOF_CHECK) exitWith {};
+						};
+					};
+					_isRoof = _hitCount < ROOF_CHECK;
+				};
+
+				if (_isRoof) then {
+					if (_putOnRoof) then {
+						for "_k" from 30 to 360 step 30 do {
+							private _ex = _hx + (ROOF_EDGE * (sin _k));
+							private _ey = _hy + (ROOF_EDGE * (cos _k));
+							if !(lineIntersects [[_ex, _ey, _hz], [_ex, _ey, _hz - (EYE_HEIGHT - 1)], objNull, objNull]) exitWith {
+								_chosenAngle = _k;
+							};
+						};
+					};
+				} else {
+					private _startAngle = (round random 10) * (round random 36);
+					for "_i" from _startAngle to (_startAngle + 350) step 10 do {
+						private _sx = sin _i;
+						private _cy = cos _i;
+						private _cx = _hx + (CHECK_DISTANCE * _sx);
+						private _cyPos = _hy + (CHECK_DISTANCE * _cy);
+						private _checkPos = [_cx, _cyPos, _hz];
+						if !(lineIntersects [_checkPos, [_cx, _cyPos, _hz + 25], objNull, objNull]) then {
+							if !(lineIntersects [_housePos, _checkPos, objNull, objNull]) then {
+								if !(lineIntersects [_housePos, [_cx, _cyPos, _hz + _fovZOffset], objNull, objNull]) exitWith {
+									_chosenAngle = _i;
 								};
 							};
-	
-							_isRoof = (_hitCount < ROOF_CHECK) && {!(lineIntersects [_housePos, _checkPos vectorAdd [0, 0, 25], objNull, objNull])};
-							if (!_isRoof || {_isRoof && {_putOnRoof}}) then {
-								if (_isRoof) then {
-									_edge = false;
-									for "_k" from 30 to 360 step 30 do {
-										_checkPos = [_housePos, ROOF_EDGE, 90 - _k, _housePos select 2] call _Zen_ExtendPosition;
-										_edge = !(lineIntersects [_checkPos,_checkPos vectorAdd [0, 0, -(EYE_HEIGHT - 1)], objNull, objNull]);
-	
-										if (_edge) exitWith {
-											_i = _k;
-										};
+						};
+					};
+				};
+			};
+
+			if (_chosenAngle != -1) then {
+				if (!_isDryRun) then {
+					__TRACE_1("we found a good position and a good direction","_unitIndex")
+
+					_occupiedMap set [_housePos, true];
+					d_cur_tgt_building_positions_occupied pushBack _housePos;
+
+					private _watchZ = _hz - _terrainZ;
+					_curUnit doWatch [_hx + (CHECK_DISTANCE * (sin _chosenAngle)), _hy + (CHECK_DISTANCE * (cos _chosenAngle)), _watchZ];
+
+					if (_doMove) then {
+						_curUnit doMove (ASLToATL [_hx, _hy, _hz - EYE_HEIGHT]);
+					} else {
+						_curUnit setPosASL [_hx, _hy, _hz - EYE_HEIGHT];
+						_curUnit setDir _chosenAngle;
+						doStop _curUnit;
+						[_curUnit] call _fnc_checkVerticalJumps;
+					};
+
+					switch (_unitMovementMode) do {
+						case 0: {
+							if (_hasEvents) then {
+								[_curUnit] call _fnc_spawnPriorityMovement;
+							};
+						};
+						case 1: {
+							if (!_doMove) then {
+								_curUnit disableAI "TARGET";
+								_curUnit forceSpeed 0;
+							};
+							if (isNil {_curUnit getVariable "zen_fn_idx1"}) then {
+								_curUnit setVariable ["zen_fn_idx1", _curUnit addEventHandler ["FiredNear", {
+									params ["_unit", "_firer", "_distance"];
+									if (d_side_enemy getFriend side (group _firer) < 0.6 && {_distance < 35 && {(_this # 6) isKindOf ["BulletCore", configFile >> "CfgAmmo"]}}) then {
+										_unit enableAI "TARGET";
+										_unit enableAI "AUTOTARGET";
+										_unit enableAI "MOVE";
+										_unit forceSpeed -1;
+										_unit removeEventHandler ["FiredNear", _thisEventHandler];
 									};
-								};
-								
-								sleep 0.01;
-	
-								if (!_isRoof || {_edge}) then {
-									if (!_isDryRun) then {
-										
-										// success
-										__TRACE_1("we found a good position and a good direction","_unitIndex")
-										
-										_positionsUsed pushBack _housePos;
-									
-										private _housePosFinal = _housePos;
-																			
-										if ((d_cur_tgt_building_positions_occupied find _housePos) == -1) then {
-											d_cur_tgt_building_positions_occupied pushBack _housePos;
-										} else {
-											_housePosFinal = [ _housePos ] call d_fnc_getfuzzyposition;
-										};
-										
-										private _uuidx = _units select _unitIndex;
-										_uuidx doWatch ([_housePosFinal, CHECK_DISTANCE, 90 - _i, (_housePosFinal select 2) - (getTerrainHeightASL _housePosFinal)] call _Zen_ExtendPosition);
-									
-										if (_doMove) then {
-											_uuidx doMove ASLToATL ([_housePosFinal select 0, _housePosFinal select 1, (_housePosFinal select 2) - EYE_HEIGHT]);
-										} else {
-											_uuidx setPosASL [_housePosFinal select 0, _housePosFinal select 1, (_housePosFinal select 2) - EYE_HEIGHT];
-											_uuidx setDir _i;
-		
-											doStop _uuidx;
-											[_uuidx] call _check_vertical_jumps;
-											_uuidx 
-										};
-		
-										//occupy mode - no special behavior
-										if (d_with_MainTargetEvents != 0 && {_unitMovementMode == 0}) then {
-											//do nothing, unit is free to move
-											//enable priority movement
-											[_uuidx] call _spawn_script_enable_movement;
-										};
-		
-										//ambush mode - static until firedNear within 35m restores unit ability to move and fire or if d_priority_targets is not empty
-										if (_unitMovementMode == 1) then {
-		
-											if !(_doMove) then {
-												_uuidx disableAI "TARGET";
-												_uuidx forceSpeed 0;
+								}]];
+							};
+							if (isNil {_curUnit getVariable "d_zen_hiteh"}) then {
+								_curUnit setVariable ["d_zen_hiteh", _curUnit addEventHandler ["Hit", {
+									params ["_unit"];
+									_unit enableAI "TARGET";
+									_unit enableAI "AUTOTARGET";
+									_unit enableAI "MOVE";
+									_unit forceSpeed -1;
+									_unit removeEventHandler ["Hit", _thisEventHandler];
+								}]];
+							};
+							if (_hasEvents) then {
+								[_curUnit] call _fnc_spawnPriorityMovement;
+							};
+						};
+						case 2: {
+							if (d_snp_aware != 1) then {
+								if (_isRoof) then {
+									_curUnit setUnitPos "MIDDLE";
+									if (isNil {_curUnit getVariable "d_zen_fneh"}) then {
+										_curUnit setVariable ["d_zen_fneh", _curUnit addEventHandler ["FiredNear", {
+											params ["_u"];
+											_u removeEventHandler ["FiredNear", _thisEventHandler];
+											if !(_u getVariable ["d_zen_updown_active", false]) then {
+												[_u, ["DOWN", "MIDDLE"], unitPos _u, 0] spawn d_fnc_Zen_JBOY_UpDown;
 											};
-		
-											if (isNil {_uuidx getVariable "zen_fn_idx1"}) then {
-												_uuidx setVariable ["zen_fn_idx1", _uuidx addEventHandler ["FiredNear", {
-													__TRACE_1("firednear -1","_this")
-													params ["_unit", "_firer", "_distance"];
-													scriptName "spawn_zoh_firednear1ambush";
-													
-													// enable movement if firedNear by enemy
-													if (d_side_enemy getFriend side (group _firer) < 0.6 && {_distance < 35 && {(_this # 6) isKindOf ["BulletCore", configFile >> "CfgAmmo"]}}) then {
-														_unit enableAI "TARGET";
-														_unit enableAI "AUTOTARGET";
-														_unit enableAI "MOVE";
-														_unit forceSpeed -1;
-														_unit removeEventHandler ["FiredNear", _thisEventHandler];
-													};
-													
-													// enable movement if hit
-													if (isNil {_unit getVariable "d_zen_hiteh"}) then {
-														_unit setVariable ["d_zen_hiteh", _unit addEventHandler ["Hit", {
-														__TRACE_1("hit 1","_this")
-															params ["_unit", "_source", "_damage", "_instigator"];
-															scriptName "spawn_zoh_hiteh";
-															_unit enableAI "TARGET";
-															_unit enableAI "AUTOTARGET";
-															_unit enableAI "MOVE";
-															_unit forceSpeed -1;
-															_unit removeEventHandler ["Hit", _thisEventHandler];
-														}]];
-													};
-													
-												}]];
-											};
-											//enable priority movement
-											if (d_with_MainTargetEvents!= 0) then {
-												[_uuidx] call _spawn_script_enable_movement;
-											};
-										};
-										
-										sleep 0.01;
-		
-										//sniper mode - static forever
-										if (_unitMovementMode == 2) then {
-											if (d_snp_aware == 1) then {
-												//highly aware snipers
-												//do nothing, advanced awareness is already loaded with d_fnc_hallyg_dlegion_Snipe_awareness
-											} else {
-												//common snipers with up/down script triggered by firedNear within 69m but no advanced awareness
-												if (_isRoof) then {
-													_uuidx setUnitPos "MIDDLE";
-													__TRACE_1("setupos MIDDLE","_uuidx")
-													if (isNil {_uuidx getVariable "d_zen_fneh"}) then {
-														__TRACE_1("add firednear 0","_uuidx")
-														_uuidx setVariable ["d_zen_fneh", _uuidx addEventHandler ["FiredNear", {
-															__TRACE_1("firednear 0","_this")
-															scriptName "spawn_zoh_firednear1";
-															[_this # 0, ["DOWN", "MIDDLE"], unitPos (_this # 0), 0] spawn d_fnc_Zen_JBOY_UpDown;
-															(_this # 0) removeEventHandler ["FiredNear", _thisEventHandler];
-														}]];
-													};
-												} else {
-													_uuidx setUnitPos "UP";
-													__TRACE_1("setupos UP","_uuidx")
-													if (isNil {_uuidx getVariable "d_zen_fneh"}) then {
-														__TRACE_1("add firednear 0","_uuidx")
-														_uuidx setVariable ["d_zen_fneh", _uuidx addEventHandler ["FiredNear", {
-															__TRACE_1("firednear 1","_this")
-															scriptName "spawn_zoh_firednear2";
-															[_this # 0, ["UP", "MIDDLE"], unitPos (_this # 0), 1] spawn d_fnc_Zen_JBOY_UpDown;
-															(_this # 0) removeEventHandler ["FiredNear", _thisEventHandler];
-														}]];
-													};
-												};
-		
-												if !(_doMove) then {
-													_uuidx disableAI "TARGET";
-													_uuidx forceSpeed 0;
-												};
-											};
-										};
-										
-										//overwatch mode - static but without special sniper behaviors, movement is allowed after an enemy fires a weapon nearby
-										if (_unitMovementMode == 3) then {
-											if !(_doMove) then {
-												_uuidx disableAI "TARGET";
-												_uuidx forceSpeed 0;
-											};
-											
-											//enable priority movement
-											if (d_with_MainTargetEvents != 0) then {
-												[_uuidx] call _spawn_script_enable_movement;
-											};
-											
-											if (isNil {_uuidx getVariable "d_zen_fneh2"}) then {
-												_uuidx setVariable ["d_zen_fneh2", _uuidx addEventHandler ["FiredNear", {
-												__TRACE_1("firednear 2","_this")
-													params ["_unit", "_firer", "_distance"];
-													scriptName "spawn_zoh_firednear3overwatch";
-													// enable movement if _firer is an enemy and within 13m
-													if (d_side_enemy getFriend side (group _firer) < 0.6 && {_distance < 13 && {(_this # 6) isKindOf ["BulletCore", configFile >> "CfgAmmo"]}}) then {
-														_unit enableAI "TARGET";
-														_unit enableAI "AUTOTARGET";
-														_unit enableAI "MOVE";
-														_unit forceSpeed -1;
-														_unit removeEventHandler ["FiredNear", _thisEventHandler];
-													};
-												}]];
-											};
-											
-											// enable movement if hit
-											if (isNil {_uuidx getVariable "d_zen_hiteh"}) then {
-												_uuidx setVariable ["d_zen_hiteh", _uuidx addEventHandler ["Hit", {
-												__TRACE_1("hit 1","_this")
-													params ["_unit", "_source", "_damage", "_instigator"];
-													scriptName "spawn_zoh_hiteh";
-													_unit enableAI "TARGET";
-													_unit enableAI "AUTOTARGET";
-													_unit enableAI "MOVE";
-													_unit forceSpeed -1;
-													_unit removeEventHandler ["Hit", _thisEventHandler];
-												}]];
-											};
-										};
-										// check if civilian was misplaced and delete if civ unit is not in a house
-										// NOTE - next part has problems and erroneously deletes the unit, skipping for now
-										//if (side (_units select _unitIndex) == civilian && {!(((_units select _unitIndex)) call d_fnc_isinhouse)}) then {
-										//	diag_log ["static civ unit is not in a house, deleting the civ unit now"];
-										//	d_cur_tgt_civ_units deleteAt (d_cur_tgt_civ_units find (_units select _unitIndex));
-										//	deleteVehicle (_units select _unitIndex);
-										//};
-										if (side _uuidx == civilian) then {
-											_uuidx setVariable ["civ_startpos", getPos _uuidx];
-										};
-									};//end if _isDryRun
-									I(_unitIndex)
-									if (_fillEvenly) then {
-										breakTo "for";
-									} else {
-										breakTo "while";
+										}]];
 									};
 								} else {
-#ifdef __DEBUG__
-									diag_log ["position skipped, roof or edge"];
-#endif
-								};//end if
-							};//end if
-						};//end if
-					};//end if
-				};//end if
-			};//end for
-			//diag_log ["could not find a suitable angle, skipping this position"];
-		} else {
-			//diag_log [format ["position was skipped and %1 positions remain", count _posArray]];
-		};//end if (_skip_position)
-	};//end while
-} forEach _buildingPosArray;
+									_curUnit setUnitPos "UP";
+									if (isNil {_curUnit getVariable "d_zen_fneh"}) then {
+										_curUnit setVariable ["d_zen_fneh", _curUnit addEventHandler ["FiredNear", {
+											params ["_u"];
+											_u removeEventHandler ["FiredNear", _thisEventHandler];
+											if !(_u getVariable ["d_zen_updown_active", false]) then {
+												[_u, ["UP", "MIDDLE"], unitPos _u, 1] spawn d_fnc_Zen_JBOY_UpDown;
+											};
+										}]];
+									};
+								};
+								if (!_doMove) then {
+									_curUnit disableAI "TARGET";
+									_curUnit forceSpeed 0;
+								};
+							};
+						};
+						case 3: {
+							if (!_doMove) then {
+								_curUnit disableAI "TARGET";
+								_curUnit forceSpeed 0;
+							};
+							if (_hasEvents) then {
+								[_curUnit] call _fnc_spawnPriorityMovement;
+							};
+							if (isNil {_curUnit getVariable "d_zen_fneh2"}) then {
+								_curUnit setVariable ["d_zen_fneh2", _curUnit addEventHandler ["FiredNear", {
+									params ["_unit", "_firer", "_distance"];
+									if (d_side_enemy getFriend side (group _firer) < 0.6 && {_distance < 13 && {(_this # 6) isKindOf ["BulletCore", configFile >> "CfgAmmo"]}}) then {
+										_unit enableAI "TARGET";
+										_unit enableAI "AUTOTARGET";
+										_unit enableAI "MOVE";
+										_unit forceSpeed -1;
+										_unit removeEventHandler ["FiredNear", _thisEventHandler];
+									};
+								}]];
+							};
+							if (isNil {_curUnit getVariable "d_zen_hiteh"}) then {
+								_curUnit setVariable ["d_zen_hiteh", _curUnit addEventHandler ["Hit", {
+									params ["_unit"];
+									_unit enableAI "TARGET";
+									_unit enableAI "AUTOTARGET";
+									_unit enableAI "MOVE";
+									_unit forceSpeed -1;
+									_unit removeEventHandler ["Hit", _thisEventHandler];
+								}]];
+							};
+						};
+					};
+
+					if (_isCiv) then {
+						_curUnit setVariable ["civ_startpos", getPos _curUnit];
+					};
+				};
+
+				_unitIndex = _unitIndex + 1;
+				_placedInPass = true;
+				if (_canYield) then {sleep 0.01};
+				if (_fillEvenly) exitWith {};
+			};
+		};
+	} forEach _buildingPosArray;
+
+	if (!_fillEvenly || {!_placedInPass}) then {
+		_keepGoing = false;
+	};
+};
 
 __TRACE("end of forEach _buildingPosArray")
 
-if (_unitIndex < count _units && {!isNil "_theBuilding"}) then {
-	//diag_log [format ["only %1 units out of %2 total units were moved", _unitIndex, count _units]];
-	for [{_k = _unitIndex}, {(_k < count _units)}, {I(_k)}] do {
-		private _unit = _units select _k;
-		private _attempts = 0;
-		private _foundgood = false;
-		// try to place unit in a fuzzy location until successful or max attempts reached
-		while {_attempts < 99 && {!_foundgood}} do {
-			_attempts = _attempts + 1;
-			private _targetPos = getPos _theBuilding;
-			private _targetPosFuzzy = [_targetPos, (sizeOf typeOf _theBuilding) / 4] call d_fnc_getfuzzyposition;
-			sleep 0.01;
-			// create an actual unit/group to ensure a non-colliding position, get the unit pos and then delete the unit/group
-			private _civgrptemp = createGroup civilian;
-			private _civtemp = _civgrptemp createUnit ["C_man_1", _targetPosFuzzy, [], 0, "NONE"];
-			if (isNil "_civtemp" || {getPos _civtemp # 0 < 100 || {getPos _civtemp # 1 < 100}}) then {
-				if (isNil "_civtemp") then {
-					//diag_log [format ["bad position, could not spawn %1", _attempts]];
+private _unplacedUnits = [];
+if (_unitIndex < _unitCount) then {
+	if (!_isDryRun && {!isNull _lastBuilding}) then {
+		private _bPos = getPosATL _lastBuilding;
+		private _searchRad = ((sizeOf (typeOf _lastBuilding)) * 0.4) max 6;
+		for "_k" from _unitIndex to (_unitCount - 1) do {
+			private _unit = _units # _k;
+			if (!isNull _unit && {alive _unit}) then {
+				private _safePos = _bPos findEmptyPosition [0, _searchRad, typeOf _unit];
+				if (_safePos isEqualTo []) then {
+					_safePos = _bPos findEmptyPosition [0, _searchRad * 2, typeOf _unit];
+				};
+				if (_safePos isNotEqualTo [] && {(_safePos # 0) >= 100 && {(_safePos # 1) >= 100}}) then {
+					_unit setVehiclePosition [_safePos, [], 1.5, "NONE"];
+					if (side _unit == civilian) then {
+						if (_unit call d_fnc_isinhouse) then {
+							_unit setVariable ["civ_startpos", getPos _unit];
+						} else {
+							if (!isNil "d_cur_tgt_civ_units") then {
+								private _cidx = d_cur_tgt_civ_units find _unit;
+								if (_cidx != -1) then {d_cur_tgt_civ_units deleteAt _cidx};
+							};
+							deleteVehicle _unit;
+						};
+					};
 				} else {
-					//diag_log [format ["bad position %1 %2", _attempts, getPos _civtemp]];
-					deleteVehicle _civtemp;
+					if (side _unit == civilian && {!isNil "d_cur_tgt_civ_units"}) then {
+						private _cidx = d_cur_tgt_civ_units find _unit;
+						if (_cidx != -1) then {d_cur_tgt_civ_units deleteAt _cidx};
+					};
+					deleteVehicle _unit;
 				};
-				deleteGroup _civgrptemp;
-			} else {
-				private _targetPosFuzzyUnit = getPos _civtemp;
-				deleteVehicle _civtemp;
-				deleteGroup _civgrptemp;
-				//diag_log [format ["placing a unit in a non-standard position, raw fuzzy position: %1 and unit fuzzy position: %2", _targetPosFuzzy, _targetPosFuzzyUnit]];
-				_unit setVehiclePosition [[_targetPosFuzzyUnit # 0, _targetPosFuzzyUnit # 1], [], 1.7, "NONE"];
-				if (side _unit == civilian) then {
-					_unit setVariable ["civ_startpos", getPos _unit];
-				};
-				_foundgood = true;
 			};
 		};
-		if (isNil "_civtemp" || {!_foundgood || {getPos _civtemp # 0 < 100 || {getPos _civtemp # 1 < 100 || {side _unit == civilian && {!((_unit) call d_fnc_isinhouse)}}}}}) then {
-			//diag_log ["still a bad position after 99 attempts, giving up and removing the unit"];
-			if (side _unit == civilian) then {
-				d_cur_tgt_civ_units deleteAt (d_cur_tgt_civ_units find _unit);
-			};
-			deleteVehicle _unit;
-		};
+	} else {
+		_unplacedUnits = _units select [_unitIndex, _unitCount - _unitIndex];
 	};
 };
 
-if (_doMove) then {
-	[_units, _unitIndex, _unitMovementMode] spawn {
+if (_doMove && {!_isDryRun && {_unitIndex > 0}}) then {
+	[_units select [0, _unitIndex], _unitMovementMode] spawn {
 		scriptName "spawn_zoh_occupyhouse";
-		params ["_units", "_unitIndex", "_unitMovementMode"];
+		params ["_usedUnits", "_unitMovementMode"];
+		private _endTime = time + 300;
 
-		_usedUnits = _units select [0, _unitIndex];
-
-		while {count _usedUnits > 0} do {
+		while {_usedUnits isNotEqualTo [] && {time < _endTime}} do {
 			sleep 1;
-			_toRemove =  [];
+			private _remaining = [];
 			{
-				if (unitReady _x) then {
-					doStop _x;
-					if (_unitMovementMode == 2) then {
-						_x forceSpeed 0;
+				if (!isNull _x && {alive _x}) then {
+					if (unitReady _x) then {
+						doStop _x;
+						if (_unitMovementMode == 2) then {
+							_x forceSpeed 0;
+						};
+					} else {
+						_remaining pushBack _x;
 					};
-					_toRemove pushBack _forEachIndex;
 				};
 			} forEach _usedUnits;
-
-			_usedUnits = _usedUnits - _toRemove;
+			_usedUnits = _remaining;
 		};
 	};
 };
 
-(_units select [_unitIndex, (count _units - 1) - _unitIndex])
+_unplacedUnits
 
 // Changelog
 // 7/21/15

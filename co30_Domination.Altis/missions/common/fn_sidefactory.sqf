@@ -11,8 +11,7 @@ d_sm_points_opfor = 0;
 
 private _barray = [];
 {
-	if (isNil "_x") exitWith {false};
-	if (!isNull _x) then {
+	if (!isNil "_x" && {!isNull _x}) then {
 		if (damage _x > 0 || {!alive _x}) then {
 			_x setDamage [0, false];
 		};
@@ -24,6 +23,12 @@ private _barray = [];
 } forEach _this;
 
 private _num_t = count _barray;
+if (_num_t == 0) exitWith {
+	diag_log "DOM sidefactory: no valid target buildings found - aborting cleanly";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
 
 while {true} do {
 	if ({damage _x >= 0.9 || {!alive _x}} count _barray == _num_t) exitWith {};

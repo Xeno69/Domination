@@ -6,8 +6,9 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_radius", 200], ["_createarmor", false], ["_createinf", false]];
 
-if (d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}}) exitWith {
+if (d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf || {d_ws}}}}}}}}}}) exitWith {
 	diag_log "DOM sidedowneduav: disabled in non-vanilla mod/CDLC variant";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
 	d_sm_winner = 0;
 	d_sm_resolved = true;
 };
@@ -85,6 +86,8 @@ while {!d_sm_resolved} do {
 		["STR_DOM_MISSIONSTRING_2124"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
 	};
 
+	if (!alive _uav) exitWith {};
+
 	if (!_notified_recovered && {_curmtime < 4 && {time > (_mtimes # _curmtime)}}) then {
 		_cmnpos = _cmnpos getPos [(_cmnpos distance2D _uav) / 2, _cmnpos getDir _uav];
 		_search_mar setMarkerAlphaLocal _curalpha;
@@ -95,7 +98,6 @@ while {!d_sm_resolved} do {
 		_curmtime = _curmtime + 1;
 	};
 
-	if (!alive _uav) exitWith {};
 	sleep 2.5;
 };
 

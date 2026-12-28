@@ -61,13 +61,14 @@ private _winner = 0;
 while {!_hostages_reached_dest && {!_all_dead && {!d_sm_resolved}}} do {
 	if (isMultiplayer && {(call d_fnc_PlayersNumber) == 0}) then {
 		__TRACE("No players")
-		while {true} do {
+		while {!d_sm_resolved} do {
 			sleep (1.012 + random 1);
 			if ((call d_fnc_PlayersNumber) > 0) exitWith {};
 		};
 		_mforceendtime = time + 2400;
 		__TRACE_1("1","_mforceendtime")
 	};
+	if (d_sm_resolved) exitWith {};
 	if (_units findIf {alive _x} == -1) exitWith {
 		__TRACE("All dead exiting")
 		_all_dead = true;
@@ -131,7 +132,7 @@ while {!_hostages_reached_dest && {!_all_dead && {!d_sm_resolved}}} do {
 #endif
 		(getPosATL _tmp_flag) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 	};
-	if (time > _mforceendtime) exitWith {
+	if (!_hostages_reached_dest && {time > _mforceendtime}) exitWith {
 		{
 			_x setDamage 1;
 		} forEach _units;

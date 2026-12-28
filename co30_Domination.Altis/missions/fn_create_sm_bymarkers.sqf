@@ -84,14 +84,14 @@ private _armorhelper_fnc = {
 	["aa", parseNumber (_marar # (_fidx + 1)), "tracked_apc", parseNumber (_marar # (_fidx + 2)), "tank", parseNumber (_marar # (_fidx + 3)), _curpos, parseNumber (_marar # (_fidx + 4)), parseNumber (_marar # (_fidx + 5)), _marar # (_fidx + 6) == "true"]
 };
 
-private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf || {d_ws}}}}}}}}}};
 
 private _sm_markers = allMapMarkers select {_x find "d_smm|" == 0};
 private _sm_entries = _sm_markers apply {[_x, markerPos _x, markerDir _x]};
 
-// Fallback position arrays for Altis when an older mission.sqm does not contain the new side mission markers (boatraid 75/76 and >= 200)
+// Fallback position arrays for Altis (Coop only) when an older mission.sqm does not contain the new side mission markers (boatraid 75/76 and >= 200)
 // Coordinates converted from mission.sqm [x, z, y] -> SQF [x, y, 0]
-if (toLowerANSI worldName == "altis") then {
+if (toLowerANSI worldName == "altis" && {!d_tt_ver}) then {
 	private _existing_ids = createHashMap;
 	{
 		private _parts = _x splitString "|";
@@ -143,14 +143,16 @@ __TRACE_1("","_eee")
 	_smtype = toLowerANSI _smtype;
 	__TRACE_1("","_smtype")
 	
-	if !(_smtype in _smtypes) exitWith {
+	if !(_smtype in _smtypes) then {
 		private _msg = format ["Error: Side mission type %1 does not exist!!!!", _smtype];
 		diag_log _msg;
 		[0, _msg] call d_fnc_sideorsyschat;
+		continue;
 	};
 
-	// Skip side mission types incompatible with mod/CDLC variants or missing mod-native unit/vehicle classes
+	// Skip side mission types incompatible with TvT or mod/CDLC variants or missing unit/vehicle classes
 	private _skip_sm = call {
+		if (d_tt_ver && {_smtype in ["boatraid", "downeduav", "searescue", "ewjammer", "uplink", "blackbox", "mortarpit", "helipadraid", "iedworkshop"]}) exitWith {true};
 		if (_smtype == "helipadraid" && {d_spe || {d_ifa3 || {isServer && {
 			private _hc = if (d_gmcwg && {!isNil "d_airai_attack_chopper"} && {d_airai_attack_chopper isNotEqualTo []}) then {d_airai_attack_chopper # 0} else {missionNamespace getVariable ["d_sm_chopper", ""]};
 			_hc isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _hc)} || {_isNonVanilla && {(_hc select [0, 7]) in ["O_Heli_", "B_Heli_", "I_Heli_"]}}
@@ -162,13 +164,14 @@ __TRACE_1("","_eee")
 			private _al = if (count _vt > 8) then {_vt # 8} else {[]};
 			(_al findIf {_x isEqualType "" && {_x isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> _x)} && {_x isKindOf "StaticMortar"} && {!((_x select [0, 2]) in ["O_", "B_", "I_"])}}) == -1
 		}}}}) exitWith {true};
-		if (_smtype == "boatraid" && {d_spe || {d_ifa3 || {d_gmcwg || {d_csla || {d_rhs || {d_jsdf || {isServer && {_isNonVanilla && {isNil "d_sm_speedboat" || {d_sm_speedboat isEqualTo ""} || {!isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)} || {((d_sm_speedboat select [0, 2]) in ["O_", "B_", "I_"])}}}}}}}}}}) exitWith {true};
-		if (_smtype == "searescue" && {d_spe || {d_ifa3 || {d_gmcwg || {d_csla || {d_rhs || {d_jsdf || {d_pracs || {isServer && {_isNonVanilla && {isNil "d_sm_speedboat" || {d_sm_speedboat isEqualTo ""} || {!isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)} || {((d_sm_speedboat select [0, 2]) in ["O_", "B_", "I_"])} || {isNil "d_sm_pilottype"} || {d_sm_pilottype isEqualTo ""} || {!isClass (configFile >> "CfgVehicles" >> d_sm_pilottype)} || {((d_sm_pilottype select [0, 2]) in ["O_", "B_", "I_"])}}}}}}}}}}}) exitWith {true};
+		if (_smtype == "boatraid" && {d_spe || {d_ifa3 || {d_gmcwg || {d_csla || {d_rhs || {d_jsdf || {isServer && {isNil "d_sm_speedboat" || {d_sm_speedboat isEqualTo ""} || {!isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)} || {_isNonVanilla && {((d_sm_speedboat select [0, 2]) in ["O_", "B_", "I_"])}}}}}}}}}}) exitWith {true};
+		if (_smtype == "searescue" && {d_spe || {d_ifa3 || {d_gmcwg || {d_csla || {d_rhs || {d_jsdf || {d_pracs || {isServer && {isNil "d_sm_speedboat" || {d_sm_speedboat isEqualTo ""} || {!isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)} || {isNil "d_sm_pilottype"} || {d_sm_pilottype isEqualTo ""} || {!isClass (configFile >> "CfgVehicles" >> d_sm_pilottype)} || {_isNonVanilla && {((d_sm_speedboat select [0, 2]) in ["O_", "B_", "I_"]) || {((d_sm_pilottype select [0, 2]) in ["O_", "B_", "I_"])}}}}}}}}}}}}) exitWith {true};
 		if (_smtype == "blackbox" && {d_ifa3}) exitWith {true};
 		false
 	};
-	if (_skip_sm) exitWith {
-		diag_log format ["DOM create_sm_bymarkers: skipping %1 (not supported in current mod/DLC variant)", _smtype];
+	if (_skip_sm) then {
+		diag_log format ["DOM create_sm_bymarkers: skipping %1 (not supported in current mod/DLC/mode variant)", _smtype];
+		continue;
 	};
 	
 	private _subtype = "";

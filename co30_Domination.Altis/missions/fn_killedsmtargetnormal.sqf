@@ -4,13 +4,17 @@
 
 __TRACE_1("","_this")
 
-params ["_dvec", "", "_killer"];
+params ["_dvec", "_directKiller", "_killer"];
 
 if (isNull _killer) then {
-	if (!d_with_ace) then {
-		_killer = _dvec getVariable ["d_last_damager", _killer];
+	if (!isNull _directKiller && {_directKiller != _dvec}) then {
+		_killer = _directKiller;
 	} else {
-		_killer = _dvec getVariable ["ace_medical_lastDamageSource", _killer];
+		if (!d_with_ace) then {
+			_killer = _dvec getVariable ["d_last_damager", _killer];
+		} else {
+			_killer = _dvec getVariable ["ace_medical_lastDamageSource", _killer];
+		};
 	};
 };
 

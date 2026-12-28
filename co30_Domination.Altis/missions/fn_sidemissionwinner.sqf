@@ -27,9 +27,10 @@ if (!isNil "d_sm_ew_pp_ar") then {
 		ppEffectDestroy _x;
 	} forEach d_sm_ew_pp_ar;
 	d_sm_ew_pp_ar = nil;
-	if (missionNamespace getVariable ["d_sm_ew_was_gps", true]) then {
+	if (missionNamespace getVariable ["d_sm_ew_was_gps", false]) then {
 		showGPS true;
 	};
+	d_sm_ew_was_gps = nil;
 };
 
 d_cur_sm_txt = localize "STR_DOM_MISSIONSTRING_712";
@@ -37,11 +38,16 @@ d_cur_sm_txt = localize "STR_DOM_MISSIONSTRING_712";
 if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 	if (d_with_ranked || {d_database_found}) then {
 		private _get_points = false;
+#ifdef __TT__
+		private _won_side = (_d_sm_winner == 1 && {d_player_side == opfor}) || {_d_sm_winner == 2 && {d_player_side == blufor}} || {_d_sm_winner == 123};
+		if (d_player_canu && {_won_side}) then {
+#else
 		if (d_player_canu) then {
+#endif
 			if (isNil "d_sm_p_pos") then {
-				if (player distance2D (d_x_sm_pos # 0) < d_ranked_a # 12) then {_get_points = true};
+				if (!isNil "d_x_sm_pos" && {d_x_sm_pos isNotEqualTo [] && {player distance2D (d_x_sm_pos # 0) < d_ranked_a # 12}}) then {_get_points = true};
 			} else {
-				if (d_was_at_sm && {d_x_sm_type != "convoy" && {player distance2D d_sm_p_pos < d_ranked_a # 12}}) then {
+				if ((d_was_at_sm || {d_x_sm_type == "convoy"}) && {player distance2D d_sm_p_pos < d_ranked_a # 12}) then {
 					_get_points = true;
 				};
 			};
@@ -113,4 +119,4 @@ if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 	};
 };
 
-["d_sm_task"] call BIS_fnc_deleteTask;
+["d_sm_task", player] call BIS_fnc_deleteTask;

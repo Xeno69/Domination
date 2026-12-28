@@ -7,7 +7,19 @@ if !(isServer) exitWith {};
 params ["_pos_array", "_endtime"];
 _pos_array params ["_poss"];
 
-private _wreck = createVehicle [d_sm_wrecktype, _poss, [], 0, "NONE"];
+private _wreck_cls = if (!isNil "d_sm_wrecktype" && {d_sm_wrecktype isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_wrecktype)}}) then {
+	d_sm_wrecktype
+} else {
+	"Land_Wreck_Heli_Attack_01_F"
+};
+private _pilot_cls = if (!isNil "d_sm_pilottype" && {d_sm_pilottype isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_pilottype)}}) then {
+	d_sm_pilottype
+} else {
+	private _pl = ["allmen", d_own_side_short] call d_fnc_getunitlistm;
+	if (_pl isNotEqualTo []) then {_pl # 0} else {switch (d_own_side_short) do {case "W": {"B_Helipilot_F"}; case "E": {"O_helipilot_F"}; default {"I_helipilot_F"}}}
+};
+
+private _wreck = createVehicle [_wreck_cls, _poss, [], 0, "NONE"];
 _wreck setDir (random 360);
 _wreck setPos _poss;
 _wreck lock true;
@@ -17,9 +29,9 @@ sleep 2;
 
 private _owngroup = [d_side_player] call d_fnc_creategroup;
 __TRACE_1("","_owngroup")
-private _nposss = _poss findEmptyPosition [20, 100, d_sm_pilottype];
+private _nposss = _poss findEmptyPosition [20, 100, _pilot_cls];
 if (_nposss isEqualTo []) then {_nposss = _poss};
-private _pilot1 = _owngroup createUnit [d_sm_pilottype, _nposss, [], 0, "NONE"];
+private _pilot1 = _owngroup createUnit [_pilot_cls, _nposss, [], 0, "NONE"];
 _pilot1 allowDamage false;
 __TRACE_1("","_pilot1")
 _pilot1 call d_fnc_removenvgoggles_fak;
@@ -28,7 +40,7 @@ _pilot1 enableStamina false;
 _pilot1 enableFatigue false;
 _pilot1 disableAI "RADIOPROTOCOL";
 
-private _pilot2 = _owngroup createUnit [d_sm_pilottype, getPos _pilot1, [], 0, "NONE"];
+private _pilot2 = _owngroup createUnit [_pilot_cls, getPos _pilot1, [], 0, "NONE"];
 _pilot2 allowDamage false;
 __TRACE_1("","_pilot2")
 _pilot2 call d_fnc_removenvgoggles_fak;
@@ -75,14 +87,15 @@ private _which_base = 0;
 #endif
 
 while {!_pilots_at_base && {!_is_dead && {!d_sm_resolved}}} do {
-	if (isMultiplayer) then {
-		while {true} do {
+	if (isMultiplayer && {(call d_fnc_PlayersNumber) == 0}) then {
+		while {!d_sm_resolved} do {
 			sleep (1.012 + random 1);
-			_pnum = call d_fnc_PlayersNumber;
+			private _pnum = call d_fnc_PlayersNumber;
 			if (_pnum == 0) then {_resctimestarted = time};
 			if (_pnum > 0) exitWith {};
 		};
 	};
+	if (d_sm_resolved) exitWith {};
 	if (!alive _pilot1 && {!alive _pilot2}) then {
 		_is_dead = true;
 	} else {
@@ -117,26 +130,30 @@ while {!_pilots_at_base && {!_is_dead && {!d_sm_resolved}}} do {
 			};
 		} else {
 #ifndef __TT__
-			if (_pilot1 distance2D d_FLAG_BASE < 50 || {_pilot2 distance2D d_FLAG_BASE < 50}) exitWith {_pilots_at_base = true};
-			if (!isNil "d_flag_airfield" && {_pilot1 distance2D d_flag_airfield < 50 || {_pilot2 distance2D d_flag_airfield < 50}}) exitWith {_pilots_at_base = true};
+			if ((alive _pilot1 && {_pilot1 distance2D d_FLAG_BASE < 50}) || {alive _pilot2 && {_pilot2 distance2D d_FLAG_BASE < 50}}) then {_pilots_at_base = true};
+			if (!_pilots_at_base && {!isNil "d_flag_airfield" && {(alive _pilot1 && {_pilot1 distance2D d_flag_airfield < 50}) || {alive _pilot2 && {_pilot2 distance2D d_flag_airfield < 50}}}}) then {_pilots_at_base = true};
 #else
-			if (_pilot1 distance2D d_EFLAG_BASE < 50 || {_pilot2 distance2D d_EFLAG_BASE < 50}) exitWith {
+			if ((alive _pilot1 && {_pilot1 distance2D d_EFLAG_BASE < 50}) || {alive _pilot2 && {_pilot2 distance2D d_EFLAG_BASE < 50}}) then {
 				_pilots_at_base = true;
 				_which_base = 1;
 			};
-			if (_pilot1 distance2D d_WFLAG_BASE < 50 || {_pilot2 distance2D d_WFLAG_BASE < 50}) exitWith {
+			if (!_pilots_at_base && {(alive _pilot1 && {_pilot1 distance2D d_WFLAG_BASE < 50}) || {alive _pilot2 && {_pilot2 distance2D d_WFLAG_BASE < 50}}}) then {
 				_pilots_at_base = true;
 				_which_base = 2;
 			};
 #endif
-			if (alive _pilot1 && {!(isPlayer [leader (group _pilot1)])} || {alive _pilot2 && {!(isPlayer [leader (group _pilot2)])}}) then {
-				_rescued = false;
-			};
-			if (time - _resctimestarted > 3600) then {
-				_is_dead = true;
+			if (!_pilots_at_base) then {
+				if ((alive _pilot1 && {!(isPlayer [leader (group _pilot1)])}) || {alive _pilot2 && {!(isPlayer [leader (group _pilot2)])}}) then {
+					_rescued = false;
+				};
+				if (time - _resctimestarted > 3600) then {
+					_is_dead = true;
+				};
 			};
 		};
 	};
+
+	if (_pilots_at_base || {_is_dead || {d_sm_resolved}}) exitWith {};
 
 	sleep 5.621;
 	if (_time_over > 0) then {
@@ -209,22 +226,24 @@ if (!d_sm_resolved) then {
 	if (_is_dead) then {
 		d_sm_winner = -700;
 	} else {
-		if (d_with_ranked || {d_database_found}) then {
+		if (_pilots_at_base) then {
+			if (d_with_ranked || {d_database_found}) then {
 	#ifndef __TT__
-			(getPosATL d_FLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
+				(getPosATL d_FLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 	#else
-			if (_which_base == 1) then {
-				(getPosATL d_EFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
-			} else {
-				(getPosATL d_WFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
+				if (_which_base == 1) then {
+					(getPosATL d_EFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
+				} else {
+					(getPosATL d_WFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
+				};
+	#endif
 			};
+	#ifndef __TT__
+			d_sm_winner = 2;
+	#else
+			d_sm_winner = _which_base;
 	#endif
 		};
-	#ifndef __TT__
-		d_sm_winner = 2;
-	#else
-		d_sm_winner = _which_base;
-	#endif
 	};
 };
 

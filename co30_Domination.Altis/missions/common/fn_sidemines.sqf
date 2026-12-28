@@ -105,12 +105,13 @@ while {!d_sm_resolved} do {
 	sleep 0.1;
 	if (isMultiplayer && {(call d_fnc_PlayersNumber) == 0}) then {
 		_mforceendtime = _mforceendtime - time;
-		while {true} do {
+		while {!d_sm_resolved} do {
 			sleep (1.012 + random 1);
 			if ((call d_fnc_PlayersNumber) > 0) exitWith {};
 		};
 		_mforceendtime = time + _mforceendtime;
 	};
+	if (d_sm_resolved) exitWith {};
 	sleep 0.1;
 	if (time > _mforceendtime) exitWith {
 		if (!d_sm_resolved) then {

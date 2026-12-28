@@ -25,6 +25,12 @@ sleep 2.221;
 ["aa", 1, "tracked_apc", 1, "tank", 1, _poss, 1, 300, true] spawn d_fnc_CreateArmor;
 
 private _num_t = count _objs;
+if (_num_t == 0) exitWith {
+	diag_log ["DOM sidetrafo: no transformer objects found at", _poss, "- aborting cleanly"];
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
 
 while {true} do {
 	if ({damage _x >= 0.9 || {!alive _x}} count _objs == _num_t) exitWith {};

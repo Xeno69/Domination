@@ -30,11 +30,19 @@ if ((_this # 1) == DIK_N) then {
 		if (ctrlShown (_disp displayCtrl 3000)) then {
 			//__TRACE("3000 shown")
 			ctrlShow [3000, false];
+			ctrlShow [900, false];
+			ctrlShow [11003, false];
+			ctrlShow [11004, false];
 			(_disp displayCtrl 1002) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1333");
 			d_x_loop_end = true;
 		} else {
 			//__TRACE("3000 NOT shown")
 			ctrlShow [3000, true];
+			ctrlShow [900, true];
+			if (!isNil "d_cur_map_endpos") then {
+				ctrlShow [11003, true];
+				ctrlShow [11004, true];
+			};
 			(_disp displayCtrl 1002) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1333a");
 			call xr_fnc_updaterlb;
 		};
@@ -44,6 +52,9 @@ if ((_this # 1) == DIK_N) then {
 			//__TRACE("DIK P")
 			if (ctrlShown (_disp displayCtrl 3000)) then {
 				ctrlShow [3000, false];
+				ctrlShow [900, false];
+				ctrlShow [11003, false];
+				ctrlShow [11004, false];
 				(_disp displayCtrl 1002) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1333");
 				d_x_loop_end = true;
 			};

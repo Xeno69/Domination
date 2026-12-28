@@ -6,9 +6,13 @@ if !(isServer) exitWith {};
 params ["_poss"];
 
 #ifndef __TT__
-d_sm_arty_crewman = getText (configFile>>"CfgVehicles">>d_sm_arty>>"crew");
+private _arty_crewman = getText (configFile>>"CfgVehicles">>d_sm_arty>>"crew");
+if (_arty_crewman isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _arty_crewman)}) then {
+	private _ul = ["allmen", d_enemy_side_short] call d_fnc_getunitlistm;
+	if (_ul isNotEqualTo []) then {_arty_crewman = _ul # 0};
+};
 #else
-d_sm_arty_crewman = "I_Crew_F";
+private _arty_crewman = "I_Crew_F";
 #endif
 
 // calc positions
@@ -29,34 +33,38 @@ d_sm_points_blufor = 0;
 d_sm_points_opfor = 0;
 #endif
 
-d_dead_arti = 0;
+private _artis = [];
 private _grp = [d_side_enemy] call d_fnc_creategroup;
 
 for "_i" from 0 to (__count_arti - 1) do {
 	private _arti_pos_dir = _pos_array # _i;
 	private _arti = createVehicle [d_sm_arty, _arti_pos_dir # 0, [], 0, "NONE"];
-	_arti setDir (_arti_pos_dir # 1);
-	_arti setPos (_arti_pos_dir # 0);
-	d_x_sm_vec_rem_ar pushBack _arti;
-	_arti addEventHandler ["killed", {
-		d_dead_arti = d_dead_arti + 1;
-		params ["_v"];
-		_v removeAllEventHandlers "killed";
-		deleteVehicleCrew _v;
-	}];
+	if (!isNull _arti) then {
+		_arti setDir (_arti_pos_dir # 1);
+		_arti setPos (_arti_pos_dir # 0);
+		d_x_sm_vec_rem_ar pushBack _arti;
+		_artis pushBack _arti;
+		_arti addEventHandler ["killed", {
+			params ["_v"];
+			_v removeAllEventHandlers "killed";
+			deleteVehicleCrew _v;
+		}];
 #ifdef __TT__
-	_arti addEventHandler ["handleDamage", {call d_fnc_AddSMPoints}];
+		_arti addEventHandler ["handleDamage", {call d_fnc_AddSMPoints}];
 #endif
-	_arti lock true;
-	_arti allowCrewInImmobile true;
-	private _unit = _grp createUnit [d_sm_arty_crewman, _arti_pos_dir # 0, [], 0, "NONE"];
-	[_unit] joinSilent _grp;
-	_unit call d_fnc_removenvgoggles_fak;
-	_unit setSkill 1;_unit assignAsGunner _arti;_unit moveInGunner _arti;
-	_unit enableStamina false;
-	_unit enableFatigue false;
-	_unit disableAI "RADIOPROTOCOL";
-	d_x_sm_rem_ar pushBack _unit;
+		_arti lock true;
+		_arti allowCrewInImmobile true;
+		if (_arty_crewman isNotEqualTo "") then {
+			private _unit = _grp createUnit [_arty_crewman, _arti_pos_dir # 0, [], 0, "NONE"];
+			[_unit] joinSilent _grp;
+			_unit call d_fnc_removenvgoggles_fak;
+			_unit setSkill 1; _unit assignAsGunner _arti; _unit moveInGunner _arti;
+			_unit enableStamina false;
+			_unit enableFatigue false;
+			_unit disableAI "RADIOPROTOCOL";
+			d_x_sm_rem_ar pushBack _unit;
+		};
+	};
 	sleep 0.5321;
 };
 
@@ -78,13 +86,12 @@ sleep 2.123;
 sleep 4.123;
 ["aa", 1, selectRandom ["tank", "tracked_apc"], 2, selectRandom ["wheeled_apc", "jeep_gl", "jeep_mg"], 2, _poss, 1, 400, true] spawn d_fnc_CreateArmor;
 
-while {d_dead_arti != __count_arti && {!d_sm_resolved}} do {
+while {{alive _x} count _artis > 0 && {!d_sm_resolved}} do {
 	sleep 4.631;
 };
 
-d_dead_arti = nil;
-
 if (!d_sm_resolved) then {
+	d_no_more_observers = 1;
 	#ifndef __TT__
 	d_sm_winner = 2;
 	#else
@@ -103,4 +110,3 @@ if (!d_sm_resolved) then {
 };
 
 d_sm_resolved = true;
-d_no_more_observers = 1;

@@ -49,6 +49,7 @@ while {!d_sm_leak_sealed && {!d_sm_resolved && {alive _vec}}} do {
 	sleep 2.5;
 };
 
+remoteExecCall ["", _vec];
 deleteVehicle _module;
 
 if (!d_sm_resolved) then {

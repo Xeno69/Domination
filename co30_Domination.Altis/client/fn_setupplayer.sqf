@@ -39,17 +39,27 @@ if (side (group player) == blufor) then {
 	d_UAV_Terminal = "B_UavTerminal";
 	if (didJIP) then {
 		{
-			deleteMarkerLocal _x;
-		} forEach (allMapMarkers select {_x select [0, 9] == "d_bm_opf_" || {_x select [0, 9] == "d_ab_opf_" || {_x select [0, 10] == "d_abm_opf_" || {_x select [0, 9] == "d_Mash_opf" || {_x select [0, 9] == "d_FARP_opf" || {_x select [0, 12] == "xr_opf_dead_"}}}}}});
-		{
-			(_x splitString "|") params ["", "_netid_ar"];
-			if (_netid_ar isNotEqualTo "") then {
-				private _obj = objectFromNetId _netid_ar;
-				if (side (group _obj) != d_player_side) then {
-					deleteMarkerLocal _x;
+			if (
+				_x find "d_bm_opf_" == 0 ||
+				{_x find "d_ab_opf_" == 0 ||
+				{_x find "d_abm_opf_" == 0 ||
+				{_x find "d_Mash_opf" == 0 ||
+				{_x find "d_FARP_opf" == 0 ||
+				{_x find "xr_opf_dead_" == 0}}}}}
+			) then {
+				deleteMarkerLocal _x;
+			} else {
+				if (_x find "d_arttmx|" == 0) then {
+					(_x splitString "|") params ["", "_netid_ar"];
+					if (_netid_ar isNotEqualTo "") then {
+						private _obj = objectFromNetId _netid_ar;
+						if (side (group _obj) != d_player_side) then {
+							deleteMarkerLocal _x;
+						};
+					};
 				};
 			};
-		} forEach (allMapMarkers select {_x select [0, 9] == "d_arttmx|"});
+		} forEach allMapMarkers;
 	};
 } else {
 	d_mob_respawns = d_mob_respawns_opfor;
@@ -69,17 +79,27 @@ if (side (group player) == blufor) then {
 	d_UAV_Terminal = "O_UavTerminal";
 	if (didJIP) then {
 		{
-			deleteMarkerLocal _x;
-		} forEach (allMapMarkers select {_x select [0, 9] == "d_bm_blu_" || {_x select [0, 9] == "d_ab_blu_" || {_x select [0, 10] == "d_abm_blu_" || {_x select [0, 9] == "d_Mash_blu" || {_x select [0, 9] == "d_FARP_blu" || {_x select [0, 12] == "xr_blu_dead_"}}}}}});
-		{
-			(_x splitString "|") params ["", "_netid_ar"];
-			if (_netid_ar isNotEqualTo "") then {
-				private _obj = objectFromNetId _netid_ar;
-				if (side (group _obj) != d_player_side) then {
-					deleteMarkerLocal _x;
+			if (
+				_x find "d_bm_blu_" == 0 ||
+				{_x find "d_ab_blu_" == 0 ||
+				{_x find "d_abm_blu_" == 0 ||
+				{_x find "d_Mash_blu" == 0 ||
+				{_x find "d_FARP_blu" == 0 ||
+				{_x find "xr_blu_dead_" == 0}}}}}
+			) then {
+				deleteMarkerLocal _x;
+			} else {
+				if (_x find "d_arttmx|" == 0) then {
+					(_x splitString "|") params ["", "_netid_ar"];
+					if (_netid_ar isNotEqualTo "") then {
+						private _obj = objectFromNetId _netid_ar;
+						if (side (group _obj) != d_player_side) then {
+							deleteMarkerLocal _x;
+						};
+					};
 				};
 			};
-		} forEach (allMapMarkers select {_x select [0, 9] == "d_arttmx|"});
+		} forEach allMapMarkers;
 	};
 };
 d_side_player = d_player_side;
@@ -401,23 +421,28 @@ if (d_ammo_boxes isNotEqualTo []) then {
 
 player setVariable ["d_isinaction", false];
 
+private _allHeliH = allMissionObjects "HeliH";
 #ifndef __TT__
-d_all_ammoloads = (allMissionObjects "HeliH") select {(str _x) select [0, 10] == "d_AMMOLOAD"};
+d_all_ammoloads = _allHeliH select {(str _x) find "d_AMMOLOAD" == 0};
 #else
-d_all_ammoloads = (allMissionObjects "HeliH") select {(str _x) select [0, 10] == "d_AMMOLOAD" && {_x distance2D d_FLAG_BASE < 1500 || {_x getVariable ["d_side", sideEnemy] == d_player_side}}};
+d_all_ammoloads = _allHeliH select {(str _x) find "d_AMMOLOAD" == 0 && {_x distance2D d_FLAG_BASE < 1500 || {_x getVariable ["d_side", sideEnemy] == d_player_side}}};
 #endif
+
+d_atc_client_sidekey = call {
+	if (d_player_side == blufor) exitWith {"W"};
+	if (d_player_side == opfor) exitWith {"E"};
+	"G"
+};
 
 d_points_needed_15 = (d_points_needed # 6) + 15000;
 d_points_needed_16 = (d_points_needed # 6) + 30000;
 d_points_needed_17 = (d_points_needed # 6) + 80000;
 d_points_needed_18 = (d_points_needed # 6) + 200000;
 
-0 spawn {
+_allHeliH spawn {
 	scriptName "spawn_setupplayer1";
-	while {true} do {
-		sleep 0.3;
-		if (!d_still_in_intro) exitWith {};
-	};
+	private _allmhs = _this;
+	waitUntil {sleep 0.3; !d_still_in_intro};
 	d_d3d_locs4a = localize "STR_DOM_MISSIONSTRING_1718";
 #ifndef __TT__
 	[d_FLAG_BASE, localize "STR_DOM_MISSIONSTRING_1644", 2.5, 0, 0] call d_fnc_addto3drawar;
@@ -436,13 +461,16 @@ d_points_needed_18 = (d_points_needed # 6) + 200000;
 		if (!d_ifa3 && {!d_spe && {!isNil "d_chopper_trigger"}}) then {
 			[d_chopper_trigger, localize "STR_DOM_MISSIONSTRING_528", 5, 1, 0] call d_fnc_addto3drawar;
 		};
-		private _allmhs = allMissionObjects "HeliH";
 		{
-			[_x, localize "STR_DOM_MISSIONSTRING_0", 5, 1, 1] call d_fnc_addto3drawar;
-		} forEach (_allmhs select {(str _x) select [0, 11] == "d_wreck_rep"});
-		{
-			[_x, localize "STR_DOM_MISSIONSTRING_1761", 5, 1, 0] call d_fnc_addto3drawar;
-		} forEach (_allmhs select {(str _x) select [0, 20] == "d_serviceall_trigger"});
+			private _s = str _x;
+			if (_s find "d_wreck_rep" == 0) then {
+				[_x, localize "STR_DOM_MISSIONSTRING_0", 5, 1, 1] call d_fnc_addto3drawar;
+			} else {
+				if (_s find "d_serviceall_trigger" == 0) then {
+					[_x, localize "STR_DOM_MISSIONSTRING_1761", 5, 1, 0] call d_fnc_addto3drawar;
+				};
+			};
+		} forEach _allmhs;
 	};
 	if (d_carrier) then {
 		[d_flag_airfield, localize "STR_DOM_MISSIONSTRING_1760", 5, 0, 0] call d_fnc_addto3drawar;
@@ -486,6 +514,7 @@ d_points_needed_18 = (d_points_needed # 6) + 200000;
 	addMissionEventHandler ["Draw3D", {call d_fnc_draw3dstuff}];
 	if (d_MissionType != 2) then {
 		0 spawn d_fnc_radiotowerorbs;
+		0 spawn d_fnc_radiotowerfx;
 	};
 
 	if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
@@ -494,13 +523,7 @@ d_points_needed_18 = (d_points_needed # 6) + 200000;
 			private _endT = time + 20;
 			waitUntil {sleep 0.5; !isNil "d_atc_terminals" || {time > _endT}};
 			if (isNil "d_atc_terminals") exitWith {};
-			private _sKey = call {
-				if (d_player_side == blufor) exitWith {"W"};
-				if (d_player_side == opfor) exitWith {"E"};
-				"G"
-			};
-			d_atc_client_sidekey = _sKey;
-			private _tInfo = d_atc_terminals getOrDefault [_sKey, []];
+			private _tInfo = d_atc_terminals getOrDefault [d_atc_client_sidekey, []];
 			if (_tInfo isNotEqualTo []) then {
 				_tInfo params [["_termObj", objNull], "", ["_towerBldg", objNull]];
 				if (!isNull _towerBldg) then {
@@ -693,16 +716,15 @@ if (d_dis_servicep == 1) then {
 // Enemy at base
 "d_enemy_base" setMarkerPosLocal (d_base_array # 0);
 "d_enemy_base" setMarkerDirLocal (d_base_array # 3);
-[d_base_array # 0, [d_base_array # 1, d_base_array # 2, d_base_array # 3, true, 2], [d_enemy_side, "PRESENT", true], ["'Man' countType thislist > 0 || {'Tank' countType thislist > 0 || {'Car' countType thislist > 0}}", "[0] call d_fnc_BaseEnemies;'d_enemy_base' setMarkerSizeLocal [d_base_array select 1,d_base_array select 2];d_there_are_enemies_atbase = true", "[1] call d_fnc_BaseEnemies;'d_enemy_base' setMarkerSizeLocal [0,0];d_there_are_enemies_atbase = false"]] call d_fnc_createtriggerlocal;
-[d_base_array # 0, [(d_base_array # 1) + 300, (d_base_array # 2) + 300, d_base_array # 3, true, 2], [d_enemy_side, "PRESENT", true], ["'Man' countType thislist > 0 || {'Tank' countType thislist > 0 || {'Car' countType thislist > 0}}", "if (!(player getVariable ['xr_pluncon', false]) && {!(player getVariable ['ace_isunconscious', false]) && {d_force_isstreamfriendlyui != 1 && {!isStreamFriendlyUIEnabled}}}) then {hint (localize 'STR_DOM_MISSIONSTRING_1409')};d_enemies_near_base = true", "d_enemies_near_base = false"]] call d_fnc_createtriggerlocal;
+([d_base_array # 0, [d_base_array # 1, d_base_array # 2, d_base_array # 3, true, 2], [d_enemy_side, "PRESENT", true], ["'Man' countType thislist > 0 || {'Tank' countType thislist > 0 || {'Car' countType thislist > 0}}", "[0] call d_fnc_BaseEnemies;'d_enemy_base' setMarkerSizeLocal [d_base_array select 1,d_base_array select 2];d_there_are_enemies_atbase = true", "[1] call d_fnc_BaseEnemies;'d_enemy_base' setMarkerSizeLocal [0,0];d_there_are_enemies_atbase = false"]] call d_fnc_createtriggerlocal) setTriggerInterval 1.5;
+([d_base_array # 0, [(d_base_array # 1) + 300, (d_base_array # 2) + 300, d_base_array # 3, true, 2], [d_enemy_side, "PRESENT", true], ["'Man' countType thislist > 0 || {'Tank' countType thislist > 0 || {'Car' countType thislist > 0}}", "if (!(player getVariable ['xr_pluncon', false]) && {!(player getVariable ['ace_isunconscious', false]) && {d_force_isstreamfriendlyui != 1 && {!isStreamFriendlyUIEnabled}}}) then {hint (localize 'STR_DOM_MISSIONSTRING_1409')};d_enemies_near_base = true", "d_enemies_near_base = false"]] call d_fnc_createtriggerlocal) setTriggerInterval 1.5;
 
-
-[d_base_array # 0, [d_base_array # 1, d_base_array # 2, d_base_array # 3, true], ["ANYPLAYER", "PRESENT", true], ["(vehicle player) in thislist", "d_player_in_base = true", "d_player_in_base = false"]] call d_fnc_createtriggerlocal;
+([d_base_array # 0, [d_base_array # 1, d_base_array # 2, d_base_array # 3, true], ["ANYPLAYER", "PRESENT", true], ["(vehicle player) in thislist", "d_player_in_base = true", "d_player_in_base = false"]] call d_fnc_createtriggerlocal) setTriggerInterval 1.0;
 #else
-if (d_player_side ==  blufor) then {
-	[d_base_array # 0 # 0, [d_base_array # 0 # 1, d_base_array # 0 # 2, d_base_array # 0 # 3, true], ["ANYPLAYER", "PRESENT", true], ["(vehicle player) in thislist", "d_player_in_base = true", "d_player_in_base = false"]] call d_fnc_createtriggerlocal;
+if (d_player_side == blufor) then {
+	([d_base_array # 0 # 0, [d_base_array # 0 # 1, d_base_array # 0 # 2, d_base_array # 0 # 3, true], ["ANYPLAYER", "PRESENT", true], ["(vehicle player) in thislist", "d_player_in_base = true", "d_player_in_base = false"]] call d_fnc_createtriggerlocal) setTriggerInterval 1.0;
 } else {
-	[d_base_array # 1 # 0, [d_base_array # 1 # 1, d_base_array # 1 # 2, d_base_array # 1 # 3, true], ["ANYPLAYER", "PRESENT", true], ["(vehicle player) in thislist", "d_player_in_base = true", "d_player_in_base = false"]] call d_fnc_createtriggerlocal;
+	([d_base_array # 1 # 0, [d_base_array # 1 # 1, d_base_array # 1 # 2, d_base_array # 1 # 3, true], ["ANYPLAYER", "PRESENT", true], ["(vehicle player) in thislist", "d_player_in_base = true", "d_player_in_base = false"]] call d_fnc_createtriggerlocal) setTriggerInterval 1.0;
 };
 #endif
 
@@ -752,10 +774,7 @@ if (d_ParaAtBase == 1) then {
 
 		sleep 10;
 
-		while {true} do {
-			sleep 0.232;
-			if (!d_still_in_intro) exitWith {};
-		};
+		waitUntil {sleep 0.25; !d_still_in_intro};
 
 		d_phudraw3d = -1;
 
@@ -839,7 +858,7 @@ if (d_with_bis_dynamicgroups == 0) then {
 	["InitializePlayer", [player]] call d_fnc_dynamicGroups;
 	0 spawn {
 		scriptName "spawn_setupplayer3";
-		waitUntil {!isNil {missionNamespace getVariable "BIS_dynamicGroups_key"}};
+		waitUntil {sleep 0.25; !isNil {missionNamespace getVariable "BIS_dynamicGroups_key"}};
 		(findDisplay 46) displayAddEventHandler ["KeyDown", {call d_fnc_kd_dyng}];
 		(findDisplay 46) displayAddEventHandler ["KeyUp", {call d_fnc_keyup_dyng}];
 	};
@@ -878,15 +897,19 @@ if (d_AutoKickTime == 0 || {d_with_ranked || {d_MissionType == 2}}) then {
 #ifdef __TT__
 if (d_player_side == blufor) then {
 #endif
-if (markerPos "d_runwaymarker" isNotEqualTo [0,0,0]) then {
+private _rwyPos = markerPos "d_runwaymarker";
+if (_rwyPos isNotEqualTo [0, 0, 0]) then {
 	private _msize = markerSize "d_runwaymarker";
-	[[markerPos "d_runwaymarker" # 0, markerPos "d_runwaymarker" # 1, 15], [_msize # 0, _msize # 1, markerDir "d_runwaymarker", true, 2], ["ANY", "PRESENT", true], ["(thislist unitsBelowHeight 1) isNotEqualTo []", "'d_runwaymarker' setMarkerColorLocal 'ColorRed'", "'d_runwaymarker' setMarkerColorLocal 'ColorGreen'"]] call d_fnc_createtriggerlocal;
+	([[_rwyPos # 0, _rwyPos # 1, 15], [_msize # 0, _msize # 1, markerDir "d_runwaymarker", true, 2], ["ANY", "PRESENT", true], ["(thislist unitsBelowHeight 1) isNotEqualTo []", "'d_runwaymarker' setMarkerColorLocal 'ColorRed'", "'d_runwaymarker' setMarkerColorLocal 'ColorGreen'"]] call d_fnc_createtriggerlocal) setTriggerInterval 1.0;
 };
 #ifdef __TT__
 };
-if (d_player_side == opfor && {markerPos "d_runwaymarker_o" isNotEqualTo [0,0,0]}) then {
-	private _msize = markerSize "d_runwaymarker_o";
-	[[markerPos "d_runwaymarker_o" # 0, markerPos "d_runwaymarker_o" # 1, 15], [_msize # 0, _msize # 1, markerDir "d_runwaymarker_o", true, 2], ["ANY", "PRESENT", true], ["(thislist unitsBelowHeight 1) isNotEqualTo []", "'d_runwaymarker_o' setMarkerColorLocal 'ColorRed'", "'d_runwaymarker_o' setMarkerColorLocal 'ColorGreen'"]] call d_fnc_createtriggerlocal;
+if (d_player_side == opfor) then {
+	private _rwyPosO = markerPos "d_runwaymarker_o";
+	if (_rwyPosO isNotEqualTo [0, 0, 0]) then {
+		private _msize = markerSize "d_runwaymarker_o";
+		([[_rwyPosO # 0, _rwyPosO # 1, 15], [_msize # 0, _msize # 1, markerDir "d_runwaymarker_o", true, 2], ["ANY", "PRESENT", true], ["(thislist unitsBelowHeight 1) isNotEqualTo []", "'d_runwaymarker_o' setMarkerColorLocal 'ColorRed'", "'d_runwaymarker_o' setMarkerColorLocal 'ColorGreen'"]] call d_fnc_createtriggerlocal) setTriggerInterval 1.0;
+	};
 };
 #endif
 
@@ -977,8 +1000,8 @@ if (!isServer) then {
 private _vehicles = vehicles select {!(_x isKindOf "WeaponHolderSimulated")};
 
 private _fnc_artvec = {
-	params ["_num", "_name"];
-	private _ar = _vehicles select {(str _x) select [0, _num] == _name};
+	params ["", "_name"];
+	private _ar = _vehicles select {(str _x) find _name == 0};
 	if (_ar isNotEqualTo []) then {
 		d_areArtyVecsAvailable = true;
 		d_ao_arty_vecs append _ar;
@@ -991,11 +1014,6 @@ private _fnc_artvec = {
 #endif
 
 if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
-	d_atc_client_sidekey = call {
-		if (d_player_side == blufor) exitWith {"W"};
-		if (d_player_side == opfor) exitWith {"E"};
-		"G"
-	};
 	player addAction [
 		format ["<t color='#52ff88'>%1</t>", localize "STR_DOM_MISSIONSTRING_2203"],
 		{
@@ -1004,7 +1022,7 @@ if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
 			playSound "ReadoutClick";
 		},
 		nil, 1.5, false, true, "",
-		"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {(isTouchingGround (vehicle player) || {((getPosATL (vehicle player)) # 2) < 5}) && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}"
+		"private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {(isTouchingGround _v || {((getPosATL _v) # 2) < 5}) && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}"
 	];
 	player addAction [
 		format ["<t color='#4de6ff'>%1</t>", localize "STR_DOM_MISSIONSTRING_2204"],
@@ -1014,7 +1032,7 @@ if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
 			playSound "ReadoutClick";
 		},
 		nil, 1.5, false, true, "",
-		"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {!(isTouchingGround (vehicle player)) && {((getPosATL (vehicle player)) # 2) >= 5 && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}}"
+		"private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {!(isTouchingGround _v) && {((getPosATL _v) # 2) >= 5 && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}}"
 	];
 	player addAction [
 		format ["<t color='#ffd24d'>%1</t>", localize "STR_DOM_MISSIONSTRING_2205"],
@@ -1024,47 +1042,48 @@ if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
 			playSound "ReadoutClick";
 		},
 		nil, 1.4, false, true, "",
-		"vehicle player != player && {vehicle player isKindOf 'Air' && {((vehicle player) getVariable ['d_atc_order', []]) isNotEqualTo []}}"
+		"private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {(_v getVariable ['d_atc_order', []]) isNotEqualTo []}}"
 	];
 };
 
 if (d_disable_player_arty == 0) then {
 	if (!d_ifa3 && {!d_gmcwg && {!d_unsung && {!d_csla && {!d_vn && {!d_spe}}}}}) then {
-		player setVariable ["d_ld_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1520"], {call d_fnc_mark_artillery} , 0, 9, true, false, "", "d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}"]];
+		player setVariable ["d_ld_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1520"], {call d_fnc_mark_artillery} , 0, 9, true, false, "", "cameraView == 'GUNNER' && {!d_player_in_vec && {d_player_canu && {!(_this getVariable ['d_isinaction', false]) && {!isNull (laserTarget _this) && {currentWeapon _this isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}"]];
 	} else {
-		player setVariable ["d_ld_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1520"], {call d_fnc_mark_artillery} , 0, 9, true, false, "", "d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {currentWeapon player isKindOf ['Binocular', configFile >> 'CfgWeapons']}}}}"]];
+		player setVariable ["d_ld_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1520"], {call d_fnc_mark_artillery} , 0, 9, true, false, "", "cameraView == 'GUNNER' && {!d_player_in_vec && {d_player_canu && {!(_this getVariable ['d_isinaction', false]) && {currentWeapon _this isKindOf ['Binocular', configFile >> 'CfgWeapons']}}}}"]];
 	};
 };
 
 if (isNil "d_cas_plane_avail" && {d_disable_player_cas == 0}) then {
 #ifndef __TT__
 		if (!d_ifa3 && {!d_gmcwg && {!d_unsung && {!d_csla && {!d_vn && {!d_spe}}}}}) then {
-			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas} , 0, 9, true, false, "", "d_cas_available && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {!((laserTarget player) inArea d_base_array) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}"]];
+			private _casCond = "cameraView == 'GUNNER' && {d_cas_available && {!d_player_in_vec && {d_player_canu && {!(_this getVariable ['d_isinaction', false]) && {!isNull (laserTarget _this) && {!((laserTarget _this) inArea d_base_array) && {currentWeapon _this isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}";
+			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas}, 0, 9, true, false, "", _casCond]];
 			if (d_enable_extra_cas == 1) then {
-				if (d_vn) then {
-					player setVariable ["d_ccas_action_bomb_napalm", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS_NAPALM"], {call d_fnc_call_cas_bomb_napalm} , 0, 9, true, false, "", "d_cas_available && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {!((laserTarget player) inArea d_base_array) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}"]];
-				};
-				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb} , 0, 9, true, false, "", "d_cas_available && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {!((laserTarget player) inArea d_base_array) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}"]];
+				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb}, 0, 9, true, false, "", _casCond]];
 			};
 		} else {
-			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas} , 0, 9, true, false, "", "d_cas_available && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!(screenToWorld [0.5, 0.5] inArea d_base_array) && {currentWeapon player isKindOf ['Binocular', configFile >> 'CfgWeapons']}}}}}}"]];
+			private _casCond = "cameraView == 'GUNNER' && {d_cas_available && {!d_player_in_vec && {d_player_canu && {!(_this getVariable ['d_isinaction', false]) && {!(screenToWorld [0.5, 0.5] inArea d_base_array) && {currentWeapon _this isKindOf ['Binocular', configFile >> 'CfgWeapons']}}}}}}";
+			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas}, 0, 9, true, false, "", _casCond]];
 			if (d_enable_extra_cas == 1) then {
 				if (d_vn) then {
-					player setVariable ["d_ccas_action_bomb_napalm", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS_NAPALM"], {call d_fnc_call_cas_bomb_napalm} , 0, 9, true, false, "", "d_cas_available && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!(screenToWorld [0.5, 0.5] inArea d_base_array) && {currentWeapon player isKindOf ['Binocular', configFile >> 'CfgWeapons']}}}}}}"]];
+					player setVariable ["d_ccas_action_bomb_napalm", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS_NAPALM"], {call d_fnc_call_cas_bomb_napalm}, 0, 9, true, false, "", _casCond]];
 				};
-				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb} , 0, 9, true, false, "", "d_cas_available && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!(screenToWorld [0.5, 0.5] inArea d_base_array) && {currentWeapon player isKindOf ['Binocular', configFile >> 'CfgWeapons']}}}}}}"]];
+				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb}, 0, 9, true, false, "", _casCond]];
 			};
 		};
 #else
 		if (d_player_side == blufor) then {
-			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas} , 0, 9, true, false, "", "d_cas_available_w && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {!((laserTarget player) inArea (d_base_array select 0)) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}"]];
+			private _casCond = "cameraView == 'GUNNER' && {d_cas_available_w && {!d_player_in_vec && {d_player_canu && {!(_this getVariable ['d_isinaction', false]) && {!isNull (laserTarget _this) && {!((laserTarget _this) inArea (d_base_array # 0)) && {currentWeapon _this isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}";
+			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas}, 0, 9, true, false, "", _casCond]];
 			if (d_enable_extra_cas == 1) then {
-				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb} , 0, 9, true, false, "", "d_cas_available_w && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {!((laserTarget player) inArea (d_base_array select 0)) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}"]];
+				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb}, 0, 9, true, false, "", _casCond]];
 			};
 		} else {
-			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas} , 0, 9, true, false, "", "d_cas_available_e && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {!((laserTarget player) inArea (d_base_array select 1)) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}"]];
+			private _casCond = "cameraView == 'GUNNER' && {d_cas_available_e && {!d_player_in_vec && {d_player_canu && {!(_this getVariable ['d_isinaction', false]) && {!isNull (laserTarget _this) && {!((laserTarget _this) inArea (d_base_array # 1)) && {currentWeapon _this isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}";
+			player setVariable ["d_ccas_action", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711"], {call d_fnc_call_cas}, 0, 9, true, false, "", _casCond]];
 			if (d_enable_extra_cas == 1) then {
-				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb} , 0, 9, true, false, "", "d_cas_available_e && {d_player_canu && {!(player getVariable ['d_isinaction', false]) && {!d_player_in_vec && {cameraView == 'GUNNER' && {!isNull (laserTarget player) && {!((laserTarget player) inArea (d_base_array select 1)) && {currentWeapon player isKindOf ['LaserDesignator', configFile >> 'CfgWeapons']}}}}}}}"]];
+				player setVariable ["d_ccas_action_bomb", player addAction [format ["<t color='#FF0000'>%1</t>", localize "STR_DOM_MISSIONSTRING_1711_CAS_BOMB_POS"], {call d_fnc_call_cas_bomb}, 0, 9, true, false, "", _casCond]];
 			};
 		};
 #endif
@@ -1233,44 +1252,25 @@ for "_i" from 0 to (count d_remove_from_arsenal - 1) do {
 	if (_proceed && {(d_remove_from_arsenal # _i) isNotEqualTo [] && {(bis_fnc_arsenal_data # _i) isNotEqualTo []}}) then {
 		private _badar = bis_fnc_arsenal_data # _i;
 		private _codes = [];
-		private _classes = [];
+		private _classMap = createHashMap;
 		{
 			if (_x isEqualType "") then {
-				_classes pushBackUnique _x;
+				_classMap set [toLowerANSI _x, true];
 			} else {
 				_codes pushBack _x;
 			};
 		} forEach (d_remove_from_arsenal # _i);
 
-		if (_classes isNotEqualTo []) then {
-			_classes = _classes apply {toLowerANSI _x};
-		};
+		private _hasCodes = _codes isNotEqualTo [];
+		private _hasClasses = count _classMap > 0;
 
 		__TRACE_2("","_i","_codes")
-		__TRACE_2("","_i","_classes")
-
 		__TRACE_2("1","count _badar","_badar")
 
-		private ["_changed"];
-		{
-			_changed = false;
-			if (_codes isNotEqualTo []) then {
-				private _curnum = _forEachIndex;
-				private _curele = toLowerANSI _x;
-				{
-					if (_curele call _x) then {
-						__TRACE_1("removed","_curele")
-						_badar set [_curnum, -1];
-						_changed = true;
-					};
-				} forEach _codes;
-			};
-			if (!_changed && {_classes isNotEqualTo [] && {toLowerANSI _x in _classes}}) then {
-				__TRACE("in second")
-				_badar set [_forEachIndex, -1];
-			};
-		} forEach _badar;
-		_badar = _badar - [-1];
+		_badar = _badar select {
+			private _low = toLowerANSI _x;
+			!(_hasClasses && {_low in _classMap}) && {!(_hasCodes && {(_codes findIf {_low call _x}) != -1})}
+		};
 		__TRACE_2("2","count _badar","_badar")
 		bis_fnc_arsenal_data set [_i, _badar];
 	};
@@ -1353,6 +1353,7 @@ private _trig = [
 	["ANYPLAYER", "PRESENT", true],
 	["vehicle player in thislist", "thisTrigger setVariable ['d_tt_p_check', true];d_tt_pcheck_curtrig = thisTrigger", "thisTrigger setVariable ['d_tt_p_check', false]"]
 ] call d_fnc_createtriggerlocal;
+_trig setTriggerInterval 1.2;
 
 ["d_nogo_n", [d_island_x_max / 2, d_island_y_max + 2000, 0], "RECTANGLE", "ColorYellow", [(d_island_x_max / 2) + 4000 , 2000], "", 0, "", "BDiagonal", 0.7] call d_fnc_CreateMarkerLocal;
 
@@ -1362,6 +1363,7 @@ _trig = [
 	["ANYPLAYER", "PRESENT", true],
 	["vehicle player in thislist", "thisTrigger setVariable ['d_tt_p_check', true];d_tt_pcheck_curtrig = thisTrigger;", "thisTrigger setVariable ['d_tt_p_check', false]"]
 ] call d_fnc_createtriggerlocal;
+_trig setTriggerInterval 1.2;
 
 ["d_nogo_e", [d_island_x_max + 2000, d_island_y_max / 2, 0], "RECTANGLE", "ColorYellow", [2000, d_island_y_max / 2], "", 0, "", "BDiagonal", 0.7] call d_fnc_CreateMarkerLocal;
 
@@ -1371,6 +1373,7 @@ _trig = [
 	["ANYPLAYER", "PRESENT", true],
 	["vehicle player in thislist", "thisTrigger setVariable ['d_tt_p_check', true];d_tt_pcheck_curtrig = thisTrigger;", "thisTrigger setVariable ['d_tt_p_check', false]"]
 ] call d_fnc_createtriggerlocal;
+_trig setTriggerInterval 1.2;
 
 ["d_nogo_s", [d_island_x_max / 2, -2000, 0], "RECTANGLE", "ColorYellow", [(d_island_x_max / 2) + 4000 , 2000], "", 0, "", "BDiagonal", 0.7] call d_fnc_CreateMarkerLocal;
 
@@ -1380,6 +1383,7 @@ _trig = [
 	["ANYPLAYER", "PRESENT", true],
 	["vehicle player in thislist", "thisTrigger setVariable ['d_tt_p_check', true];d_tt_pcheck_curtrig = thisTrigger;", "thisTrigger setVariable ['d_tt_p_check', false]"]
 ] call d_fnc_createtriggerlocal;
+_trig setTriggerInterval 1.2;
 
 0 spawn d_fnc_ttoutsidecheck;
 #endif
@@ -1452,22 +1456,22 @@ if (d_database_found) then {
 };
 
 if (isMultiplayer) then {
-	0 spawn {
-		scriptName "spawn_setupplayer8";
-		waitUntil {!isNull findDisplay 46};
-		findDisplay 46 displayAddEventHandler ["Unload", {
-			if (d_database_found) then {
-				if (!isNil "d_movecheck_handle" && {!isNull d_movecheck_handle}) then {
-					terminate d_movecheck_handle;
-				};
-				[player, player getVariable "d_p_distar", d_p_rounds] remoteExecCall ["d_fnc_pdistar", 2];
+	private _unloadEHCode = {
+		if (d_database_found) then {
+			if (!isNil "d_movecheck_handle" && {!isNull d_movecheck_handle}) then {
+				terminate d_movecheck_handle;
 			};
-			/*if (d_with_ace) then {
-				if (d_ace_arsenal_ar_save isNotEqualTo []) then {
-					uiNamespace getVariable ["ace_arsenal_configItems", d_ace_arsenal_ar_save];
-				};
-			};*/
-		}];
+			[player, player getVariable "d_p_distar", d_p_rounds] remoteExecCall ["d_fnc_pdistar", 2];
+		};
+	};
+	if (!isNull _dsp46) then {
+		_dsp46 displayAddEventHandler ["Unload", _unloadEHCode];
+	} else {
+		_unloadEHCode spawn {
+			scriptName "spawn_setupplayer8";
+			waitUntil {sleep 0.25; !isNull (findDisplay 46)};
+			(findDisplay 46) displayAddEventHandler ["Unload", _this];
+		};
 	};
 };
 

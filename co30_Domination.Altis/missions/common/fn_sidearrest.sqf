@@ -66,6 +66,9 @@ while {!_offz_at_base && {!_is_dead && {d_sm_arrest_not_failed && {!d_sm_resolve
 			deleteVehicle _otrig;
 		};
 	} else {
+		if (isNil "d_sm_arrest_mp_unit" || {isNull d_sm_arrest_mp_unit || {!alive d_sm_arrest_mp_unit}}) exitWith {
+			d_sm_arrest_not_failed = false;
+		};
 #ifndef __TT__
 		if (_officer distance2D d_FLAG_BASE < 50 || {!isNil "d_flag_airfield" && {_officer distance2D d_flag_airfield < 50}}) then {
 #else
@@ -123,7 +126,9 @@ sleep 0.5;
 
 d_sm_arrest_not_failed = nil;
 if (!isNil "d_sm_arrest_mp_unit") then {
-	[d_sm_arrest_mp_unit, 16, 0] call d_fnc_setekmode;
+	if (!isNull d_sm_arrest_mp_unit) then {
+		[d_sm_arrest_mp_unit, 16, 0] call d_fnc_setekmode;
+	};
 	d_sm_arrest_mp_unit = nil;
 };
 

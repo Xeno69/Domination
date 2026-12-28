@@ -80,6 +80,9 @@ class cfgFunctions {
 			addc(createnexttargetclient);
 			addc(target_clear_client);
 			addc(radiotowerorbs);
+			addc(radiotowerfx);
+			addc(radiotowerfx_event);
+			addc(cruisestrike_warn);
 			addc(moveai);
 			addc(airtaxi);
 			addc(changeairtaxidest);
@@ -568,6 +571,7 @@ class cfgFunctions {
 			addc(vrespawn2);
 			addc(helirespawn2);
 			addc(rallusermarkers);
+			addc(deloldmtusermarkers);
 			addc(airmarkermove);
 			addc(l_v);
 			addc(makemtgmarker);
@@ -695,6 +699,8 @@ class cfgFunctions {
 			addc(mtcounterattack);
 			addc(mtfortified);
 			addc(cruisestrike);
+			addc(radiotowerdefense);
+			addc(radiotowergenoff);
 			addc(aboxcreate);
 			addc(highbunker);
 			addc(checkintersects);

@@ -8,7 +8,19 @@ if !(isServer) exitWith {};
 
 params ["_poss", "_type", ["_dir", 0], ["_dovup", true], ["_dolock", false], ["_killnormal", false], ["_createarmor", false], ["_createinf", false]];
 
+if (isNil "_type" || {_type isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _type)}}) exitWith {
+	diag_log ["DOM sideobject: invalid target class", _type, "- aborting cleanly"];
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+
 private _vec = createVehicle [_type, _poss, [], 0, "NONE"];
+if (isNull _vec) exitWith {
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
 _vec setDir _dir;
 //_vec setPos _poss;
 _vec setVehiclePosition [getPos _vec, [], 0, "CAN_COLLIDE"];

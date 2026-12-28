@@ -19,7 +19,13 @@ private _sounds = [
 private _nextcrytime = -1;
 
 while {!isNil "d_sm_curptrigger"} do {
-	if (time >= _nextcrytime) then {
+	if (
+		time >= _nextcrytime
+		&& {alive player
+		&& {!(player getVariable ["xr_pluncon", false])
+		&& {!(player getVariable ["ace_isunconscious", false])
+		&& {!(missionNamespace getVariable ["d_sm_leak_sealed", false])}}}}
+	) then {
 		playSound3D [selectRandom _sounds, player, false, getPosASL player, 2, 1, 100];
 		_nextcrytime = time + 2 + (random 2);
 		player setDamage ((getDammage player) + 0.05);

@@ -55,8 +55,10 @@ while {!_created && {_houseArray isNotEqualTo []}} do {
 #endif
 				clearWeaponCargoGlobal _cache;
 				_cache setVariable ["d_nocheck", true, true];
+				private _gpos = [[[_pos, 30]], ["water"]] call BIS_fnc_randomPos;
+				if (_gpos isEqualTo [0, 0]) then {_gpos = _pos};
 				private _unitstog = [
-					[[[_pos, 30]],[]] call BIS_fnc_randomPos,
+					_gpos,
 					selectRandom [3, 4, 5],			//unit count
 					10,		//fillRadius
 					false,		//fillRoof
@@ -71,8 +73,10 @@ while {!_created && {_houseArray isNotEqualTo []}} do {
 				};
 				sleep 1;
 				for "_ii" from 0 to 1 do {
+					private _gpos2 = [[[_pos, 30]], ["water"]] call BIS_fnc_randomPos;
+					if (_gpos2 isEqualTo [0, 0]) then {_gpos2 = _pos};
 					_unitstog = [
-						[[[_pos, 30]],[]] call BIS_fnc_randomPos,
+						_gpos2,
 						selectRandom [2, 3, 4],			//unit count
 						50,		//fillRadius
 						false,		//fillRoof
@@ -103,6 +107,7 @@ if (d_sm_resolved) exitWith {
 };
 
 if (isNull _cache) exitWith {
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
 	d_sm_winner = -2;
 	d_sm_resolved = true;
 };
@@ -142,6 +147,7 @@ private _cursize = 150;
 private _curalpha = 0.5;
 
 private _cmfunc = {
+	if (isNull _cache) exitWith {};
 	_cmnpos = _cmnpos getPos [(_cmnpos distance2D _cache) / 2, _cmnpos getDir _cache];
 	_cachemarker setMarkerAlphaLocal _curalpha;
 	_curalpha = _curalpha + 0.1;
@@ -150,15 +156,16 @@ private _cmfunc = {
 	_cachemarker setMarkerSize [_cursize, _cursize];
 };
 
-while {true} do {
+while {!d_sm_resolved} do {
 	if (isMultiplayer && {(call d_fnc_PlayersNumber) == 0}) then {
 		_endtime = _endtime - time;
-		while {true} do {
+		while {!d_sm_resolved} do {
 			sleep (1.012 + random 1);
 			if ((call d_fnc_PlayersNumber) > 0) exitWith {};
 		};
 		_endtime = time + _endtime;
 	};
+	if (d_sm_resolved) exitWith {};
 	sleep 0.1;
 	if (_curmtime < 4 && {time > (_mtimes # _curmtime)}) then {
 		call _cmfunc;		

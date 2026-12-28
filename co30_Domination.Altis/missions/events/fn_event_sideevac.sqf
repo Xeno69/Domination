@@ -15,6 +15,7 @@ if !(isServer) exitWith {};
 
 params ["_target_radius", "_target_center"];
 
+private _mt_idx = d_current_target_index;
 private _event_name = "PILOT_RESCUE";
 private _mt_event_key = format ["d_X_MTEVENT_%1_%2", d_cur_tgt_name, _event_name];
 
@@ -23,18 +24,32 @@ diag_log [format ["start event: %1", _mt_event_key]];
 private _event_succeed_points = 5;
 
 //position the event site at max distance 65% of target radius and min 25% of target radius
-private _poss = [[[_target_center, (d_cur_target_radius * 0.65)]],[[_target_center, (d_cur_target_radius * 0.25)]]] call BIS_fnc_randomPos;
+private _poss = [[[_target_center, (d_cur_target_radius * 0.65)]],[[_target_center, (d_cur_target_radius * 0.25)], "water"]] call BIS_fnc_randomPos;
+if (_poss isEqualTo [0, 0]) then {_poss = _target_center};
 private _x_mt_event_ar = [];
 
 private _trigger = [_poss, [120,120,0,false,30], ["ANYPLAYER","PRESENT",true], ["this","thisTrigger setVariable ['d_event_start', true]",""]] call d_fnc_CreateTriggerLocal;
 
-waitUntil {sleep 0.1;!isNil {_trigger getVariable "d_event_start"}};
+waitUntil {sleep 1; d_mt_done || {d_current_target_index != _mt_idx || {!isNil {_trigger getVariable "d_event_start"}}}};
+if (d_mt_done || {d_current_target_index != _mt_idx}) exitWith {deleteVehicle _trigger};
 
 private _eventDescription = localize "STR_DOM_MISSIONSTRING_1803_NO_TIMER";
 d_mt_event_messages_array pushBack _eventDescription;
 publicVariable "d_mt_event_messages_array";
 
-private _wreck = createVehicle [d_sm_wrecktype, _poss, [], 0, "NONE"];
+private _wreck_cls = if (!isNil "d_sm_wrecktype" && {d_sm_wrecktype isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_wrecktype)}}) then {
+	d_sm_wrecktype
+} else {
+	"Land_Wreck_Heli_Attack_01_F"
+};
+private _pilot_cls = if (!isNil "d_sm_pilottype" && {d_sm_pilottype isNotEqualTo "" && {isClass (configFile >> "CfgVehicles" >> d_sm_pilottype)}}) then {
+	d_sm_pilottype
+} else {
+	private _pl = ["allmen", d_own_side_short] call d_fnc_getunitlistm;
+	if (_pl isNotEqualTo []) then {_pl # 0} else {switch (d_own_side_short) do {case "W": {"B_Helipilot_F"}; case "E": {"O_helipilot_F"}; default {"I_helipilot_F"}}}
+};
+
+private _wreck = createVehicle [_wreck_cls, _poss, [], 0, "NONE"];
 _wreck setDir (random 360);
 _wreck setPos _poss;
 _wreck lock true;
@@ -51,10 +66,9 @@ d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventSideEvac",d_kbtel_chan];
 
 private _owngroup1 = [d_side_player] call d_fnc_creategroup;
 __TRACE_1("","_owngroup1")
-private _nposss = [];
-_nposss = _poss findEmptyPosition [10, 25, d_sm_pilottype];
+private _nposss = _poss findEmptyPosition [10, 25, _pilot_cls];
 if (_nposss isEqualTo []) then {_nposss = _poss};
-private _pilot1 = _owngroup1 createUnit [d_sm_pilottype, _nposss, [], 0, "NONE"];
+private _pilot1 = _owngroup1 createUnit [_pilot_cls, _nposss, [], 0, "NONE"];
 [_pilot1] joinSilent _owngroup1;
 _x_mt_event_ar pushBack _pilot1;
 [_pilot1, 120] call d_fnc_nodamoffdyn;
@@ -66,17 +80,16 @@ _pilot1 enableFatigue false;
 _pilot1 disableAI "RADIOPROTOCOL";
 removeFromRemainsCollector [_pilot1];
 _pilot1 addEventHandler ["Killed", {
-	_this spawn {
+	(_this # 0) spawn {
 		scriptName "special cleanup rules for rescue pilots";
-		private _t = time;
-		waitUntil { sleep 1; time > (_t + 1200) };
-		addToRemainsCollector [_this];
+		sleep 1200;
+		if (!isNull _this) then {addToRemainsCollector [_this]};
 	};
 }];
 
 private _owngroup2 = [d_side_player] call d_fnc_creategroup;
 __TRACE_1("","_owngroup2")
-private _pilot2 = _owngroup2 createUnit [d_sm_pilottype, getPos _pilot1, [], 0, "NONE"];
+private _pilot2 = _owngroup2 createUnit [_pilot_cls, getPos _pilot1, [], 0, "NONE"];
 [_pilot2] joinSilent _owngroup2;
 _x_mt_event_ar pushBack _pilot2;
 [_pilot2, 120] call d_fnc_nodamoffdyn;
@@ -88,36 +101,39 @@ _pilot2 enableFatigue false;
 _pilot2 disableAI "RADIOPROTOCOL";
 removeFromRemainsCollector [_pilot2];
 _pilot2 addEventHandler ["Killed", {
-	_this spawn {
+	(_this # 0) spawn {
 		scriptName "special cleanup rules for rescue pilots";
-		private _t = time;
-		waitUntil { sleep 1; time > (_t + 1200) };
-		addToRemainsCollector [_this];
-	}; 
+		sleep 1200;
+		if (!isNull _this) then {addToRemainsCollector [_this]};
+	};
 }];
 
+private _occPos1 = [[[_poss, 35]], ["water"]] call BIS_fnc_randomPos;
+if (_occPos1 isEqualTo [0, 0]) then {_occPos1 = _poss};
 [
-	([[[_poss, 35]],[]] call BIS_fnc_randomPos),											// Params: 1. Array, the building(s) nearest this position is used
-	[_pilot1],									//         2. Array of objects, the units that will garrison the building(s)
-	10,										//  (opt.) 3. Scalar, radius in which to fill building(s)
-	false,											//  (opt.) 4. Boolean, true to put units on the roof, false for only inside, (default: false)
-	false,										//  (opt.) 5. Boolean, true to fill all buildings in radius evenly, false for one by one, (default: false)
-	false,										//  (opt.) 6. Boolean, true to fill from the top of the building down, (default: false)
-	false,									//  (opt.) 7. Boolean, true to order AI units to move to the position instead of teleporting, (default: false)
-	2, //  (opt.) 8. Scalar, 0 - unit is free to move immediately (default: 0) 1 - unit is free to move after a firedNear event is triggered 2 - unit is static, no movement allowed
-	true                                                //  (opt.) 9. Boolean, true to force position selection such that the unit has a roof overhead
+	_occPos1,
+	[_pilot1],
+	10,
+	false,
+	false,
+	false,
+	false,
+	2,
+	true
 ] call d_fnc_Zen_OccupyHouse;
 
+private _occPos2 = [[[_poss, 35]], ["water"]] call BIS_fnc_randomPos;
+if (_occPos2 isEqualTo [0, 0]) then {_occPos2 = _poss};
 [
-	([[[_poss, 35]],[]] call BIS_fnc_randomPos),											// Params: 1. Array, the building(s) nearest this position is used
-	[_pilot2],									//         2. Array of objects, the units that will garrison the building(s)
-	10,										//  (opt.) 3. Scalar, radius in which to fill building(s)
-	false,											//  (opt.) 4. Boolean, true to put units on the roof, false for only inside, (default: false)
-	false,										//  (opt.) 5. Boolean, true to fill all buildings in radius evenly, false for one by one, (default: false)
-	false,										//  (opt.) 6. Boolean, true to fill from the top of the building down, (default: false)
-	false,									//  (opt.) 7. Boolean, true to order AI units to move to the position instead of teleporting, (default: false)
-	2, //  (opt.) 8. Scalar, 0 - unit is free to move immediately (default: 0) 1 - unit is free to move after a firedNear event is triggered 2 - unit is static, no movement allowed
-	true                                                //  (opt.) 9. Boolean, true to force position selection such that the unit has a roof overhead
+	_occPos2,
+	[_pilot2],
+	10,
+	false,
+	false,
+	false,
+	false,
+	2,
+	true
 ] call d_fnc_Zen_OccupyHouse;
 
 sleep 1;
@@ -147,7 +163,7 @@ private _is_dead_all = false;
 private _rescued1 = false;
 private _rescued2 = false;
 
-while { !d_mt_done } do {
+while {!d_mt_done && {d_current_target_index == _mt_idx}} do {
 
 	// if both pilots are dead then exit
 	if (_is_dead1 && {_is_dead2}) exitWith { _is_dead_all = true };
@@ -192,9 +208,7 @@ while { !d_mt_done } do {
 	
 };
 
-if (_is_dead_all) then {
-	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventSideEvacFail",d_kbtel_chan];
-} else {
+if (_rescued1 || {_rescued2}) then {
 	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventSideEvacSucceed",d_kbtel_chan];
 	d_kb_logic1 kbTell [
 		d_kb_logic2,
@@ -212,9 +226,13 @@ if (_is_dead_all) then {
 	if (alive _pilot2) then {
 		_pilot2 setDamage 0;
 	};
+} else {
+	if (_is_dead_all || {_is_dead1 && {_is_dead2}}) then {
+		d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventSideEvacFail",d_kbtel_chan];
+	};
 };
 
-sleep 12;
+if (!d_mt_done && {d_current_target_index == _mt_idx}) then {sleep 12};
 
 {
 	if (!isNull _x) then {
@@ -234,7 +252,7 @@ deleteMarker _marker;
 
 //this mission only has a few objects, prefer to leave them until the maintarget is complete
 //it looks bad when the crashed helicopter is suddenly deleted during cleanup
-waitUntil {sleep 10; d_mt_done};
+waitUntil {sleep 5; d_mt_done || {d_current_target_index != _mt_idx}};
 
 // cleanup
 diag_log [format ["cleanup of event: %1", _mt_event_key]];

@@ -704,6 +704,11 @@ private _wname = toLowerANSI worldName;
 d_iscup_island = _wname in ["chernarus_summer", "chernarus_winter", "chernarus", "eden", "abel", "noe", "sara", "takistan", "sara_dbe1", "zargabad"] || {_wname find "cup_" == 0};
 d_mt_is_fortified = false;
 d_mt_tower_orb_pos = [];
+d_mt_tower_top_pos = [];
+d_mt_tower_gen = objNull;
+d_mt_tower_power = false;
+d_mt_tower_alarm = false;
+d_mt_tower_defense_active = false;
 
 if (isServer) then {
 	d_player_hash = createHashMap;
@@ -861,17 +866,27 @@ if (isServer) then {
 			if (_dbresult isNotEqualTo []) then {
 				if (isClass (getMissionConfig "Params")) then {
 					private _conf = getMissionConfig "Params";
+					private _dbMap = createHashMap;
+					{
+						_dbMap set [_x # 0, _x # 1];
+					} forEach _dbresult;
+					private _zeroToNegOne = createHashMapFromArray [
+						["xr_max_lives", true],
+						["d_MainTargets_num", true],
+						["d_ai_awareness_rad", true],
+						["d_ai_pursue_rad", true],
+						["d_max_camp_cnt", true],
+						["d_score_needed_to_fly", true]
+					];
 					if (paramsArray isEqualTo []) then {
 						paramsArray resize (count _conf);
 					};
 					for "_i" from 0 to (count _conf - 1) do {
 						private _cname = configName (_conf select _i);
 						__TRACE_1("","_cname")
-						private _fidx = _dbresult findIf {_x # 0 == _cname};
-						__TRACE_1("","_fidx")
-						if (_fidx != -1) then {
-							private _val = _dbresult # _fidx # 1;
-							if (_val == 0 && {_cname in ["xr_max_lives", "d_MainTargets_num", "d_ai_awareness_rad", "d_ai_pursue_rad", "d_max_camp_cnt", "d_score_needed_to_fly", "d_ai_awareness_rad", "d_ai_pursue_rad", "d_max_camp_cnt"]}) then {
+						if (_cname in _dbMap) then {
+							private _val = _dbMap get _cname;
+							if (_val == 0 && {_cname in _zeroToNegOne}) then {
 								_val = -1;
 							};
 							__TRACE_1("","_val")
@@ -950,7 +965,7 @@ if (isServer) then {
 		0 spawn {
 			scriptName "spawn_preinitovercast";
 			while {true} do {
-				sleep 100;
+				sleep 300;
 				0 setOvercast 0;
 				0 setFog [0, 0, 0];
 			};
@@ -3978,14 +3993,14 @@ if (hasInterface) then {
 	};
 };
 
-if (d_WithVoicesDisabled == 1) then {
-	_vn_AI_Group = createGroup sideLogic;
-	_vn_AI_Module = _vn_AI_Group createUnit ["vn_module_situationalawarenessmodule_disable", [0, 0, 0], [], 0, "NONE"];
-};
+if (isServer) then {
+	if (d_WithVoicesDisabled == 1 && {isClass (configFile >> "CfgVehicles" >> "vn_module_situationalawarenessmodule_disable")}) then {
+		private _vn_AI_Group = createGroup sideLogic;
+		private _vn_AI_Module = _vn_AI_Group createUnit ["vn_module_situationalawarenessmodule_disable", [0, 0, 0], [], 0, "NONE"];
+	};
 
-
-// support enemy overrides with server settings (enemy factions)
-if (d_enemy_factions > 0) then {
+	// support enemy overrides with server settings (enemy factions)
+	if (d_enemy_factions > 0) then {
 	
 	switch (d_enemy_factions) do {
 		case 1: {
@@ -4371,6 +4386,7 @@ switch (d_guerrilla_factions) do {
 			["CUP_I_M151_M2_SYND", "CUP_I_MTLB_pk_SYNDIKAT"]
 		];
 	};
+};
 };
 // support for mod - Death and hit reactions
 // this should not be required but something was wrong with initializing CBA properties for DAH with Domination, this fixed it

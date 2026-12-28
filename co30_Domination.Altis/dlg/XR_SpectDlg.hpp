@@ -276,7 +276,7 @@ class xr_SpectDlg {
 		class MapButton: D_RscButton {
 			idc = 1002;
 			text = "$STR_DOM_MISSIONSTRING_1333"; 
-			action = "if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1000)) then {ctrlShow [1000, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1003) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1334');};if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 3000)) then {ctrlShow [3000, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1002) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1333');d_x_loop_end = true;} else {ctrlShow [3000, true];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1002) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1333a'); call xr_fnc_updaterlb}";
+			action = "if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1000)) then {ctrlShow [1000, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1003) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1334');};if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 3000)) then {ctrlShow [3000, false];ctrlShow [900, false];ctrlShow [11003, false];ctrlShow [11004, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1002) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1333');d_x_loop_end = true;} else {ctrlShow [3000, true];ctrlShow [900, true];if (!isNil 'd_cur_map_endpos') then {ctrlShow [11003, true];ctrlShow [11004, true];};((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1002) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1333a'); call xr_fnc_updaterlb}";
 			x = "SafeZoneX + SafeZoneW - 0.015 - (0.42 min (0.33 * safezoneW))";
 			y = "SafeZoneY + SafeZoneH - 0.074";
 			w = "0.42 min (0.33 * safezoneW)";
@@ -285,7 +285,7 @@ class xr_SpectDlg {
 		class ShowPlayersButton: MapButton {
 			idc = 1003;
 			text = "$STR_DOM_MISSIONSTRING_1334"; 
-			action = "if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 3000)) then {ctrlShow [3000, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1002) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1333');d_x_loop_end = true;};if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1000)) then {ctrlShow [1000, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1003) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1334')} else {ctrlShow [1000, true];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1003) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1334a')}";
+			action = "if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 3000)) then {ctrlShow [3000, false];ctrlShow [900, false];ctrlShow [11003, false];ctrlShow [11004, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1002) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1333');d_x_loop_end = true;};if (ctrlShown ((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1000)) then {ctrlShow [1000, false];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1003) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1334')} else {ctrlShow [1000, true];((uiNamespace getVariable 'XR_SpectDlg') displayCtrl 1003) ctrlSetText (localize 'STR_DOM_MISSIONSTRING_1334a')}";
 			x = "SafeZoneX + 0.015";
 			w = "0.22 min (0.16 * safezoneW)";
 		};
@@ -299,32 +299,23 @@ class xr_SpectDlg {
 		
 		class RCGroup: RscControlsGroupNoScrollbars {
 			idc = 3000;
-			x = "SafeZoneX + 0.02 * safeZoneW";
-			y = "SafeZoneY + 0.114";
-			w = "0.96 * safeZoneW";
-			h = "safeZoneH - 0.228";
+			x = "SafeZoneX + 0.012";
+			y = "SafeZoneY + 0.112";
+			w = "safeZoneW - 0.024";
+			h = "safeZoneH - 0.224";
 			class controls {
 				class RCBgPanel: D_RscCardBG {
 					x = 0;
 					y = 0;
-					w = "0.96 * safeZoneW";
-					h = "safeZoneH - 0.228";
+					w = "safeZoneW - 0.024";
+					h = "safeZoneH - 0.224";
 					colorBackground[] = __D_BG_PANEL;
 				};
 				class RCBorderFrame: D_RscFrame {
 					x = 0;
 					y = 0;
-					w = "0.96 * safeZoneW";
-					h = "safeZoneH - 0.228";
-				};
-				class Map: D_RscMapControl {
-					idc = 900;
-					x = "0.26 * safeZoneW + 0.014";
-					y = 0.054;
-					w = "0.70 * safeZoneW - 0.020";
-					h = "safeZoneH - 0.228 - 0.214";
-					colorGrid[] = {0,0,0,0};
-					colorGridMap[] = {0,0,0,0};
+					w = "safeZoneW - 0.024";
+					h = "safeZoneH - 0.224";
 				};
 				class Title: RscText {
 					colorBackground[] = __D_BG_HEADER;
@@ -335,19 +326,19 @@ class xr_SpectDlg {
 					text = "$STR_DOM_MISSIONSTRING_299";
 					x = 0;
 					y = 0;
-					w = "0.96 * safeZoneW";
+					w = "safeZoneW - 0.024";
 					h = 0.044;
 					sizeEx = 0.036;
 				};
 				class TitleAccent: D_RscAccentBar {
 					x = 0;
 					y = 0.044;
-					w = "0.96 * safeZoneW";
+					w = "safeZoneW - 0.024";
 					h = 0.004;
 				};
 				class PPosButton: RscLinkButtonBase {
 					idc = 123321;
-					x = "0.96 * safeZoneW - 0.34";
+					x = "safeZoneW - 0.024 - 0.34";
 					y = 0.004;
 					w = 0.33;
 					h = 0.036;
@@ -357,10 +348,10 @@ class xr_SpectDlg {
 				};
 				class List: D_RscListBox {
 					idc = 1500;
-					x = 0.006;
-					y = 0.054;
+					x = 0.008;
+					y = 0.056;
 					w = "0.26 * safeZoneW";
-					h = "safeZoneH - 0.228 - 0.112";
+					h = "safeZoneH - 0.224 - 0.116";
 					sizeEx = "2 * ((((safezoneW / safezoneH) min 1.2) / 1.2) / 25)";
 					onLBSelChanged = "[_this, 1] call d_fnc_update_telerespsel";
 				};
@@ -368,8 +359,8 @@ class xr_SpectDlg {
 					idc = 100102;
 					text = "$STR_DOM_MISSIONSTRING_298"; 
 					action = "call xr_fnc_closeSpectControls;0 spawn xr_fnc_buttonclickrespawn";
-					x = "0.96 * safeZoneW - 0.34";
-					y = "safeZoneH - 0.228 - 0.050";
+					x = "safeZoneW - 0.024 - 0.34";
+					y = "safeZoneH - 0.224 - 0.052";
 					w = 0.33;
 					h = 0.044;
 					default = true;
@@ -382,10 +373,10 @@ class xr_SpectDlg {
 					lineSpacing = 1;
 					colorBackground[] = __D_BG_CARD;
 					colorText[] = __D_TXT_MAIN;
-					x = "0.26 * safeZoneW + 0.014";
-					y = "safeZoneH - 0.228 - 0.154";
-					w = "0.70 * safeZoneW - 0.020";
-					h = 0.096;
+					x = "0.26 * safeZoneW + 0.016";
+					y = "safeZoneH - 0.224 - 0.158";
+					w = "0.74 * safeZoneW - 0.048";
+					h = 0.098;
 					text = "";
 					shadow = 0;
 				};
@@ -393,29 +384,43 @@ class xr_SpectDlg {
 					idc = 100110;
 					font = "PuristaSemibold";
 					x = 0.012;
-					y = "safeZoneH - 0.228 - 0.048";
+					y = "safeZoneH - 0.224 - 0.050";
 					w = "0.52 * safeZoneW";
-					h = 0.040;
+					h = 0.042;
 					sizeEx = 0.034;
 					text = "";
 					colorText[] = {1, 0.88, 0.25, 1};
 				};
-				class Helptext: Tdestination {
-					idc = 11003;
-					font = "PuristaMedium";
-					x = "0.26 * safeZoneW + 0.020";
-					y = "safeZoneH - 0.228 - 0.232";
-					w = "0.70 * safeZoneW - 0.032";
-					text = "$STR_DOM_MISSIONSTRING_1990";
-					shadow = 1;
-					colorText[] = __D_TXT_MAIN;
-				};
-				class Helptext2: Helptext {
-					idc = 11004;
-					y = "safeZoneH - 0.228 - 0.198";
-					text = "$STR_DOM_MISSIONSTRING_1991";
-				};
 			};
+		};
+		class Map: D_RscMapControl {
+			idc = 900;
+			show = 0;
+			x = "SafeZoneX + 0.26 * safeZoneW + 0.028";
+			y = "SafeZoneY + 0.168";
+			w = "0.74 * safeZoneW - 0.048";
+			h = "safeZoneH - 0.446";
+			colorGrid[] = {0,0,0,0};
+			colorGridMap[] = {0,0,0,0};
+		};
+		class Helptext: RscText {
+			idc = 11003;
+			show = 0;
+			font = "PuristaMedium";
+			x = "SafeZoneX + 0.26 * safeZoneW + 0.036";
+			y = "SafeZoneY + safeZoneH - 0.352";
+			w = "0.74 * safeZoneW - 0.064";
+			h = 0.036;
+			sizeEx = 0.030;
+			text = "$STR_DOM_MISSIONSTRING_1990";
+			shadow = 1;
+			colorText[] = __D_TXT_MAIN;
+			colorBackground[] = {0.025, 0.035, 0.048, 0.72};
+		};
+		class Helptext2: Helptext {
+			idc = 11004;
+			y = "SafeZoneY + safeZoneH - 0.316";
+			text = "$STR_DOM_MISSIONSTRING_1991";
 		};
 	};
 };

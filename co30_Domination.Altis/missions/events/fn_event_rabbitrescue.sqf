@@ -13,6 +13,7 @@ if !(isServer) exitWith {};
 
 params ["_target_radius", "_target_center"];
 
+private _mt_idx = d_current_target_index;
 private _event_name = "RABBIT_RESCUE";
 private _mt_event_key = format ["d_X_MTEVENT_%1_%2", d_cur_tgt_name, _event_name];
 
@@ -20,7 +21,8 @@ diag_log [format ["start event: %1", _mt_event_key]];
 
 private _trigger = [_target_center, [600,600,0,false,30], ["ANYPLAYER","PRESENT",true], ["this","thisTrigger setVariable ['d_event_start', true]",""]] call d_fnc_CreateTriggerLocal;
 
-waitUntil {sleep 0.1;!isNil {_trigger getVariable "d_event_start"}};
+waitUntil {sleep 1; d_mt_done || {d_current_target_index != _mt_idx || {!isNil {_trigger getVariable "d_event_start"}}}};
+if (d_mt_done || {d_current_target_index != _mt_idx}) exitWith {deleteVehicle _trigger};
 
 private _bunnyName = selectRandom ['Captain Fluffbutt', 'Ivan Ironfluff', 'Oreo FlopEar Rabbitton III', 'Thumper von Pinknose', 'Snowball the Terrible'];
 
@@ -37,6 +39,7 @@ d_kb_logic1 kbTell [
 ];
 
 private _rand_pos = [[[_target_center, 15]],["water"]] call BIS_fnc_randomPos;
+if (_rand_pos isEqualTo [0, 0]) then {_rand_pos = _target_center};
 private _rabbitgroup = [independent] call d_fnc_creategroup;
 private _rabbit = _rabbitgroup createUnit ["Rabbit_F", _rand_pos, [], 0, "NONE"];
 [_rabbit, 30] call d_fnc_nodamoffdyn;
@@ -82,12 +85,14 @@ _ai setanimspeedcoef 1.3;
 
 _rabbit attachTo [_ai,[0,-.4,0]];
 _rabbit addEventHandler ["Killed", {
-	params ["_unit", "_killer", "_instigator", "_useEffects"];
-	if (side (group _killer) != d_side_enemy) then {
-		d_rabbit_killed_by_friendly = name _killer;
+	params ["_unit", "_killer", "_instigator"];
+	if (isNull _instigator) then {_instigator = (UAVControl (vehicle _killer)) # 0};
+	if (isNull _instigator) then {_instigator = effectiveCommander _killer};
+	if (!isNull _instigator && {isPlayer _instigator && {side (group _instigator) != d_side_enemy}}) then {
+		d_rabbit_killed_by_friendly = name _instigator;
 		publicVariable "d_rabbit_killed_by_friendly";
 	};
-	deleteVehicle (attachedTo _unit)
+	deleteVehicle (attachedTo _unit);
 }];
 private _marker = ["d_bunny_marker", _rabbit, "ICON", "ColorBlue", [0.5,0.5], localize "STR_DOM_MISSIONSTRING_2028_RABBIT_MARKER", 0, "hd_dot"] call d_fnc_CreateMarkerGlobal;
 	[_marker, "STR_DOM_MISSIONSTRING_2028_RABBIT_MARKER"] remoteExecCall ["d_fnc_setmatxtloc", [0, -2] select isDedicated];
@@ -98,14 +103,15 @@ private _marker = ["d_bunny_marker", _rabbit, "ICON", "ColorBlue", [0.5,0.5], lo
 	_rabbit playMove "Rabbit_Hop";
 	private _time_last_move = time;
 	private _first_time = true;
-	private _rand_pos = [];
+	private _rand_pos = +_target_center;
 	while { sleep 5; alive _rabbit } do
 	{
 		if ((time - _time_last_move) > _move_order_interval || { _first_time }) then {
 			_time_last_move = time;
 			_first_time = false;
 			_rabbit playMove "Rabbit_Hop";
-			_rand_pos = [[[_target_center, 100]],[[_target_center, 25]]] call BIS_fnc_randomPos;
+			private _cand = [[[_target_center, 100]],[[_target_center, 25], "water"]] call BIS_fnc_randomPos;
+			_rand_pos = if (_cand isEqualTo [0, 0]) then {_target_center} else {_cand};
 			_ai doMove (_rand_pos);
 		};
 		"d_bunny_marker" setMarkerPos (getPosWorld _rabbit);
@@ -115,7 +121,7 @@ private _marker = ["d_bunny_marker", _rabbit, "ICON", "ColorBlue", [0.5,0.5], lo
 	};
 };
 
-while {!d_mt_done && {!_is_dead && {!_is_rescued}}} do {
+while {!d_mt_done && {d_current_target_index == _mt_idx && {!_is_dead && {!_is_rescued}}}} do {
 	if (!alive _rabbit) exitWith {
 		_is_dead = true;
 	};
@@ -166,6 +172,8 @@ if (_is_rescued || {!_is_dead}) then {
 // cleanup
 diag_log [format ["cleanup of event: %1", _mt_event_key]];
 
+d_rabbit_killed_by_friendly = "";
+publicVariable "d_rabbit_killed_by_friendly";
 deleteVehicle [_rabbit, _ai, _trigger];
 deleteMarker _marker;
 

@@ -13,65 +13,55 @@ nul=[laserTarget player, getPos startLocation, "M_Scalpel_AT", 500] execVM "guid
 params ["_target", "_startPos", "_missileType", "_missileHeight", "_instigator"];
 __TRACE_1("","_this")
 
-//defining parameters
-//the faster the target, the more checks it will need 100 is good for fast moving targets such as aircrafts
-private _perSecondsChecks = 100;
-//actual speed of a AIM-54 Phoenix AA missile // Hmmm I don't think so, appears to be ~4680 km/h which is ~1300 m/s  -Longtime
-//private _missileSpeed = 6174;
+//if no valid target is found -> exit
+private _targetIsArr = _target isEqualType [];
+if ((_targetIsArr && {_target isEqualTo []}) || {!_targetIsArr && {isNull _target}}) exitWith {};
+
 private _missileSpeed = 1300;
+private _spawnPos = +_startPos;
+_spawnPos set [2, _missileHeight];
 
-//if no target is found -> exit
-if (_target isEqualTo []) exitWith {hintSilent "No Target Found!"};
-
-//create missile and setting pos
-_startPos set [2, _missileHeight];
+// Pre-convert AGL/ATL array target once to ASL for accurate guidance over hills
+private _targetASLStatic = if (_targetIsArr) then {AGLToASL _target} else {[]};
 
 //creating missile
-private _missile = _missileType createVehicle _startPos;
+private _missile = _missileType createVehicle _spawnPos;
+if (isNull _missile) exitWith {};
 _missile setShotParents [_instigator, _instigator];
 __TRACE_3("","_missile","getPos _missile","_missile distance _target")
 
-// todo - orient the missile to point toward the target?
+private _endTime = time + 10;
 
-private _startTime = time;
-private _maxFlightTime = 10; // in seconds
-
-//ajusting missile pos while flying
-while {alive _missile && {_missile distance2D _target > 1 && { time - _startTime < _maxFlightTime }}} do {
-	//__TRACE_2("flying","_missile","_missile distance2D _target")
-	//if (_missile distance _target > (_missileSpeed / 10)) then {
-	if (_missile distance _target > 5) then {
-		_missile setDir (_missile getDir _target);
-		private _dirVer = if (_target isEqualType []) then {
-			asin ((((getPosASL _missile) # 2) - (_target # 2)) / (_target distance _missile));
-		} else {
-			asin ((((getPosASL _missile) # 2) - ((getPosASL _target) # 2)) / (_target distance _missile));
-		};
-		__TRACE_1("","_dirVer")
-		if (_dirVer isEqualType 0) then {// asin can return something like -1.#IND if the value isn't correct (asin 2 for example)
-			_dirVer = _dirVer * -1;
-			__TRACE_2("","_missile","_dirVer")
-			[_missile, _dirVer, 0] call BIS_fnc_setPitchBank;
-		};
-		_flyingTime = (_target distance _missile) / _missileSpeed;
-		private "_velocityX";
-		private "_velocityY";
-		private "_velocityZ";
-		if (_target isEqualType []) then {
-			_velocityX = ((_target select 0) - ((getPosASL _missile) select 0)) / _flyingTime;
-			_velocityY = ((_target select 1) - ((getPosASL _missile) select 1)) / _flyingTime;
-			_velocityZ = ((_target select 2) - ((getPosASL _missile) select 2)) / _flyingTime;
-		} else {
-			_velocityX = (((getPosASL _target) select 0) - ((getPosASL _missile) select 0)) / _flyingTime;
-			_velocityY = (((getPosASL _target) select 1) - ((getPosASL _missile) select 1)) / _flyingTime;
-			_velocityZ = (((getPosASL _target) select 2) - ((getPosASL _missile) select 2)) / _flyingTime;
-		};
-		_missile setVelocity [_velocityX, _velocityY, _velocityZ];
-
-		sleep (1/ _perSecondsChecks);
+//adjusting missile vector while flying (33 Hz, pure native 3D vector math, no busy-wait spinlock)
+while {alive _missile && {time < _endTime}} do {
+	private _tPos = if (_targetIsArr) then {
+		_targetASLStatic
+	} else {
+		if (isNull _target) exitWith {[]};
+		getPosASL _target
 	};
+	if (_tPos isEqualTo []) exitWith {};
+
+	private _mPos = getPosASL _missile;
+	if (_mPos distance2D _tPos <= 1) exitWith {};
+
+	private _diff = _tPos vectorDiff _mPos;
+	private _dist = vectorMagnitude _diff;
+	if (_dist > 5) then {
+		private _vDir = _diff vectorMultiply (1 / _dist);
+		private _vSide = _vDir vectorCrossProduct [0, 0, 1];
+		private _vUp = if (vectorMagnitude _vSide > 0.001) then {
+			vectorNormalized (_vSide vectorCrossProduct _vDir)
+		} else {
+			[0, 1, 0]
+		};
+		_missile setVectorDirAndUp [_vDir, _vUp];
+		_missile setVelocity (_vDir vectorMultiply _missileSpeed);
+	};
+
+	sleep 0.03;
 };
 __TRACE_1("","alive _missile")
-if (!alive _missile) then {
+if (alive _missile) then {
 	_missile setDamage 1;
 };

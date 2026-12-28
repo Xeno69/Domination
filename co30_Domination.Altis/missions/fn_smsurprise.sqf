@@ -27,6 +27,7 @@
 			[_newgroup, 30] spawn {
 				scriptName "spawn smsurprise";
 				sleep (_this # 1);
+				if (isNull (_this # 0)) exitWith {};
 				(_this # 0) call d_fnc_addgrp2hc;
 				if (d_with_dynsim == 0) then {
 					(_this # 0) enableDynamicSimulation true;

@@ -14,6 +14,7 @@ if !(isServer) exitWith {};
 
 params ["_target_radius", "_target_center"];
 
+private _mt_idx = d_current_target_index;
 private _event_name = "RESCUE_DEFEND";
 private _mt_event_key = format ["d_X_MTEVENT_%1_%2", d_cur_tgt_name, _event_name];
 
@@ -46,16 +47,22 @@ for "_i" from 0 to _guerrillaGroupCount do {
 	_guerrillaForce pushBack "allmen";
 };
 
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf || {d_ws}}}}}}}}}};
+private _useFactInd = (!_isNonVanilla || {(missionNamespace getVariable ["d_guerrilla_factions", 0]) > 0}) && {!isNil "d_faction_independent_array" && {count d_faction_independent_array > 0 && {(d_faction_independent_array # 0) isNotEqualTo []}}};
 private _guerrillaBaseSkill = 0.85;
 private _markerpos = [];
 {
 	private _unitlist = [_x, "G"] call d_fnc_getunitlistm;
-	if !(d_faction_independent_array isEqualTo []) then {
-		_unitlist = selectRandom (d_faction_independent_array select 0);
+	if (_useFactInd) then {
+		private _candList = selectRandom (d_faction_independent_array # 0);
+		if (_candList isEqualType [] && {_candList isNotEqualTo [] && {isClass (configFile >> "CfgVehicles" >> (_candList # 0))}}) then {
+			_unitlist = _candList;
+		};
 	};
 	private _newgroup = [independent] call d_fnc_creategroup;
 	// random position within 125m of target center
 	private _rand_pos = [[[_target_center, 80]],["water"]] call BIS_fnc_randomPos;
+	if (_rand_pos isEqualTo [0, 0]) then {_rand_pos = _target_center};
 	if (_markerpos isEqualTo []) then {
 		_markerpos = _rand_pos;
 	};
@@ -108,10 +115,10 @@ private _markerpos = [];
 		
 } forEach _guerrillaForce;
 
-_marker = ["d_mt_event_marker_guerrillainfantry_defend", _markerpos, "ICON","ColorBlack", [1, 1], localize "STR_DOM_MISSIONSTRING_GUERRILLAS", 0, "mil_start"] call d_fnc_CreateMarkerGlobal;
+private _marker = ["d_mt_event_marker_guerrillainfantry_defend", _markerpos, "ICON","ColorBlack", [1, 1], localize "STR_DOM_MISSIONSTRING_GUERRILLAS", 0, "mil_start"] call d_fnc_CreateMarkerGlobal;
 [_marker, "STR_DOM_MISSIONSTRING_GUERRILLAS"] remoteExecCall ["d_fnc_setmatxtloc", [0, -2] select isDedicated];
 
-waitUntil {sleep 1; d_mt_radio_down && {d_mt_done}};
+waitUntil {sleep 1; d_mt_done || {d_current_target_index != _mt_idx}};
 
 d_mt_event_messages_array deleteAt (d_mt_event_messages_array find _eventDescription);
 publicVariable "d_mt_event_messages_array";

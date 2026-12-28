@@ -43,7 +43,7 @@ while {true} do {
 	};
 
 #ifndef __TT__
-	if (!isNull _owner && {_owner distance2D d_FLAG_BASE < 40 || {!isNil "d_flag_airfield" && {_owner distance2D d_flag_airfield < 40}}}) exitWith {
+	if (!isNull _owner && {alive _owner && {_owner distance2D d_FLAG_BASE < 40 || {!isNil "d_flag_airfield" && {_owner distance2D d_flag_airfield < 40}}}}) exitWith {
 		if (d_with_ranked || {d_database_found}) then {
 			(getPosATL d_FLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 		};
@@ -55,7 +55,7 @@ while {true} do {
 		d_sm_resolved = true;
 	};
 #else
-	if (!isNull _owner && {(_owner distance2D d_EFLAG_BASE < 40)}) exitWith {
+	if (!isNull _owner && {alive _owner && {(_owner distance2D d_EFLAG_BASE < 40)}}) exitWith {
 		if (d_with_ranked || {d_database_found}) then {
 			(getPosATL d_EFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 		};
@@ -66,7 +66,7 @@ while {true} do {
 		};
 		d_sm_resolved = true;
 	};
-	if (!isNull _owner && {(_owner distance2D d_WFLAG_BASE < 40)}) exitWith {
+	if (!isNull _owner && {alive _owner && {(_owner distance2D d_WFLAG_BASE < 40)}}) exitWith {
 		if (d_with_ranked || {d_database_found}) then {
 			(getPosATL d_WFLAG_BASE) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
 		};
@@ -79,7 +79,7 @@ while {true} do {
 	};
 #endif
 	
-	if (d_sm_flag_failed  || {_ownerthere && {isNil "_owner" || {isNull _owner}}}) exitWith {
+	if (d_sm_flag_failed || {_ownerthere && {isNil "_owner" || {isNull _owner || {!alive _owner}}}}) exitWith {
 		_flag setFlagOwner objNull;
 		if (!d_sm_resolved) then {
 			d_sm_winner = -900;

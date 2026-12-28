@@ -63,6 +63,7 @@ if (!_created && {!d_sm_resolved}) then {
 if (d_sm_resolved || {isNull _ied}) exitWith {
 	if (!isNull _ied) then {deleteVehicle _ied};
 	if (!d_sm_resolved) then {
+		waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
 		d_sm_winner = -2;
 		d_sm_resolved = true;
 	};
@@ -120,8 +121,9 @@ publicVariable "d_sm_ied_defused";
 d_sm_ied_destroyed = false;
 _ied setVariable ["d_ied_dmg", 0];
 _ied addEventHandler ["HandleDamage", {
-	params ["_obj", "", "_dmg"];
-	if (_dmg > 0) then {
+	params ["_obj", "_sel", "_dmg"];
+	if (missionNamespace getVariable ["d_sm_ied_defused", false]) exitWith {0};
+	if (_sel isEqualTo "" && {_dmg > 0}) then {
 		private _tot = (_obj getVariable ["d_ied_dmg", 0]) + _dmg;
 		_obj setVariable ["d_ied_dmg", _tot];
 		if (_tot >= 0.5) then {d_sm_ied_destroyed = true};
@@ -157,6 +159,7 @@ while {!d_sm_ied_defused && {!d_sm_ied_destroyed && {alive _ied && {!d_sm_resolv
 
 deleteMarker _ied_mar;
 if (!isNull _ied) then {
+	remoteExecCall ["", _ied];
 	_ied removeAllEventHandlers "HandleDamage";
 	_ied removeAllEventHandlers "Explosion";
 };

@@ -5,9 +5,33 @@
 d_mt_spotted = false;
 d_mt_radio_down = true;
 publicVariable "d_mt_radio_down";
+private _towerObj = _this # 0;
+private _basePosASL = if (!isNull _towerObj) then {getPosASL _towerObj} else {[]};
+private _sparkPos = missionNamespace getVariable ["d_mt_tower_top_pos", []];
+if (_sparkPos isEqualTo [] && {!isNull _towerObj}) then {
+	private _topZ = (((boundingBoxReal _towerObj) # 1 # 2) * 0.85) max 8;
+	_sparkPos = _basePosASL vectorAdd [0, 0, _topZ];
+};
+d_mt_tower_power = false;
+publicVariable "d_mt_tower_power";
+d_mt_tower_gen = objNull;
+publicVariable "d_mt_tower_gen";
+d_mt_tower_top_pos = [];
+publicVariable "d_mt_tower_top_pos";
+d_mt_tower_defense_active = false;
+publicVariable "d_mt_tower_defense_active";
+d_mt_tower_alarm = false;
 d_mt_tower_obj = objNull;
 d_mt_tower_orb_pos = [];
 publicVariable "d_mt_tower_orb_pos";
+if (_sparkPos isNotEqualTo []) then {
+	private _nearPl = (allPlayers - entities "HeadlessClient_F") select {
+		alive _x && {!(_x isKindOf "VirtualMan_F") && {_x distance2D _sparkPos <= 950}}
+	};
+	if (_nearPl isNotEqualTo []) then {
+		["tower_down", _sparkPos, _basePosASL] remoteExecCall ["d_fnc_radiotowerfx_event", _nearPl];
+	};
+};
 if (d_ao_markers == 1) then {
 	deleteMarker "d_m_t_rt";
 };

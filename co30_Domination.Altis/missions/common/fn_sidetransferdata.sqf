@@ -14,6 +14,10 @@ if (_dovup) then {
 	_smvec setVectorUp [0,0,1];
 };
 
+#ifdef __TT__
+d_sm_side_caller = sideUnknown;
+#endif
+
 d_data_was_send = false;
 publicVariable "d_data_was_send";
 [_smvec, 0] remoteExecCall ["d_fnc_addactionssm", [0, -2] select isDedicated, _smvec];
@@ -38,6 +42,8 @@ while {!d_data_was_send && {alive _smvec && {!d_sm_resolved}}} do {
 	sleep 2.5;
 };
 
+remoteExecCall ["", _smvec];
+
 if (!d_sm_resolved) then {
 	if (!alive _smvec) then {
 		d_sm_winner = -1000;
@@ -55,6 +61,7 @@ if (!d_sm_resolved) then {
 			};
 		};
 		d_sm_side_caller = nil;
+		publicVariable "d_sm_side_caller";
 #endif
 	};
 };

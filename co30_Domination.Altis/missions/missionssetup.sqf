@@ -124,6 +124,9 @@ d_sm_array =
 	61,62,63,64,65,66,67,68,69,70,71,72,73,74,100,101,102,103,104,105,106];
 #endif
 
+if (isNil "d_sm_array") then {
+	d_sm_array = [];
+};
 call d_fnc_create_sm_bymarkers;
 
 __TRACE_1("","d_sm_array")
@@ -248,7 +251,7 @@ if (isServer) then {
 #ifdef __UNSUNG__
 	d_sm_convoy_vehicles = switch (d_enemy_side_short) do {
 		case "E": {["uns_BTR152_DSHK","uns_BTR152_ZPU", "uns_Type55_RR57", "uns_nvatruck_reammo", "uns_nvatruck_refuel", "uns_nvatruck_repair", "uns_nvatruck_zu23"]};
-		case "W": {["rhsusf_M1117_D","RHS_M6", "RHS_M2A3_BUSKIII", "rhsusf_M977A4_REPAIR_usarmy_d", "rhsusf_M977A4_AMMO_usarmy_d", "rhsusf_M978A4_usarmy_d", "RHS_M2A2_BUSKI"]};
+		case "W": {["uns_m113a1_M2","uns_xm706e1", "uns_m113a1_M60", "uns_M35A2_reammo", "uns_M35A2_fuel", "uns_M35A2_repair", "uns_M35A2_M2"]};
 		case "G": {["I_MRAP_03_gmg_F","I_APC_tracked_03_cannon_F", "I_MBT_03_cannon_F", "I_Truck_02_box_F", "I_Truck_02_fuel_F", "I_Truck_02_ammo_F", "I_APC_tracked_03_cannon_F"]};
 	};
 #endif
@@ -262,7 +265,14 @@ if (isServer) then {
 #ifdef __VN__
 	d_sm_convoy_vehicles = switch (d_enemy_side_short) do {
 		case "E": {["vn_o_wheeled_btr40_mg_01_nvam","vn_o_wheeled_btr40_mg_02_nvam", "vn_o_wheeled_btr40_mg_03_nvam", "vn_o_wheeled_z157_ammo_nvam", "vn_o_wheeled_z157_fuel_nvam", "vn_o_wheeled_z157_repair_nvam", "vn_o_wheeled_btr40_mg_02_nvam"]};
-		case "W": {["rhsusf_M1117_D","RHS_M6", "RHS_M2A3_BUSKIII", "rhsusf_M977A4_REPAIR_usarmy_d", "rhsusf_M977A4_AMMO_usarmy_d", "rhsusf_M978A4_usarmy_d", "RHS_M2A2_BUSKI"]};
+		case "W": {["vn_b_wheeled_m151_mg_02","vn_b_wheeled_m54_mg_01", "vn_b_wheeled_m54_mg_02", "vn_b_wheeled_m54_ammo", "vn_b_wheeled_m54_fuel", "vn_b_wheeled_m54_repair", "vn_b_wheeled_m54_mg_03"]};
+		case "G": {["I_MRAP_03_gmg_F","I_APC_tracked_03_cannon_F", "I_MBT_03_cannon_F", "I_Truck_02_box_F", "I_Truck_02_fuel_F", "I_Truck_02_ammo_F", "I_APC_tracked_03_cannon_F"]};
+	};
+#endif
+#ifdef __PRACS__
+	d_sm_convoy_vehicles = switch (d_enemy_side_short) do {
+		case "E": {["PRACS_SLA_UAZ_DSHKM","PRACS_SLA_BTR70", "PRACS_SLA_BRDM2", "PRACS_SLA_Ural_Repair", "PRACS_SLA_Ural_Fuel", "PRACS_SLA_Ural_Ammo", "PRACS_SLA_Ural_Zu23"]};
+		case "W": {["B_MRAP_01_hmg_F","B_APC_Wheeled_01_cannon_F", "B_MRAP_01_gmg_F", "B_Truck_01_Repair_F", "B_Truck_01_fuel_F", "B_Truck_01_ammo_F", "B_APC_Wheeled_01_cannon_F"]};
 		case "G": {["I_MRAP_03_gmg_F","I_APC_tracked_03_cannon_F", "I_MBT_03_cannon_F", "I_Truck_02_box_F", "I_Truck_02_fuel_F", "I_Truck_02_ammo_F", "I_APC_tracked_03_cannon_F"]};
 	};
 #endif

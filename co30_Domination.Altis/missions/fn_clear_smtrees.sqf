@@ -5,7 +5,7 @@ private _nearTrees = nearestTerrainObjects [d_x_sm_pos # 0, ["TREE", "SMALL TREE
 
 if (_nearTrees isNotEqualTo []) then {
 	{
-		if (damage _x >= 0.9) then {
+		if (damage _x >= 0.9 && {!isObjectHidden _x}) then {
 			_x hideObjectGlobal true;
 		};
 	} forEach _nearTrees;

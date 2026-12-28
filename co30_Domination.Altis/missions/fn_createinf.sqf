@@ -23,6 +23,7 @@ if (isNil "_pos_center") exitWith {
 		diag_log ["fn_createinf.sqf _fnc_scriptNameParent: ", _fnc_scriptNameParent];
 	};
 	diag_log ["fn_createinf.sqf _this: ", _this];
+	[]
 };
 
 if (_radius < 50) then {
@@ -75,6 +76,7 @@ for "_nr" from 0 to 1 do {
 				[_newgroup, 30, _dohc] spawn {
 					scriptName "spawn createinf";
 					sleep (_this # 1);
+					if (isNull (_this # 0)) exitWith {};
 					if (_this # 2) then {
 						(_this # 0) call d_fnc_addgrp2hc;
 					};

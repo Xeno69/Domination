@@ -84,30 +84,34 @@ sleep 20.123;
 private _convoy_reached_dest = false;
 private _mforceendtime = time + 4800;
 
-while {true} do {
+private _last_convoy_pos = +_pos_start;
+
+while {!d_sm_resolved} do {
 	if (isMultiplayer && {(call d_fnc_PlayersNumber) == 0}) then {
 		_mforceendtime = _mforceendtime - time;
-		while {true} do {
+		while {!d_sm_resolved} do {
 			sleep (1.012 + random 1);
 			if ((call d_fnc_PlayersNumber) > 0) exitWith {};
 		};
 		_mforceendtime = time + _mforceendtime;
 	};
-	if (d_confvdown == _numconfv || {_allSMVecs findIf {canMove _x} == -1}) exitWith {};
-	if ((getPosATL (leader _newgroup)) distance2D _pos_end < 100) exitWith {
-		_convoy_reached_dest = true;
+	if (d_sm_resolved) exitWith {};
+	private _ldr = leader _newgroup;
+	if (!isNull _ldr) then {
+		_last_convoy_pos = getPosATL _ldr;
 	};
-	if (d_with_ranked || {d_database_found}) then {
-		if (!isNull (leader _newgroup)) then {
-			(leader _newgroup) remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
-		};
+	if (d_confvdown == _numconfv || {_allSMVecs findIf {canMove _x} == -1}) exitWith {};
+	if (!isNull _ldr && {_last_convoy_pos distance2D _pos_end < 100}) exitWith {
+		_convoy_reached_dest = true;
 	};
 	if (time > _mforceendtime) exitWith {_convoy_reached_dest = true};
 	sleep 5.123;
-	if (d_sm_resolved) exitWith {};
 };
 
 if (!d_sm_resolved) then {
+	if (!_convoy_reached_dest && {d_with_ranked || {d_database_found}}) then {
+		_last_convoy_pos remoteExecCall ["d_fnc_smsvpos", [0, -2] select isDedicated];
+	};
 	d_sm_winner = if (_convoy_reached_dest) then {
 		-300
 	} else {

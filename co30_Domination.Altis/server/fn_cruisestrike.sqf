@@ -128,8 +128,17 @@ while {true} do {
 
 	private _eta = round ((_start distance _target) / _speed);
 
-	// Warn the players (d_fnc_smmsg is whitelisted for remote execution)
-	["STR_DOM_MISSIONSTRING_2167", d_cur_tgt_name, _eta, true] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
+	// Warn living, conscious players at the Main Target (and crew of the targeted vehicle)
+	private _mtPlayers = (allPlayers - entities "HeadlessClient_F") select {
+		alive _x
+		&& {!(_x isKindOf "VirtualMan_F")
+		&& {!(_x getVariable ["xr_pluncon", false])
+		&& {!(_x getVariable ["ace_isunconscious", false])
+		&& {_x distance2D _tgt_pos <= (_tgt_rad + 450) || {objectParent _x == _target}}}}}
+	};
+	if (_mtPlayers isNotEqualTo []) then {
+		[d_cur_tgt_name, _eta, _target] remoteExecCall ["d_fnc_cruisestrike_warn", _mtPlayers];
+	};
 
 	sleep 2;
 

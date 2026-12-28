@@ -10,6 +10,15 @@ if (!isNil "_trig") then {
 };
 private _mt_done = _obj getVariable ["d_mt_done", false];
 __TRACE_1("","_mt_done")
+if (!_mt_done && {!isNull _obj}) then {
+	private _fxPos = getPosASL _obj;
+	private _nearPl = (allPlayers - entities "HeadlessClient_F") select {
+		alive _x && {!(_x isKindOf "VirtualMan_F") && {_x distance2D _fxPos <= 950}}
+	};
+	if (_nearPl isNotEqualTo []) then {
+		["barracks_down", _fxPos] remoteExecCall ["d_fnc_radiotowerfx_event", _nearPl];
+	};
+};
 if (!_mt_done) then {
 	d_num_barracks_objs = d_num_barracks_objs - 1;
 	d_groups_respawn_time_add = d_groups_respawn_time_add + 15 + (random 8);

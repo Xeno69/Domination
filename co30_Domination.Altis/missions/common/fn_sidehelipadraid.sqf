@@ -6,7 +6,7 @@ if !(isServer) exitWith {};
 
 params ["_poss", ["_dir", 0], ["_minutes", 12], ["_createarmor", false], ["_createinf", false]];
 
-private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf || {d_ws}}}}}}}}}};
 private _heli_cls = if (d_gmcwg && {!isNil "d_airai_attack_chopper"} && {d_airai_attack_chopper isNotEqualTo []}) then {
 	selectRandom d_airai_attack_chopper
 } else {
@@ -14,6 +14,7 @@ private _heli_cls = if (d_gmcwg && {!isNil "d_airai_attack_chopper"} && {d_airai
 };
 if (_heli_cls isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _heli_cls)} || {_isNonVanilla && {(_heli_cls select [0, 7]) in ["O_Heli_", "B_Heli_", "I_Heli_"]}}) exitWith {
 	diag_log "DOM sidehelipadraid: no mod-native enemy helicopter class available, aborting side mission cleanly";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
 	d_sm_winner = 0;
 	d_sm_resolved = true;
 };
@@ -96,11 +97,12 @@ private _escaped = false;
 while {!d_sm_resolved && {{alive _x} count _helis > 0}} do {
 	if (isMultiplayer && {(call d_fnc_PlayersNumber) == 0}) then {
 		private _rem_t = _endtime - time;
-		while {(call d_fnc_PlayersNumber) == 0} do {
+		while {(call d_fnc_PlayersNumber) == 0 && {!d_sm_resolved}} do {
 			sleep 2;
 		};
 		_endtime = time + _rem_t;
 	};
+	if (d_sm_resolved) exitWith {};
 
 	private _rem = _endtime - time;
 	if (!_warned_5 && {_rem <= 300 && {_rem > 150}}) then {

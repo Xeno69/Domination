@@ -18,6 +18,7 @@ params [
 	["_join_player", false] // deprecated
 ];
 
+private _mt_idx = d_current_target_index;
 private _event_name = "CIV_RESISTANCE_INDEPENDENT";
 private _mt_event_key = format ["d_X_MTEVENT_%1_%2", d_cur_tgt_name, _event_name];
 
@@ -32,13 +33,16 @@ publicVariable "d_mt_event_messages_array";
 
 d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MTEventCivResistance",d_kbtel_chan];
 
-private _guerrilla_uniforms = ["U_IG_Guerilla1_1",
- "U_IG_Guerilla2_1",
- "U_IG_Guerilla2_2",
- "U_IG_Guerilla2_3",
- "U_IG_Guerilla3_1",
- "U_IG_Guerilla3_2",
- "U_IG_leader"];
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _guerrilla_uniforms = [
+	"U_IG_Guerilla1_1",
+	"U_IG_Guerilla2_1",
+	"U_IG_Guerilla2_2",
+	"U_IG_Guerilla2_3",
+	"U_IG_Guerilla3_1",
+	"U_IG_Guerilla3_2",
+	"U_IG_leader"
+] select {isClass (configFile >> "CfgWeapons" >> _x)};
 
 private _newgroups = [];
 private _newunits = [];
@@ -81,17 +85,20 @@ for "_i" from 0 to _guerrillaGroupCount do {
 		// guerillas dressed in plain clothes and look like civs
 		removeGoggles _x;
 		removeHeadgear _x;
-		#ifdef __VN__
-			_x addHeadgear selectRandom ["vn_c_conehat_01", "vn_c_conehat_02"];
-		#endif
+		if (d_vn) then {
+			private _vnHat = selectRandom ["vn_c_conehat_01", "vn_c_conehat_02"];
+			if (isClass (configFile >> "CfgWeapons" >> _vnHat)) then {_x addHeadgear _vnHat};
+		};
 		removeVest _x;
-		removeUniform _x;
 		_x removeWeaponGlobal (handgunWeapon _x);
 		_x removeWeaponGlobal (secondaryWeapon _x);
 		_x setVariable ["d_primary_weapon", primaryWeapon _x];
 		_x setVariable ["d_primary_weapon_magazine", primaryWeaponMagazine _x];
 		_x removeWeaponGlobal (primaryWeapon _x);
-		_x addUniform (selectRandom _guerrilla_uniforms);
+		if (!_isNonVanilla && {_guerrilla_uniforms isNotEqualTo []}) then {
+			removeUniform _x;
+			_x addUniform (selectRandom _guerrilla_uniforms);
+		};
 		private _hmd = hmd _x;
 		if (_hmd isNotEqualTo "" && {getText(configFile>>"CfgWeapons">>_hmd>>"simulation") == "NVGoggles"}) then {
 			_x unlinkItem _hmd;
@@ -101,33 +108,37 @@ for "_i" from 0 to _guerrillaGroupCount do {
 		};
 		// guerrillas are triggered by the friendly side fighting nearby
 		_x addEventHandler ["FiredNear", {
-			params ["_unit", "_firer", "_distance", "_weapon", "_muzzle", "_mode", "_ammo", "_gunner"];
-			if (captive _unit && {isPlayer [_firer] && {_unit distance2D _firer < 30 }}) then {
+			params ["_unit", "_firer", "_distance"];
+			if (captive _unit && {_distance < 30 && {isPlayer [_firer]}}) then {
+				private _grp = group _unit;
+				_grp setCombatMode "RED";
+				_grp setSpeedMode "FULL";
+				_grp setBehaviour "COMBAT";
 				// a player shooting near this unit has inspired his entire group to fight!
 				{
-					// restore weapons
-					private _primary_weapon = _x getVariable "d_primary_weapon";
-					private _primary_weapon_magazine = (_x getVariable "d_primary_weapon_magazine") select 0;
-					_x addWeaponGlobal _primary_weapon;
-					// restore ammo
-					if (isNull (unitBackpack _x)) then {
-						// units will only have a few magazines without a backpack
-						_x addBackpack "B_HuntingBackpack";
+					if (alive _x) then {
+						private _primary_weapon = _x getVariable ["d_primary_weapon", ""];
+						private _magArr = _x getVariable ["d_primary_weapon_magazine", []];
+						private _primary_weapon_magazine = if (_magArr isEqualType [] && {_magArr isNotEqualTo []}) then {_magArr # 0} else {""};
+						if (_primary_weapon isNotEqualTo "") then {
+							if (isNull (unitBackpack _x) && {isClass (configFile >> "CfgVehicles" >> "B_HuntingBackpack")}) then {
+								_x addBackpack "B_HuntingBackpack";
+							};
+							if (_primary_weapon_magazine isNotEqualTo "") then {
+								for "_m" from 1 to 10 do {
+									_x addMagazineGlobal _primary_weapon_magazine;
+								};
+							};
+							_x addWeaponGlobal _primary_weapon;
+							_x selectWeapon _primary_weapon;
+						};
+						_x setCaptive false;
+						_x forceSpeed -1;
+						if (_x getVariable ["_join_player", false] && {count units group _firer < 10}) then {
+							[_x] join (group _firer);
+						};
 					};
-					private _mag_count = 0;
-					while { _mag_count < 10} do {
-						_x addMagazineGlobal _primary_weapon_magazine;
-					};
-					_x selectWeapon _primary_weapon;
-					_x setCaptive false;
-					_x forceSpeed -1;
-					group _x setCombatMode "RED";
-					group _x setSpeedMode "FULL";
-					group _x setBehaviour "COMBAT";
-					if (_x getVariable "_join_player" && {(count units group _firer < 10)}) then {
-						[_x] join (group _firer);
-					};
-				} forEach units group _unit;
+				} forEach (units _grp);
 			};
 		}];
 		_newunits pushBack _x;
@@ -138,22 +149,17 @@ for "_i" from 0 to _guerrillaGroupCount do {
 	};
 } forEach _guerrillaForce;
 
-private _start_ts = time;
-while {sleep 5; !d_mt_done} do {
-	private _foundAlive = _newunits findIf {alive _x} > -1;
-	if (!_foundAlive) exitWith {};
-	if (time - _start_ts > 30) then { 
-		_start_ts = time;
-		// occasionally replenish guerrilla ammo
-		{
-			_x setVehicleAmmo 1;
-		} forEach _newunits;
-	};
+while {sleep 5; !d_mt_done && {d_current_target_index == _mt_idx}} do {
+	if (_newunits findIf {alive _x} == -1) exitWith {};
 };
 
 // cleanup
 diag_log [format ["cleanup of event: %1", _mt_event_key]];
 
-deleteVehicle _newunits;
 d_mt_event_messages_array deleteAt (d_mt_event_messages_array find _eventDescription);
 publicVariable "d_mt_event_messages_array";
+
+if (d_ai_persistent_corpses == 0) then {
+	waitUntil {sleep 5; d_mt_done || {d_current_target_index != _mt_idx}};
+};
+deleteVehicle (_newunits select {!isNull _x});

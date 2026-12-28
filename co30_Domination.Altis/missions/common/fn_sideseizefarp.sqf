@@ -18,6 +18,13 @@ private _flag = objNull;
 	_ret
 };
 
+if (isNull _flag) exitWith {
+	diag_log ["DOM sideseizefarp: no FARP flag found near", _poss, "- aborting cleanly"];
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
+	d_sm_winner = 0;
+	d_sm_resolved = true;
+};
+
 d_sm_farpseized = false;
 publicVariable "d_sm_farpseized";
 [_flag, 2] remoteExecCall ["d_fnc_addactionssm", [0, -2] select isDedicated, _flag];

@@ -99,6 +99,7 @@ publicVariable "d_mt_tower_orb_pos";
 [_vec] call d_fnc_CheckMTHardTarget;
 d_mt_radio_down = false;
 publicVariable "d_mt_radio_down";
+[_vec, _poss, _dobigtower, _trg_center, _mtradius] call d_fnc_radiotowerdefense;
 if (d_ao_markers == 1) then {
 	["d_m_t_rt", _poss, "ICON","ColorBlack", [0.5,0.5], localize "STR_DOM_MISSIONSTRING_521", 0, "mil_dot"] call d_fnc_CreateMarkerGlobal;
 	["d_m_t_rt", "STR_DOM_MISSIONSTRING_521"] remoteExecCall ["d_fnc_setmatxtloc", [0, -2] select isDedicated];

@@ -6,7 +6,7 @@ if !(isServer) exitWith {};
 
 params ["_pos_array", ["_dirs", []], ["_createarmor", false], ["_createinf", false]];
 
-private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf}}}}}}}}};
+private _isNonVanilla = d_cup || {d_rhs || {d_vn || {d_gmcwg || {d_unsung || {d_csla || {d_pracs || {d_spe || {d_ifa3 || {d_jsdf || {d_ws}}}}}}}}}};
 private _armed_boat = if (!isNil "d_sm_speedboat" && {d_sm_speedboat isNotEqualTo ""} && {isClass (configFile >> "CfgVehicles" >> d_sm_speedboat)} && {!(_isNonVanilla && {((d_sm_speedboat select [0, 2]) in ["O_", "B_", "I_"])})}) then {
 	d_sm_speedboat
 } else {
@@ -23,6 +23,7 @@ private _armed_boat = if (!isNil "d_sm_speedboat" && {d_sm_speedboat isNotEqualT
 };
 if (_armed_boat isEqualTo "") exitWith {
 	diag_log "DOM sideboatraid: no mod-native armed boat available, aborting side mission cleanly";
+	waitUntil {sleep 0.5; d_cur_sm_idx != -1 && {!d_sm_resolved}};
 	d_sm_winner = 0;
 	d_sm_resolved = true;
 };

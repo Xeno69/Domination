@@ -37,17 +37,17 @@ d_x_sm_vec_rem_ar pushBack _vec;
 _vec addEventhandler ["getIn", {
 	params ["_vec", "_role", "_unit"];
 	if (!(isPlayer [_unit]) && {_role == "driver"}) then {
-		_unit action ["getOut", _vec];
+		[_unit] remoteExecCall ["moveOut", _unit];
 	};
 }];
 
 _vec addEventHandler ["SeatSwitched", {
 	params ["_vec", "_unit1", "_unit2"];
-	if (!(isPlayer [_unit1]) && {(assignedVehicleRole _unit1) # 0 == "driver"}) then {
-		_unit1 action ["getOut", _vec];
+	if (!(isPlayer [_unit1]) && {driver _vec == _unit1}) then {
+		[_unit1] remoteExecCall ["moveOut", _unit1];
 	} else {
-		if (!(isPlayer [_unit2]) && {(assignedVehicleRole _unit2) # 0 == "driver"}) then {
-			_unit2 action ["getOut", _vec];
+		if (!(isPlayer [_unit2]) && {driver _vec == _unit2}) then {
+			[_unit2] remoteExecCall ["moveOut", _unit2];
 		};
 	};
 }];
@@ -58,9 +58,10 @@ _hangar2 setPos _epos;
 d_x_sm_vec_rem_ar pushBack _hangar2;
 
 private _arrow = switch (d_own_side) do {
-   case "WEST": {"Sign_Arrow_Large_Blue_F"};
-   case "EAST": {"Sign_Arrow_Large_F"};
-   case "GUER": {"Sign_Arrow_Large_F"};
+	case "WEST": {"Sign_Arrow_Large_Blue_F"};
+	case "EAST": {"Sign_Arrow_Large_F"};
+	case "GUER": {"Sign_Arrow_Large_F"};
+	default {"Sign_Arrow_Large_F"};
 };
 private _arrowhead = _arrow createVehicle [0,0,0];
 _arrowhead setPos [_epos # 0, _epos # 1, 15];
@@ -84,7 +85,7 @@ while {alive _vec && {!_reached_base && {!d_sm_resolved}}} do {
 	if ((call d_fnc_PlayersNumber) > 0) then {
 		_markern setMarkerPos (getPosWorld _vec);
 	};
-	if (_vec distance2D _epos < 30) then {_reached_base = true;};
+	if (_vec distance2D _epos < 30) exitWith {_reached_base = true};
 	sleep 5.2134;
 };
 
@@ -104,7 +105,7 @@ sleep 2.123;
 
 if (!isNull _vec && {alive _vec}) then {
 	if ((crew _vec) isNotEqualTo []) then {
-		{moveOut _x} forEach (crew _vec);
+		{[_x] remoteExecCall ["moveOut", _x]} forEach (crew _vec);
 	};
 	[_vec, true] call d_fnc_l_v;
 	[_vec, false] remoteExecCall ["engineOn", _vec];

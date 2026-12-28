@@ -18,7 +18,7 @@ if (_wone == 0) then {
 	(_disp displayCtrl 100108) ctrlEnable false;
 	(_disp displayCtrl 100109) ctrlEnable false;
 } else {
-	(_disp displayCtrl 3000) ctrlShow false;
+	{(_disp displayCtrl _x) ctrlShow false} forEach [3000, 900, 11003, 11004];
 };
 
 private _global_pos = [];
