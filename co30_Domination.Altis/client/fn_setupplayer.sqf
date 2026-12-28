@@ -1447,6 +1447,8 @@ if (isMultiplayer) then {
 
 0 spawn d_fnc_optioncontrol;
 
+call d_fnc_teamhud_init;
+
 if (d_database_found) then {
 	0 spawn {
 		scriptName "spawn_setupplayer_sendtopplayers";

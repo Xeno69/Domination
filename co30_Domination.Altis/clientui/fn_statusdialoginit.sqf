@@ -307,6 +307,11 @@ _ctrl = _disp displayCtrl 1602;
 {_ctrl lbAdd _x} forEach [localize "STR_DOM_MISSIONSTRING_363a", localize "STR_DOM_MISSIONSTRING_364", localize "STR_DOM_MISSIONSTRING_367"];
 _ctrl lbSetCurSel d_show_player_namesx;
 
+d_teamhudsel_first = true;
+_ctrl = _disp displayCtrl 3421;
+{_ctrl lbAdd _x} forEach [localize "STR_DOM_MISSIONSTRING_2226", localize "STR_DOM_MISSIONSTRING_2227", localize "STR_DOM_MISSIONSTRING_2228"];
+_ctrl lbSetCurSel (missionNamespace getVariable ["d_teamhud_mode", 1]);
+
 (_disp displayCtrl 2001) ctrlSetText str(d_points_needed # 0);
 (_disp displayCtrl 2002) ctrlSetText str(d_points_needed # 1);
 (_disp displayCtrl 2003) ctrlSetText str(d_points_needed # 2);

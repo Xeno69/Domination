@@ -47,30 +47,25 @@ __TRACE_1("","_trg_center")
 __TRACE_3("","_trgobj","_radius","_patrol_radius")
 __TRACE_1("","_this")
 
+// Cache building scans by radius so occupy/overwatch/ambush/sniper reuse the same scan
+private _bldgCacheByRad = createHashMap;
+private _fnc_getCachedBldgs = {
+	params ["_rad"];
+	private _cached = _bldgCacheByRad get _rad;
+	if (isNil "_cached") then {
+		_cached = [_trg_center, _rad] call d_fnc_getbldgswithpositions;
+		_bldgCacheByRad set [_rad, _cached];
+	};
+	_cached
+};
+
 // assign or calculate the number of enemy groups for overwatch, ambush and occupy infantry
 // occupy group count
 d_occ_cnt_current = 0;
 if (d_occ_cnt in [-1, -2, -3, -4, -5]) then {
-	//adaptive group count
-	//calculate number of occupy groups by counting the number of building in the maintarget area * spawn factor
-	private _occ_spawn_factor = 0;
-	if (d_occ_cnt == -1) then {
-		_occ_spawn_factor = 0.03;  // adaptive (low)
-	};
-	if (d_occ_cnt == -2) then {
-		_occ_spawn_factor = 0.06;  // adaptive (normal)
-	};
-	if (d_occ_cnt == -3) then {
-		_occ_spawn_factor = 0.12;  // adaptive (high)
-	};
-	if (d_occ_cnt == -4) then {
-		_occ_spawn_factor = 0.20;  // adaptive (very high)
-	};
-	if (d_occ_cnt == -5) then {
-		_occ_spawn_factor = 0.75;  // adaptive (extreme)
-	};
-	private _bldg_count = count ([_trg_center, d_occ_rad] call d_fnc_getbldgswithpositions);
-	private _occ_cnt_max = floor(_occ_spawn_factor * 100);
+	private _occ_spawn_factor = [0.03, 0.06, 0.12, 0.20, 0.75] select ((abs d_occ_cnt) - 1);
+	private _bldg_count = count ([d_occ_rad] call _fnc_getCachedBldgs);
+	private _occ_cnt_max = floor (_occ_spawn_factor * 100);
 	d_occ_cnt_current = floor (_bldg_count * _occ_spawn_factor) min _occ_cnt_max;
 	diag_log [format ["_occ_cnt adaptive value: %1", d_occ_cnt_current]];
 } else {
@@ -79,26 +74,9 @@ if (d_occ_cnt in [-1, -2, -3, -4, -5]) then {
 // overwatch group count
 d_ovrw_cnt_current = 0;
 if (d_ovrw_cnt in [-1, -2, -3, -4, -5]) then {
-	//adaptive group count
-	//calculate number of overwatch groups by counting the number of building in the maintarget area * spawn factor
-	private _ovrw_spawn_factor = 0;
-	if (d_ovrw_cnt == -1) then {
-		_ovrw_spawn_factor = 0.03;  // adaptive (low)
-	};
-	if (d_ovrw_cnt == -2) then {
-		_ovrw_spawn_factor = 0.06;  // adaptive (normal)
-	};
-	if (d_ovrw_cnt == -3) then {
-		_ovrw_spawn_factor = 0.12;  // adaptive (high)
-	};
-	if (d_ovrw_cnt == -4) then {
-		_ovrw_spawn_factor = 0.20;  // adaptive (very high)
-	};
-	if (d_ovrw_cnt == -5) then {
-		_ovrw_spawn_factor = 0.75;  // adaptive (extreme)
-	};
-	private _bldg_count = count ([_trg_center, d_ovrw_rad] call d_fnc_getbldgswithpositions);
-	private _ovrw_cnt_max = floor(_ovrw_spawn_factor * 100);
+	private _ovrw_spawn_factor = [0.03, 0.06, 0.12, 0.20, 0.75] select ((abs d_ovrw_cnt) - 1);
+	private _bldg_count = count ([d_ovrw_rad] call _fnc_getCachedBldgs);
+	private _ovrw_cnt_max = floor (_ovrw_spawn_factor * 100);
 	d_ovrw_cnt_current = floor (_bldg_count * _ovrw_spawn_factor) min _ovrw_cnt_max;
 	diag_log [format ["_ovrw_cnt adaptive value: %1", d_ovrw_cnt_current]];
 } else {
@@ -107,26 +85,9 @@ if (d_ovrw_cnt in [-1, -2, -3, -4, -5]) then {
 // ambush group count
 d_amb_cnt_current = 0;
 if (d_amb_cnt in [-1, -2, -3, -4, -5]) then {
-	//adaptive group count
-	//calculate number of ambush groups by counting the number of building in the maintarget area * spawn factor
-	private _amb_spawn_factor = 0;
-	if (d_amb_cnt == -1) then {
-		_amb_spawn_factor = 0.03;  // adaptive (low)
-	};
-	if (d_amb_cnt == -2) then {
-		_amb_spawn_factor = 0.06;  // adaptive (normal)
-	};
-	if (d_amb_cnt == -3) then {
-		_amb_spawn_factor = 0.12;  // adaptive (high)
-	};
-	if (d_amb_cnt == -4) then {
-		_amb_spawn_factor = 0.20;  // adaptive (very high)
-	};
-	if (d_amb_cnt == -5) then {
-		_amb_spawn_factor = 0.85;  // adaptive (extreme)
-	};
-	private _bldg_count = count ([_trg_center, d_amb_rad] call d_fnc_getbldgswithpositions);
-	private _amb_cnt_max = floor(_amb_spawn_factor * 100);
+	private _amb_spawn_factor = [0.03, 0.06, 0.12, 0.20, 0.85] select ((abs d_amb_cnt) - 1);
+	private _bldg_count = count ([d_amb_rad] call _fnc_getCachedBldgs);
+	private _amb_cnt_max = floor (_amb_spawn_factor * 100);
 	d_amb_cnt_current = floor (_bldg_count * _amb_spawn_factor) min _amb_cnt_max;
 	diag_log [format ["_amb_cnt adaptive value: %1", d_amb_cnt_current]];
 } else {
@@ -475,7 +436,7 @@ if (!d_preemptive_special_event) then {
 		private _fidx = _allbars findIf {_x distance2D _poss < 115};
 		if (_fidx != -1) then {
 			private _icounter = 0;
-			while {_icounter < 50 || {_fidx != -1}} do {
+			while {_icounter < 50 && {_fidx != -1}} do {
 				_idx = floor random (count _parray);
 				_poss = _parray # _idx;
 				_fidx = _allbars findIf {_x distance2D _poss < 115};
@@ -791,6 +752,7 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 			if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
 				d_delinfsm append _unitstog;
 			};
+			sleep 0.12;
 		};
 	};
 
@@ -811,6 +773,7 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 			if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
 				d_delinfsm append _unitstog;
 			};
+			sleep 0.12;
 		};
 	};
 
@@ -833,51 +796,16 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 			if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
 				d_delinfsm append _unitstog;
 			};
-			// DISABLED - avoid creating an extra overwatch group, creating two groups instead of one is confusing and it's not clear to the server admin how many groups are created in the server params
-			/*
-			// create an overwatch group in same building or area (cover the ambush group)
-			private _unitstog = [
-				_pos,
-				-1,     //_maxNumUnits
-				199,		//fillRadius
-				false,		//fillRoof
-				false,		//fillEvenly
-				true,		//fillTopDown
-				false,		//disableTeleport
-				3		//unitMovementMode - overwatch
-			] call d_fnc_garrisonUnits;
-			if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
-				d_delinfsm append _unitstog;
-			};
-			*/
+			sleep 0.12;
 		};
 	};
 
 	//create garrisoned "sniper" groups of AI (static, never leave spawn position)
 	private _snp_cnt = 0;
 	if (d_snp_cnt in [-1, -2, -3, -4, -5]) then {
-		//adaptive group count
-		//calculate number of sniper groups by counting the number of building in the maintarget area * spawn factor
-		private _snp_spawn_factor = call {
-			if (d_snp_cnt == -1) exitWith {
-				_snp_spawn_factor = 0.02;  // adaptive (low)
-			};
-			if (d_snp_cnt == -2) exitWith {
-				_snp_spawn_factor = 0.05;  // adaptive (normal)
-			};
-			if (d_snp_cnt == -3) exitWith {
-				_snp_spawn_factor = 0.10;  // adaptive (high)
-			};
-			if (d_snp_cnt == -4) exitWith {
-				_snp_spawn_factor = 0.20;  // adaptive (very high)
-			};
-			if (d_snp_cnt == -5) exitWith {
-				_snp_spawn_factor = 0.75;  // adaptive (extreme)
-			};
-			0
-		};
-		private _bldg_count = count ([_trg_center, d_snp_rad] call d_fnc_getbldgswithpositions);
-		private _snp_cnt_max = floor(_snp_spawn_factor * 100);
+		private _snp_spawn_factor = [0.02, 0.05, 0.10, 0.20, 0.75] select ((abs d_snp_cnt) - 1);
+		private _bldg_count = count ([d_snp_rad] call _fnc_getCachedBldgs);
+		private _snp_cnt_max = floor (_snp_spawn_factor * 100);
 		_snp_cnt = floor (_bldg_count * _snp_spawn_factor) min _snp_cnt_max;
 		diag_log [format ["_snp_cnt adaptive value: %1", _snp_cnt]];
 	} else {
@@ -885,69 +813,48 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 	};
 	diag_log [format ["creating sniper groups _snp_cnt: %1", _snp_cnt]];
 	if (_snp_cnt > 0) then {
-		//START create garrisoned groups of snipers
-		//prepare to create garrisoned groups of snipers - find and sort buildings
-		private _buildingsArrayUsable = [_trg_center, d_snp_rad] call d_fnc_getbldgswithpositions;
-	
+		private _buildingsArrayUsable = [d_snp_rad] call _fnc_getCachedBldgs;
 		if (_buildingsArrayUsable isEqualTo []) exitWith {};
-	
-		__TRACE_1("","_buildingsArrayUsable")
-	
-		//sort by building height
-		private _buildingsArraySortedByHeight = [_buildingsArrayUsable, [_trg_center], { (_x modelToWorld (boundingBox _x # 1)) # 2 }, "DESCEND"] call BIS_fnc_sortBy;
-	
-		//sort by elevation - sort by highest position in each building
-		private _buildingsArraySorted = [
-			_buildingsArrayUsable,
-			[],
+
+		// Single fast pass computing both building roof height and highest interior ASL elevation
+		private _heightScored = [];
+		private _elevScored = [];
+		{
+			private _h = (_x modelToWorld ((boundingBox _x) # 1)) # 2;
+			_heightScored pushBack [_h, _x];
+
+			private _topElev = 0;
 			{
-				private _topElevation = 0;
-				private _currentElevation = 0;
-				private _bldg = _x;
-				_posArray = _bldg buildingPos -1;
-	
-				{
-					_currentElevation = (getTerrainHeightASL _x) + (_x # 2); //Z axis
-					if (_currentElevation > _topElevation && {(_x # 2) > 2}) then {_topElevation = _currentElevation}; // criteria: highest sea-level position AND position height is greater than 2m above terrain height
-				} forEach _posArray;
-	
-				_topElevation
-			},
-			"DESCEND"
-		] call BIS_fnc_sortBy;
-	
-		__TRACE_1("","_buildingsArraySorted")
-	
-		if (_buildingsArraySorted isEqualTo [] || {_buildingsArraySortedByHeight isEqualTo []}) exitWith {};
-	
-		//choose the Top 2N of sorted buildings array
-		
-		private _buildingsArray = [];
-	
-		if ((_snp_cnt * 2) >= count _buildingsArraySorted) then {
-			// not many buildings, do nothing
-			_buildingsArray = _buildingsArraySorted select [0, count _buildingsArraySorted]; 
+				if ((_x # 2) > 2) then {
+					private _curElev = (getTerrainHeightASL _x) + (_x # 2);
+					if (_curElev > _topElev) then { _topElev = _curElev; };
+				};
+			} forEach (_x buildingPos -1);
+			_elevScored pushBack [_topElev, _x];
+		} forEach _buildingsArrayUsable;
+
+		_heightScored sort false;
+		_elevScored sort false;
+
+		private _buildingsArraySortedByHeight = _heightScored apply { _x # 1 };
+		private _buildingsArraySorted = _elevScored apply { _x # 1 };
+
+		private _buildingsArray = if ((_snp_cnt * 2) >= count _buildingsArraySorted) then {
+			+_buildingsArraySorted
 		} else {
-			// take top 2N then randomize then resize
-			private _tmp = _buildingsArraySorted select [0, (_snp_cnt * 2)]; // 2x extra elements
-			_tmp =  [_tmp] call BIS_fnc_arrayShuffle;
-			_tmp resize _snp_cnt; // resize to correct size
-			_buildingsArray = _tmp # 0;
+			private _tmp = (_buildingsArraySorted select [0, _snp_cnt * 2]) call BIS_fnc_arrayShuffle;
+			_tmp resize _snp_cnt;
+			_tmp
 		};
-		
-		// replace 3 of the tallest buildings in the elevation array
-		if (count _buildingsArraySortedByHeight > 3) then {		
+
+		// Ensure top 3 tallest buildings are included when available
+		if (count _buildingsArraySortedByHeight > 3 && {count _buildingsArray >= 3}) then {
 			_buildingsArray set [0, _buildingsArraySortedByHeight # 0];
 			_buildingsArray set [1, _buildingsArraySortedByHeight # 1];
 			_buildingsArray set [2, _buildingsArraySortedByHeight # 2];
 		};
-	
-		__TRACE_1("","_buildingsArray")
-	
-		//create garrisoned groups of snipers with Top N of sorted buildings
+
 		{
-			//create the group but do not exceed the total number of positions in the building
-			__TRACE_2("","_x","count (_x buildingPos -1)")
 			private _unitstog = [
 				getPos _x,
 				2,		//_maxNumUnits
@@ -962,10 +869,9 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 			if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
 				d_delinfsm append _unitstog;
 			};
+			sleep 0.1;
 		} forEach _buildingsArray;
-		//END create garrisoned groups of snipers
 	};
-
 };
 //garrison end
 
@@ -1121,15 +1027,16 @@ if (d_ai_awareness_rad > 0 || {d_snp_aware == 1 || {d_ai_pursue_rad > 0 || {d_ai
 #ifdef __VN__
 // on SOG maps AI navigation is broken by dykes around the rice paddies, fix from johnnyboy
 // https://forums.bohemia.net/forums/topic/234952-enable-prairie-fire-dlc-ai-to-navigate-rice-paddies/
-{ 
-	_mapDyke = _x; 
-	_dyke = createSimpleObject ["vn\env_assets_f_vietnam\dykes\vn_dyke_10.p3d", [0,0,0]];
-	_dir = getDir _mapDyke;
-	_pos = getpos _mapDyke;
-	hideObjectGlobal _mapDyke;
-	_dyke setDir _dir; 
-	_dyke setpos [_pos # 0,_pos # 1, .3];
-} forEach ([nearestTerrainObjects [_trg_center, [], 1000], {(getModelInfo _x # 1) find "vn_dyke"> 0 }] call BIS_fnc_conditionalSelect);
+{
+	if ((toLowerANSI ((getModelInfo _x) # 1)) find "vn_dyke" > -1) then {
+		private _dyke = createSimpleObject ["vn\env_assets_f_vietnam\dykes\vn_dyke_10.p3d", [0,0,0]];
+		private _dir = getDir _x;
+		private _pos = getPos _x;
+		hideObjectGlobal _x;
+		_dyke setDir _dir;
+		_dyke setPos [_pos # 0, _pos # 1, 0.3];
+	};
+} forEach (nearestTerrainObjects [_trg_center, ["WALL", "FENCE", "BUILDING", "HIDE"], 1000, false]);
 #endif
 
 diag_log [format ["total count of d_delinfsm: %1", count d_delinfsm]];

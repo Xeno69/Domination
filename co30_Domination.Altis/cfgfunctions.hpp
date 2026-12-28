@@ -234,6 +234,8 @@ class cfgFunctions {
 			addc(chutesmoke);
 			addc(sendclientaddons);
 			addc(atc_notify);
+			addc(teamhud_init);
+			addc(teamhud_update);
 		};
 		class Dom_UI {
 			file = "clientui";
@@ -308,6 +310,7 @@ class cfgFunctions {
 			addc(vdairsliderchanged);
 			addc(vdvecsliderchanged);
 			addc(initmtbestplayersrsc);
+			addc(teamhudselchanged);
 			addc(atcradar_open);
 			addc(atcradar_draw);
 			addc(atcradar_click);

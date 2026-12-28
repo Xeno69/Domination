@@ -119,4 +119,24 @@ if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 	};
 };
 
-["d_sm_task", player] call BIS_fnc_deleteTask;
+if (!isNil "d_cur_sm_task_id" && {d_cur_sm_task_id isNotEqualTo ""}) then {
+	private _sm_task_state = if (_d_sm_winner > 0 && {_bonus_vecn isNotEqualTo ""}) then {
+#ifdef __TT__
+		if ((_d_sm_winner == 1 && {d_player_side == opfor}) || {_d_sm_winner == 2 && {d_player_side == blufor}} || {_d_sm_winner == 123}) then {
+			"Succeeded"
+		} else {
+			"Failed"
+		}
+#else
+		"Succeeded"
+#endif
+	} else {
+		if (_d_sm_winner == 0) then { "Canceled" } else { "Failed" }
+	};
+	[d_cur_sm_task_id, _sm_task_state, true] call d_fnc_tasksetstate;
+	d_cur_sm_task_id = "";
+};
+
+if (!isNil "d_current_task" && {d_current_task isNotEqualTo "" && {d_current_target_index != -1 && {!(missionNamespace getVariable ["d_target_clear", false]) && {[d_current_task] call BIS_fnc_taskExists && {([d_current_task] call BIS_fnc_taskState) in ["CREATED", "ASSIGNED"]}}}}}) then {
+	[d_current_task, "ASSIGNED", false] call d_fnc_tasksetstate;
+};

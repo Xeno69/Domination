@@ -393,29 +393,81 @@ class d_ProgressBar3 {
 	movingEnable = 0;
 	objects[] = {};
 	duration = 1e+011;
+	fadein = 0.2;
+	fadeout = 0.25;
 	name = "d_ProgressBar3";
 	onLoad = "uiNamespace setVariable ['d_ProgressBar3', _this select 0];";
+	onUnload = "uiNamespace setVariable ['d_ProgressBar3', nil];";
 	controlsBackground[] = {};
 	class controls {
-		class ProgressBar: RscText {
-			style = 128;
-			idc = 3800;
-			x = 0.3;
-			y = "SafeZoneH + SafeZoneY - 0.2";
-			w = 0;
-			h = 0.04;
-			colorBackground[] = {0, 0, 0, 0.8};
+		class CardBG: D_RscCardBG {
+			idc = 3600;
+			x = "SafeZoneX + (SafeZoneW - 0.50) * 0.5";
+			y = "SafeZoneY + 0.064";
+			w = 0.50;
+			h = 0.066;
+			colorBackground[] = {0.032, 0.045, 0.062, 0.84};
+		};
+		class CardAccent: D_RscAccentBar {
+			idc = 3601;
+			x = "SafeZoneX + (SafeZoneW - 0.50) * 0.5";
+			y = "SafeZoneY + 0.064";
+			w = 0.50;
+			h = 0.004;
+		};
+		class CardFrame: D_RscFrame {
+			idc = 3602;
+			x = "SafeZoneX + (SafeZoneW - 0.50) * 0.5";
+			y = "SafeZoneY + 0.064";
+			w = 0.50;
+			h = 0.066;
 		};
 		class Progress_Label: RscText {
 			idc = 3900;
-			style = 2;
+			style = ST_LEFT;
+			font = "PuristaSemibold";
 			text = "$STR_DOM_MISSIONSTRING_1954";
-			x = 0.3;
-			w = 0.4;
-			y = "SafeZoneH + SafeZoneY - 0.2";
-			sizeEx = 0.035;
-			colorBackground[] = {1,1,1,0};
-			colorText[] = {1, 1, 1, 0.8};
+			x = "SafeZoneX + (SafeZoneW - 0.50) * 0.5 + 0.014";
+			y = "SafeZoneY + 0.072";
+			w = 0.402;
+			h = 0.028;
+			sizeEx = 0.027;
+			shadow = 1;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MAIN;
+		};
+		class Progress_Time: RscText {
+			idc = 3901;
+			style = ST_RIGHT;
+			font = "PuristaBold";
+			text = "";
+			x = "SafeZoneX + (SafeZoneW - 0.50) * 0.5 + 0.418";
+			y = "SafeZoneY + 0.071";
+			w = 0.068;
+			h = 0.028;
+			sizeEx = 0.029;
+			shadow = 1;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __GUI_TXT_RGB;
+		};
+		class ProgressTrack: RscText {
+			idc = 3603;
+			x = "SafeZoneX + (SafeZoneW - 0.50) * 0.5 + 0.014";
+			y = "SafeZoneY + 0.104";
+			w = 0.472;
+			h = 0.014;
+			colorBackground[] = {0.08, 0.11, 0.15, 0.95};
+			text = "";
+		};
+		class ProgressBar: RscText {
+			style = 128;
+			idc = 3800;
+			x = "SafeZoneX + (SafeZoneW - 0.50) * 0.5 + 0.014";
+			y = "SafeZoneY + 0.104";
+			w = 0;
+			h = 0.014;
+			colorBackground[] = {0.30, 0.78, 0.96, 0.95};
+			text = "";
 		};
 	};
 };
@@ -943,4 +995,16 @@ class d_mtbestplayers_rsc {
 			colorBackground[] = {1, 1, 1, 0.5};
 		};
 	};
+};
+
+class d_team_hud {
+	idd = -1;
+	movingEnable = 0;
+	duration = 1e+011;
+	fadein = 0;
+	fadeout = 0;
+	name = "d_team_hud";
+	onLoad = "uiNamespace setVariable ['d_team_hud', _this select 0]";
+	onUnload = "uiNamespace setVariable ['d_team_hud', nil]";
+	class controls {};
 };

@@ -1,12 +1,8 @@
-// by Longtime
+// by Longtime (optimized)
 //#define __DEBUG__
 //#include "..\x_setup.sqf"
 
-// TODO - add sideHostile check here, deprecate fn_getbuildings.sqf
 // get all buildings with positions (for unit garrison later)
-// parameters: _pos
-// parameters: _radius
-// parameters: _blacklist (optional, array of building classes to filter out of the result)
 params ["_pos", "_radius", ["_blacklist", d_object_spawn_blacklist_common]];
 
 if (_radius isEqualType objNull) then {
@@ -14,30 +10,34 @@ if (_radius isEqualType objNull) then {
 };
 
 private _buildingsArrayRaw = nearestObjects [_pos, ["Building", "House"], _radius, true];
-	
-if (_buildingsArrayRaw isEqualTo []) exitWith {
-	[]
+if (_buildingsArrayRaw isEqualTo []) exitWith { [] };
+
+// Cache default common blacklist as HashMap for O(1) lookups
+private _blMap = nil;
+if (_blacklist isEqualTo d_object_spawn_blacklist_common) then {
+	if (isNil "d_bldg_blacklist_common_hm") then {
+		d_bldg_blacklist_common_hm = createHashMap;
+		{ d_bldg_blacklist_common_hm set [_x, true]; } forEach d_object_spawn_blacklist_common;
+	};
+	_blMap = d_bldg_blacklist_common_hm;
 };
 
-// select buildings with positions
-private _buildingsArrayUsableUnfiltered = _buildingsArrayRaw select {(_x buildingPos -1) isNotEqualTo []};
+private _res = [];
+{
+	if ((_x buildingPos -1) isNotEqualTo []) then {
+		private _mdl = (getModelInfo _x) # 0;
+		private _mdlLower = toLowerANSI _mdl;
+		if (_mdlLower find "dyke" == -1 && {_mdlLower find "container" == -1}) then {
+			private _blocked = if (!isNil "_blMap") then {
+				_mdl in _blMap
+			} else {
+				_mdl in _blacklist
+			};
+			if (!_blocked) then {
+				_res pushBack _x;
+			};
+		};
+	};
+} forEach _buildingsArrayRaw;
 
-// do not select if inString with any string in the defined blacklist strings array
-private _blacklist_building_strings = ["dyke", "container"];
-private _buildingsArrayUsableFiltered2 = _buildingsArrayUsableUnfiltered select {
-	private _ret = true;
-	private _the_bldg = _x;
-	{
-		if ([toLowerANSI _x, toLowerANSI (getModelInfo _the_bldg # 0)] call BIS_fnc_inString) exitWith { _ret = false; };
-	} forEach _blacklist_building_strings;
-	_ret
-};
-
-// do not select if exact model name matches with any string in the params or default blacklist array
-private _buildingsArrayUsable = _buildingsArrayUsableFiltered2 select { !(getModelInfo _x # 0 in _blacklist) };
-
-if (_buildingsArrayUsable isEqualTo []) exitWith {
-	[]
-};
-
-_buildingsArrayUsable
+_res

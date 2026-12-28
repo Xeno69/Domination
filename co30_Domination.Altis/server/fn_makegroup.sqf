@@ -93,7 +93,7 @@ if (_add_to_ar_type > 0) then {
 
 _grp allowFleeing (((floor random 3) + 1) / 10);
 
-private _sleepti = [15, 30] select _ismen;
+private _sleepti = [4, 5] select _ismen;
 
 call {
 	if (_type == "patrol") exitWith {

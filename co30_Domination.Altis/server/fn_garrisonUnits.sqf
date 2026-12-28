@@ -40,13 +40,7 @@ if (_unitMovementMode == 2) then {
 		_x setVariable ["d_is_sniper", true];
 	} forEach _units_to_garrison;
 };
-sleep 0.2;
-//_newgroup allowFleeing 0;
-//_newgroup setVariable ["d_defend", true];
-//[_newgroup, _poss] spawn d_fnc_taskDefend;
-if (d_with_dynsim == 0) then {
-	[_newgroup, 0] spawn d_fnc_enabledynsim;
-};
+sleep 0.05;
 
 _units_to_garrison = _units_to_garrison - [objNull];
 __TRACE_1("","_units_to_garrison")
@@ -102,6 +96,9 @@ if (d_ai_persistent_corpses != 0) then {
 if (!isNull _newgroup) then {
 	__TRACE("new group not null adding to HC")
 	_newgroup call d_fnc_addgrp2hc;
+	if (d_with_dynsim == 0) then {
+		[_newgroup, 2] spawn d_fnc_enabledynsim;
+	};
 };
 __TRACE_1("","_newgroup")
 __TRACE_1("3","_units_to_garrison")

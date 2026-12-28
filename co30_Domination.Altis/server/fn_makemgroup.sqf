@@ -92,12 +92,6 @@ _women_infantry = [
 	// TODO - prevent poison animation sometimes occurs "acinpknlmstpsraswrfldnon" see https://feedback.bistudio.com/T156969
 	_one_unit allowDamage false;
 	_one_unit setDamage 0;
-	//if (d_with_dynsim == 1) then {
-	if (_mchelper) then {
-		//_one_unit setVehiclePosition [getPosWorld _one_unit, [], 0, "CAN_COLLIDE"];
-		_one_unit spawn d_fnc_mchelper;
-	};
-	//};
 #ifdef __TT__
 	[_one_unit, 0] call d_fnc_setekmode;
 #endif
@@ -137,9 +131,14 @@ _women_infantry = [
 	if (d_doairagdoll == 1) then {
 		_one_unit addEventHandler ["HandleDamage", {call d_fnc_airagdoll}];
 	};
-	_one_unit setDamage 0;
-	_one_unit allowDamage true;
+	if (!_mchelper) then {
+		_one_unit setDamage 0;
+		_one_unit allowDamage true;
+	};
 } forEach _unitliste;
+if (_mchelper && {_ret isNotEqualTo []}) then {
+	_ret spawn d_fnc_mchelper;
+};
 _ret joinSilent _grp;
 #ifdef __TT__
 if (d_with_ace) then {

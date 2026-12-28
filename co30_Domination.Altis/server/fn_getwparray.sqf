@@ -11,6 +11,7 @@ private _wfunc = if (_mode isEqualTo 0) then {
 };
 private _wp_a = [];
 _wp_a resize 100;
+private _canSleep = canSuspend;
 for "_i" from 0 to 99 do {
 	private _point = [_tc, _radius, _sizem, _maxgrad, 0, false, false] call _wfunc;
 	if (_point isEqualTo []) then {
@@ -47,5 +48,6 @@ for "_i" from 0 to 99 do {
 		[format ["d_gwpa_%1", d_mmmcoui], _point, "ICON", "ColorBlue", [0.5, 0.5], str d_mmmcoui, 0, "hd_dot"] call d_fnc_CreateMarkerLocal;
 #endif
 	};
+	if (_canSleep && {_i % 10 == 9}) then { sleep 0.01; };
 };
 _wp_a

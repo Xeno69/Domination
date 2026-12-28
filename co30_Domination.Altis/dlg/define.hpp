@@ -720,3 +720,33 @@ class d_RscStructuredText: RscStructuredText {
 	size = 0.03921;
 	shadow = 2;
 };
+
+class D_TeamHudLine: RscText {
+	type = CT_STATIC;
+	style = 176;
+	x = -10; y = -10; w = 0.01; h = 0.01;
+	colorBackground[] = {0, 0, 0, 0};
+	colorText[] = {1, 1, 1, 0.22};
+	shadow = 0;
+	text = "";
+};
+
+class D_TeamHudPic: D_RscPicture {
+	style = 2096;
+	x = -10; y = -10; w = 0.026; h = 0.026;
+	colorBackground[] = {0, 0, 0, 0};
+	colorText[] = {1, 1, 1, 0};
+	shadow = 1;
+	text = "";
+};
+
+class D_TeamHudText: RscText {
+	style = ST_CENTER;
+	font = "PuristaSemibold";
+	x = -10; y = -10; w = 0.032; h = 0.028;
+	sizeEx = 0.024;
+	shadow = 2;
+	colorBackground[] = {0, 0, 0, 0};
+	colorText[] = {1, 1, 1, 0.55};
+	text = "";
+};

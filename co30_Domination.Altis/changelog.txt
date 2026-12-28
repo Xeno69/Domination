@@ -7,7 +7,8 @@
 - Added: ATC Radar (only in the Altis Blufor version, check the airport tower)
 - Added: Road blocks at main targets (does not happen all the time)
 - Added: Radio towers at main targets are now more fortified including a generator which can be turned off stealthy, if not...
+- Added: Team Hud (can be changed in the Dashboard dialog (off/group/all friendlies)
 - Changed: Side missions restart (random) once all are done
 - Changed: All dialogs reworked
 - Fixed: forceFollowRoad causes some issues on some third party maps
-- Fixed: Various issues and problems that I never found the time to fix :)
+- Fixed: Various issues and problems that I've never found the time to fix :)

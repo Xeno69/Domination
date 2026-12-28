@@ -24926,6 +24926,125 @@
 <Korean>첩보: 라디오 타워가 경보 및 탐조등 시스템으로 강력히 요새화되어 있습니다! 인근에 위장된 야전 발전기를 찾아 비활성화하여 방어 체계를 무력화하십시오.</Korean>
 <Original>INTEL: The radio tower is heavily fortified with an active alarm and searchlight system! Locate and disable the camouflaged field generator nearby to shut down its defenses.</Original>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2225">
+<English>Team Radar HUD:</English>
+<German>Team-Radar-HUD:</German>
+<Spanish>HUD Radar de equipo:</Spanish>
+<Portuguese>HUD Radar da equipe:</Portuguese>
+<French>HUD Radar d'équipe :</French>
+<Russian>HUD радар команды:</Russian>
+<Italian>HUD Radar squadra:</Italian>
+<Czech>Týmový radar HUD:</Czech>
+<Polish>HUD radaru drużyny:</Polish>
+<Hungarian>Csapat radar HUD:</Hungarian>
+<Chinesesimp>小队雷达HUD：</Chinesesimp>
+<Chinese>小隊雷達HUD：</Chinese>
+<Japanese>チームレーダーHUD：</Japanese>
+<Korean>팀 레이더 HUD:</Korean>
+<Original>Team Radar HUD:</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2226">
+<English>Off</English>
+<German>Aus</German>
+<Spanish>Desactivado</Spanish>
+<Portuguese>Desligado</Portuguese>
+<French>Désactivé</French>
+<Russian>Выкл.</Russian>
+<Italian>Disattivato</Italian>
+<Czech>Vypnuto</Czech>
+<Polish>Wyłączony</Polish>
+<Hungarian>Kikapcsolva</Hungarian>
+<Chinesesimp>关闭</Chinesesimp>
+<Chinese>關閉</Chinese>
+<Japanese>オフ</Japanese>
+<Korean>끄기</Korean>
+<Original>Off</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2227">
+<English>Own group only</English>
+<German>Nur eigene Gruppe</German>
+<Spanish>Solo grupo propio</Spanish>
+<Portuguese>Apenas grupo próprio</Portuguese>
+<French>Groupe uniquement</French>
+<Russian>Только своя группа</Russian>
+<Italian>Solo proprio gruppo</Italian>
+<Czech>Pouze vlastní skupina</Czech>
+<Polish>Tylko własna grupa</Polish>
+<Hungarian>Csak saját csoport</Hungarian>
+<Chinesesimp>仅本小队</Chinesesimp>
+<Chinese>僅本小隊</Chinese>
+<Japanese>自グループのみ</Japanese>
+<Korean>내 분대만</Korean>
+<Original>Own group only</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2228">
+<English>All friendlies</English>
+<German>Alle Verbündeten</German>
+<Spanish>Todos los aliados</Spanish>
+<Portuguese>Todos os aliados</Portuguese>
+<French>Tous les alliés</French>
+<Russian>Все союзники</Russian>
+<Italian>Tutti gli alleati</Italian>
+<Czech>Všichni spojenci</Czech>
+<Polish>Wszyscy sojusznicy</Polish>
+<Hungarian>Minden szövetséges</Hungarian>
+<Chinesesimp>所有友军</Chinesesimp>
+<Chinese>所有友軍</Chinese>
+<Japanese>全味方</Japanese>
+<Korean>모든 아군</Korean>
+<Original>All friendlies</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2229">
+<English>Team Radar HUD disabled</English>
+<German>Team-Radar-HUD deaktiviert</German>
+<Spanish>HUD Radar de equipo desactivado</Spanish>
+<Portuguese>HUD Radar da equipe desativado</Portuguese>
+<French>HUD Radar d'équipe désactivé</French>
+<Russian>HUD радар команды отключён</Russian>
+<Italian>HUD Radar squadra disattivato</Italian>
+<Czech>Týmový radar HUD vypnut</Czech>
+<Polish>HUD radaru drużyny wyłączony</Polish>
+<Hungarian>Csapat radar HUD kikapcsolva</Hungarian>
+<Chinesesimp>小队雷达HUD已关闭</Chinesesimp>
+<Chinese>小隊雷達HUD已關閉</Chinese>
+<Japanese>チームレーダーHUD：オフ</Japanese>
+<Korean>팀 레이더 HUD 비활성화</Korean>
+<Original>Team Radar HUD disabled</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2230">
+<English>Team Radar HUD: Own group only</English>
+<German>Team-Radar-HUD: Nur eigene Gruppe</German>
+<Spanish>HUD Radar de equipo: Solo grupo propio</Spanish>
+<Portuguese>HUD Radar da equipe: Apenas grupo próprio</Portuguese>
+<French>HUD Radar d'équipe : Groupe uniquement</French>
+<Russian>HUD радар команды: Только своя группа</Russian>
+<Italian>HUD Radar squadra: Solo proprio gruppo</Italian>
+<Czech>Týmový radar HUD: Pouze vlastní skupina</Czech>
+<Polish>HUD radaru drużyny: Tylko własna grupa</Polish>
+<Hungarian>Csapat radar HUD: Csak saját csoport</Hungarian>
+<Chinesesimp>小队雷达HUD：仅本小队</Chinesesimp>
+<Chinese>小隊雷達HUD：僅本小隊</Chinese>
+<Japanese>チームレーダーHUD：自グループのみ</Japanese>
+<Korean>팀 레이더 HUD: 내 분대만</Korean>
+<Original>Team Radar HUD: Own group only</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2231">
+<English>Team Radar HUD: All friendlies</English>
+<German>Team-Radar-HUD: Alle Verbündeten</German>
+<Spanish>HUD Radar de equipo: Todos los aliados</Spanish>
+<Portuguese>HUD Radar da equipe: Todos os aliados</Portuguese>
+<French>HUD Radar d'équipe : Tous les alliés</French>
+<Russian>HUD радар команды: Все союзники</Russian>
+<Italian>HUD Radar squadra: Tutti gli alleati</Italian>
+<Czech>Týmový radar HUD: Všichni spojenci</Czech>
+<Polish>HUD radaru drużyny: Wszyscy sojusznicy</Polish>
+<Hungarian>Csapat radar HUD: Minden szövetséges</Hungarian>
+<Chinesesimp>小队雷达HUD：所有友军</Chinesesimp>
+<Chinese>小隊雷達HUD：所有友軍</Chinese>
+<Japanese>チームレーダーHUD：全味方</Japanese>
+<Korean>팀 레이더 HUD: 모든 아군</Korean>
+<Original>Team Radar HUD: All friendlies</Original>
+</Key>
 </Container>
 </Package>
 </Project>

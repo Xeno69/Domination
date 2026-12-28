@@ -23,7 +23,8 @@ if (d_current_seize != d_cur_tgt_name) then {
 	if (_is_fortified) then {
 		_tdesc = _tdesc + "<br/><br/>" + format [localize "STR_DOM_MISSIONSTRING_2171", d_cur_tgt_name];
 	};
-	[true, _tname, [_tdesc, format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name], format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name]], d_cur_tgt_pos, false, 2, true, "Attack", false] call d_fnc_taskcreate;
+	private _hasSmAssigned = !isNil "d_cur_sm_task_id" && {d_cur_sm_task_id isNotEqualTo "" && {(player call BIS_fnc_taskCurrent) == d_cur_sm_task_id}};
+	[true, _tname, [_tdesc, format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name], format [localize "STR_DOM_MISSIONSTRING_203", d_cur_tgt_name]], d_cur_tgt_pos, !_hasSmAssigned, 2, true, "Attack", false] call d_fnc_taskcreate;
 	d_current_task = _tname;
 	d_current_seize = d_cur_tgt_name;
 };

@@ -16,6 +16,8 @@ if (_center isEqualTo []) exitWith {
 private _blackl = [];
 private _ret_val = [];
 private _timeend = time + 10;
+private _canSleep = canSuspend;
+private _iter = 0;
 while {count _ret_val < 60} do {
 	private _npos = [_center, -1, _radius, _mindist, _water, _maxgradient, [0, 1] select _waterin25, _blackl, [], _checkroad] call d_fnc_findSafePos;
 	if (_npos isNotEqualTo [] && {!isOnRoad _npos}) then {
@@ -23,14 +25,9 @@ while {count _ret_val < 60} do {
 		if (_blacklist) then {
 			_blackl pushBack [_npos, _mindist, _mindist, 0, false];
 		};
-//#ifdef __DEBUG__
-//		if (isNil "d_mmmcoui") then {
-//			d_mmmcoui = 0;
-//		};
-//		d_mmmcoui = d_mmmcoui + 1;
-//		[format ["d_grpcba_%1", d_mmmcoui], _npos, "ICON", "ColorBlack", [0.5, 0.5], str (d_mmmcoui), 0, "mil_dot"] call d_fnc_CreateMarkerLocal;
-//#endif
 	};
+	_iter = _iter + 1;
+	if (_canSleep && {_iter % 8 == 0}) then { sleep 0.01; };
 	if (time > _timeend) exitWith {};
 };
 //__TRACE_1("","_blackl")

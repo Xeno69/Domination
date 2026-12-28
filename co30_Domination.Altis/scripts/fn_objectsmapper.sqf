@@ -82,61 +82,38 @@ private _newObjs = [];
 
 _pos params ["_posX", "_posY"];
 
-//Function to multiply a [2, 2] matrix by a [2, 1] matrix
-private _multiplyMatrixFunc = {
-	params ["_array1", "_array2"];
-	private _result = [
-		(((_array1 # 0) # 0) * (_array2 # 0)) + (((_array1 # 0) # 1) * (_array2 # 1)),
-		(((_array1 # 1) # 0) * (_array2 # 0)) + (((_array1 # 1) # 1) * (_array2 # 1))
-	];
-
-	_result
+// Precompute rotation matrix and type filter once outside the object loop
+private _cosAzi = cos _azi;
+private _sinAzi = sin _azi;
+private _checkfunc = if (!d_iscup_island) then {
+	{ _this isKindOf "StaticWeapon" || {_this isKindOf "BagBunker_base_F"} }
+} else {
+	{ _this isKindOf "StaticWeapon" || {_this isKindOf "BagBunker_base_F" || {_this isKindOf "Tank_F" || {_this isKindOf "Car_F" || {_this == "Land_tent_east"}}}} }
 };
 
 {
 	//Check randomizer for each object
-	if (random 1 > _rdm) then  {
+	if (_rdm == 0 || {random 1 > _rdm}) then  {
 		private ["_fuel", "_damage", "_orientation", "_varName", "_init", "_simulation", "_ASL"];
 		_x params ["_type", "_relPos", "_azimuth"];
 		
 		//Optionally map certain features for backwards compatibility
-		if (count _x > 3) then {_fuel = _x # 3};
-		if (count _x > 4) then {_damage = _x # 4};
-		if (count _x > 5) then {_orientation = _x # 5};
-		if (count _x > 6) then {_varName = _x # 6};
-		if (count _x > 7) then {_init = _x # 7};
-		if (count _x > 8) then {_simulation = _x # 8};
-		if (count _x > 9) then {_ASL = _x # 9};
+		private _cnt = count _x;
+		if (_cnt > 3) then {_fuel = _x # 3};
+		if (_cnt > 4) then {_damage = _x # 4};
+		if (_cnt > 5) then {_orientation = _x # 5};
+		if (_cnt > 6) then {_varName = _x # 6};
+		if (_cnt > 7) then {_init = _x # 7};
+		if (_cnt > 8) then {_simulation = _x # 8};
+		if (_cnt > 9) then {_ASL = _x # 9};
 		if (isNil "_ASL") then {_ASL = false;};
 	
-		//Rotate the relative position using a rotation matrix
-		private _rotMatrix = [
-			[cos _azi, sin _azi],
-			[-(sin _azi), cos _azi]
-		];
-		private _newRelPos = [_rotMatrix, _relPos] call _multiplyMatrixFunc;
+		//Rotate the relative position using precomputed cos/sin
+		_relPos params ["_rx", "_ry", ["_z", 0]];
+		private _newPos = [_posX + (_cosAzi * _rx + _sinAzi * _ry), _posY + (-_sinAzi * _rx + _cosAzi * _ry), _z];
 	
-		//Backwards compatability causes for height to be optional
-		private ["_z"];
-		if (count _relPos > 2) then {_z = _relPos # 2} else {_z = 0};
-		
-		__TRACE_1("","_z")
-	
-		private _newPos = [_posX + (_newRelPos # 0), _posY + (_newRelPos # 1), _z];
-	
-		//Create the object and make sure it's in the correct location
-		//_newObj = _type createVehicle _newPos;
-		//_newObj = createSimpleObject [_type, AGLToASL _newPos];
-		
-		private _checkfunc = {
-			if (!d_iscup_island) then {
-				(_this isKindOf "StaticWeapon" || {_this isKindOf "BagBunker_base_F"})
-			} else {
-				(_this isKindOf "StaticWeapon" || {_this isKindOf "BagBunker_base_F" || {_this isKindOf "Tank_F" || {_this isKindOf "Car_F" || {_this == "Land_tent_east"}}}})
-			}
-		};
-		
 		private _dosurface = true;
+		private _isSimple = false;
 		private "_newObj";
 		if (_type call _checkfunc) then {
 			_newObj = createVehicle [_type, _newPos, [], 0, "CAN_COLLIDE"];
@@ -160,30 +137,28 @@ private _multiplyMatrixFunc = {
 					clearBackpackCargoGlobal _newObj;
 				} else {
 					if (d_with_dynsim == 0) then {
-						[_newObj, 10] spawn d_fnc_enabledynsim;
+						[_newObj, 4] spawn d_fnc_enabledynsim;
 					};
 				};
 			} else {
 				if (d_with_dynsim == 0) then {
-					[_newObj, 10] spawn d_fnc_enabledynsim;
+					[_newObj, 4] spawn d_fnc_enabledynsim;
 				};
 			};
 		} else {
+			_isSimple = true;
 			if (_type isKindOf "Car") then {
 				_newPos = _newPos vectorAdd [0, 0, 0.1];
 			};
-			__TRACE_2("","_newPos","AGLToASL _newPos")
 			_newObj = [_type, _newPos, 0, true, false, _loc] call d_fnc_createSimpleObject;
 			_newObj setDir (_azi + _azimuth);
 			_newPos = getPosWorld _newObj;
-			__TRACE_1("before","_newPos")
 			if (d_iscup_island) then {
 				_newPos = _newPos vectorAdd [0, 0, (boundingCenter _newObj) # 2];
 				if (_type == "Land_ConcreteWall_01_l_8m_F") then {
 					_newPos = _newPos vectorAdd [0, 0, -0.3];
 				};
 			};
-			__TRACE_1("after","_newPos")
 			_newObj setPosWorld _newPos;
 			if (toLowerANSI _type in d_struct_patches_ar) then {
 				_dosurface = false;
@@ -191,31 +166,26 @@ private _multiplyMatrixFunc = {
 		};
 		if (_dosurface) then {
 			_newObj setVectorUp (surfaceNormal (getPos _newObj));
-			__TRACE_3("setVectorUp surfaceNormal","_type","_newObj","surfaceNormal _newPos")
 		} else {
-			__TRACE_2("setVectorUp 001","_type","_newObj")
 			_newObj setVectorUp [0, 0, 1];
 		};
 		
-		//if (!_ASL) then {_newObj setPos _newPos;} else {_newObj setPosASL _newPos; _newObj setVariable ["BIS_DynO_ASL", true];};
-		
-		//If fuel and damage were grabbed, map them
-		if (!isNil "_fuel") then {_newObj setFuel _fuel};
-		if (!isNil "_damage") then {_newObj setDamage _damage;};
-		if (!isNil "_orientation") then  {
-			if ((count _orientation) > 0) then {
-				__TRACE_2("do orientation","_type","_newObj")
-				([_newObj] + _orientation) call BIS_fnc_setPitchBank;
-			};
+		// Skip simulation/fuel/damage/init calls on simple objects or empty strings
+		if (!_isSimple) then {
+			if (!isNil "_fuel" && {_fuel != 1}) then {_newObj setFuel _fuel};
+			if (!isNil "_damage" && {_damage != 0}) then {_newObj setDamage _damage;};
+			if (!isNil "_simulation") then {_newObj enableSimulation _simulation; _newObj setVariable ["BIS_DynO_simulation", _simulation];};
 		};
-		if (!isNil "_varName") then  {
-			if (_varName isNotEqualTo "") then  {
-				_newObj setVehicleVarName _varName;
-				call (compile (_varName + " = _newObj;"));
-			};
+		if (!isNil "_orientation" && {_orientation isNotEqualTo []}) then {
+			([_newObj] + _orientation) call BIS_fnc_setPitchBank;
 		};
-		if (!isNil "_init") then {_newObj call (compile ("this = _this; " + _init));}; //TODO: remove defining this hotfix?
-		if (!isNil "_simulation") then {_newObj enableSimulation _simulation; _newObj setVariable ["BIS_DynO_simulation", _simulation];};
+		if (!isNil "_varName" && {_varName isNotEqualTo ""}) then {
+			_newObj setVehicleVarName _varName;
+			call (compile (_varName + " = _newObj;"));
+		};
+		if (!isNil "_init" && {_init isNotEqualTo ""}) then {
+			_newObj call (compile ("this = _this; " + _init));
+		};
 	
 		_newObjs pushBack _newObj;
 	};
