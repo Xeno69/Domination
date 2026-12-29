@@ -29,13 +29,10 @@ if (d_with_ranked || {d_database_found}) then {
 };
 
 if (_do_hint) then {
-	playSound "d_IncomingChallenge2";
-	hint composeText[
-		parseText ("<t color='#f000ffff' size='1'>" + (localize "STR_DOM_MISSIONSTRING_710") + "</t>"),
-		lineBreak,
-		lineBreak,
-		d_cur_sm_txt
-	];
+	if (alive player && {!(player getVariable ["xr_pluncon", false]) && {!(player getVariable ["ace_isunconscious", false]) && {isNull (uiNamespace getVariable ["xr_SpectDlg", displayNull])}}}) then {
+		playSound "d_IncomingChallenge2";
+		[localize "STR_DOM_MISSIONSTRING_710", d_cur_sm_txt, "info", 10, "", "sm_new"] call d_fnc_notify;
+	};
 };
 
 d_cur_sm_task_id = format ["d_sm_task_%1", d_cur_sm_idx];

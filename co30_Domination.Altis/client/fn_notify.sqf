@@ -57,6 +57,16 @@ private _fnc_removeItem = {
 	};
 };
 
+// Mode: ["DISMISS_ALL"]
+if ((_this # 0) isEqualTo "DISMISS_ALL") exitWith {
+	private _items = uiNamespace getVariable ["d_notify_items", []];
+	{
+		if (!(_x # 6)) then {
+			[_x] call _fnc_removeItem;
+		};
+	} forEach (+_items);
+};
+
 // Mode: ["DISMISS", _tag]
 if ((_this # 0) isEqualTo "DISMISS") exitWith {
 	private _tag = param [1, "", [""]];
@@ -86,6 +96,9 @@ params [
 
 if (_title isEqualTo "" && {_body isEqualTo ""}) exitWith {};
 
+// Never show notifications while player is dead, unconscious, or in the Revive/Spectate dialog
+if (!alive player || {player getVariable ["xr_pluncon", false] || {player getVariable ["ace_isunconscious", false] || {!isNull (uiNamespace getVariable ["xr_SpectDlg", displayNull])}}}) exitWith {};
+
 // Ensure d_notify_hud display exists
 private _disp = uiNamespace getVariable ["d_notify_hud", displayNull];
 if (isNull _disp) then {
@@ -97,14 +110,41 @@ if (isNull _disp) exitWith {};
 
 private _items = uiNamespace getVariable ["d_notify_items", []];
 
-// Dismiss any existing card with the same tag
+// Dismiss or update in-place any existing card with the same tag
+private _updatedInPlace = false;
 if (_tag isNotEqualTo "") then {
 	{
 		if (!(_x # 6) && {(_x # 1) == _tag}) then {
-			[_x] call _fnc_removeItem;
+			if ((count _x >= 11) && {(_x # 7) == _title && {(_x # 8) == _style && {!isNull (_x # 9)}}}) then {
+				private _bodyCtrl = _x # 9;
+				private _bodyRelY = _x # 10;
+				_bodyCtrl ctrlSetStructuredText parseText format [
+					"<t font='PuristaMedium' size='0.72' color='#e6eff8' shadow='1'>%1</t>",
+					_body
+				];
+				private _textH = ((ctrlTextHeight _bodyCtrl) max 0.026) min 0.22;
+				_bodyCtrl ctrlSetPositionH (_textH + 0.006);
+				_bodyCtrl ctrlCommit 0;
+				private _newH = (_bodyRelY + _textH + 0.012) max 0.068;
+				if (abs (_newH - (_x # 3)) > 0.003) then {
+					private _ctrls = _x # 2;
+					((_ctrls # 0) # 0) ctrlSetPositionH _newH;
+					((_ctrls # 0) # 0) ctrlCommit 0;
+					((_ctrls # 2) # 0) ctrlSetPositionH _newH;
+					((_ctrls # 2) # 0) ctrlCommit 0;
+					_x set [3, _newH];
+					[0.15] call _fnc_reflow;
+				};
+				_x set [4, time + (_duration max 2)];
+				_x set [5, _aliveCond];
+				_updatedInPlace = true;
+			} else {
+				[_x] call _fnc_removeItem;
+			};
 		};
 	} forEach (+_items);
 };
+if (_updatedInPlace) exitWith {};
 
 // Cap visible stack at 4 cards (fade out oldest first)
 private _activeCount = {_x # 6 isEqualTo false} count _items;
@@ -199,9 +239,11 @@ if (_hasHeader) then {
 };
 
 private _cardH = _bodyRelY + 0.010;
+private _bodyCtrlRef = controlNull;
 
 if (_body isNotEqualTo "") then {
 	private _bodyCtrl = _disp ctrlCreate ["RscStructuredText", -1];
+	_bodyCtrlRef = _bodyCtrl;
 	_bodyCtrl ctrlSetFade 1;
 	_bodyCtrl ctrlSetBackgroundColor [0, 0, 0, 0];
 	_bodyCtrl ctrlSetPosition [_cardX + _padX, _topY + _bodyRelY, _innerW, 0.28];
@@ -231,7 +273,7 @@ _frame ctrlSetPositionH _cardH;
 private _id = (uiNamespace getVariable ["d_notify_id", 0]) + 1;
 uiNamespace setVariable ["d_notify_id", _id];
 
-_items pushBack [_id, _tag, _ctrls, _cardH, time + (_duration max 2), _aliveCond, false];
+_items pushBack [_id, _tag, _ctrls, _cardH, time + (_duration max 2), _aliveCond, false, _title, _style, _bodyCtrlRef, _bodyRelY];
 uiNamespace setVariable ["d_notify_items", _items];
 
 // Start lightweight manager loop if not already running (exits automatically when queue is empty)
@@ -249,10 +291,11 @@ if (isNull _loop || {scriptDone _loop}) then {
 				uiNamespace setVariable ["d_notify_items", []];
 			};
 
+			private _isBlocked = !alive player || {player getVariable ["xr_pluncon", false] || {player getVariable ["ace_isunconscious", false] || {!isNull (uiNamespace getVariable ["xr_SpectDlg", displayNull])}}};
 			private _changed = false;
 			{
 				_x params ["", "", "", "", "_expTime", "_cond", "_fading"];
-				if (!_fading && {time >= _expTime || {!(call _cond)}}) then {
+				if (!_fading && {_isBlocked || {time >= _expTime || {!(call _cond)}}}) then {
 					[_x] call _fnc_removeItem;
 					_changed = true;
 				};

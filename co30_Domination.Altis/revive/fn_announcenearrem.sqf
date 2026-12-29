@@ -15,8 +15,15 @@ if (_idx != -1) then {
 			_hintar pushBack (_x # 1);
 		} forEach xr_announce_ar;
 
-		hintSilent parseText ("<t color='#FFFFFF' size='1'>" + (_hintar joinString "<br/>"));
+		[
+			"REVIVE",
+			_hintar joinString "<br/>",
+			"alert",
+			15,
+			"\a3\ui_f\data\igui\cfg\actions\heal_ca.paa",
+			"xr_revive_near"
+		] call d_fnc_notify;
 	} else {
-		hintSilent "";
+		["DISMISS", "xr_revive_near"] call d_fnc_notify;
 	};
 };

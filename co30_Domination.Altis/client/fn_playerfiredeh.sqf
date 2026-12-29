@@ -76,7 +76,7 @@ if (!_do_exit && {(_this # 4) isKindOf "Chemlight_base"}) exitWith {
 									player setVariable ["d_pfbk_announced", true];
 								};
 							} else {
-								hint (localize "STR_DOM_MISSIONSTRING_537");
+								["WARNING", localize "STR_DOM_MISSIONSTRING_537", "alert", 7, "", "base_fire"] call d_fnc_notify;
 							};
 						} else {
 							if (_this >= d_player_kick_shootingbase) then {
@@ -112,7 +112,7 @@ if (d_launcher_cooldown > 0 && {isNull (_this # 7) && {(_this # 1) isKindOf ["La
 					player setUnitLoadout _ul;
 					__TRACE("Magazine added")
 					private _str = format [localize "STR_DOM_MISSIONSTRING_1969", [_this # 1, "CfgWeapons"] call d_fnc_getdisplayname, round (_w - time)];
-					hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t>", _str];
+					["COOLDOWN", _str, "warn", 6, "", "launcher_cd"] call d_fnc_notify;
 					systemChat _str;
 				};
 			} else {
@@ -137,7 +137,7 @@ if (d_launcher_cooldown > 0 && {isNull (_this # 7) && {(_this # 1) isKindOf ["La
 				player setUnitLoadout _ul;
 				__TRACE("Magazine added")
 				private _str = format [localize "STR_DOM_MISSIONSTRING_1969a", [_this # 1, "CfgWeapons"] call d_fnc_getdisplayname, round (_w - time)];
-				hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t>", _str];
+				["COOLDOWN", _str, "warn", 6, "", "launcher_cd"] call d_fnc_notify;
 				systemChat _str;
 			};
 		} else {

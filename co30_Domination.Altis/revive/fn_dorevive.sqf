@@ -10,10 +10,10 @@ if (alive player && {alive (player getVariable "xr_cursorTarget")}) then {
 		if (xr_help_bonus > 0) then {
 			if (xr_max_lives != -1) then {
 				if (d_with_ranked) then {
-					hintSilent format [localize "STR_DOM_MISSIONSTRING_916", xr_help_bonus, d_ranked_a # 21];
+					["REVIVE", format [localize "STR_DOM_MISSIONSTRING_916", xr_help_bonus, d_ranked_a # 21], "success", 7, "\a3\ui_f\data\igui\cfg\actions\heal_ca.paa", "xr_revive_done"] call d_fnc_notify;
 					[player, 7] remoteExecCall ["d_fnc_addscore", 2];
 				} else {
-					hintSilent format [localize "STR_DOM_MISSIONSTRING_915", xr_help_bonus];
+					["REVIVE", format [localize "STR_DOM_MISSIONSTRING_915", xr_help_bonus], "success", 7, "\a3\ui_f\data\igui\cfg\actions\heal_ca.paa", "xr_revive_done"] call d_fnc_notify;
 					if (d_database_found) then {
 						[player, 7] remoteExecCall ["d_fnc_addscore", 2];
 					 };

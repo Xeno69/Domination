@@ -7,12 +7,6 @@ if (!hasInterface) exitWith {};
 if (d_force_isstreamfriendlyui == 1 || {isStreamFriendlyUIEnabled}) exitWith {};
 
 if (_this # 0 == 0) exitWith {
-	hint composeText[
-		parseText format ["<t color='#f0ff0000' size='2'>%1</t>", localize "STR_DOM_MISSIONSTRING_676"], lineBreak,
-		parseText format ["<t size='1'>%1</t>", localize "STR_DOM_MISSIONSTRING_677"]
-	];
+	[localize "STR_DOM_MISSIONSTRING_676", localize "STR_DOM_MISSIONSTRING_677", "alert", 10, "", "base_enemy"] call d_fnc_notify;
 };
-hint composeText[
-	parseText format ["<t color='#f00000ff' size='2'>%1</t>", localize "STR_DOM_MISSIONSTRING_678"], lineBreak,		
-	parseText format ["<t size='1'>%1</t>", localize "STR_DOM_MISSIONSTRING_679"]
-];
+[localize "STR_DOM_MISSIONSTRING_678", localize "STR_DOM_MISSIONSTRING_679", "success", 10, "", "base_enemy"] call d_fnc_notify;

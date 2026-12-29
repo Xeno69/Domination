@@ -12,7 +12,7 @@ private _out = false;
 if (d_ai_alone_in_vehicle == 1) then {
 	if (_pos == "driver" && {!(_vec isKindOf "ParachuteBase") && {!(_vec isKindOf "StaticWeapon") && {(crew _vec) findIf {isPlayer _x} == -1}}}) then {
 		_unit action ["getOut", _vec];
-		hintSilent (localize "STR_DOM_MISSIONSTRING_1852");
+		["INFO", localize "STR_DOM_MISSIONSTRING_1852", "warn", 6, "", "ai_veh"] call d_fnc_notify;
 		_out = true;
 	};
 };

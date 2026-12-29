@@ -10,7 +10,7 @@ if (alive player && {!(player getVariable ["d_has_sfunc_aid", false]) && {(playe
 	__TRACE("has sfunc")
 
 	if (!d_eng_can_repfuel && {!(player distance2D D_TR7 < 21 || {player distance2D D_TR8 < 21})}) exitWith {
-		hintSilent (localize "STR_DOM_MISSIONSTRING_324");
+		["ENGINEER", localize "STR_DOM_MISSIONSTRING_324", "warn", 6, "", "eng_repair"] call d_fnc_notify;
 	};
 	__TRACE_1("1","d_last_base_repair")
 	private _exitit = false;
@@ -57,12 +57,12 @@ if (alive player && {!(player getVariable ["d_has_sfunc_aid", false]) && {(playe
 		/* 4 condition to show */			"isNull objectParent player && {alive _this}",
 		/* 5 condition for action */		"isNull objectParent player && {alive _this}",
 		/* 6 code executed on start */		{
-			hintSilent format [localize "STR_DOM_MISSIONSTRING_327", fuel d_orig_sfunc_obj, damage d_orig_sfunc_obj];
+			["ENGINEER", format ["%1<br/>Fuel: %2%%  |  Damage: %3%%", [d_orig_sfunc_obj] call d_fnc_GetDisplayName, round ((fuel d_orig_sfunc_obj) * 100), round ((damage d_orig_sfunc_obj) * 100)], "info", 5, "", "eng_repair"] call d_fnc_notify;
 			systemChat format [localize "STR_DOM_MISSIONSTRING_328", [d_orig_sfunc_obj] call d_fnc_GetDisplayName];
 		},
 		/* 7 code executed per tick */	{
 			__TRACE_1("tick","_this select 4")
-			hintSilent format [localize "STR_DOM_MISSIONSTRING_327", fuel d_orig_sfunc_obj, damage d_orig_sfunc_obj];
+			["ENGINEER", format ["%1<br/>Fuel: %2%%  |  Damage: %3%%", [d_orig_sfunc_obj] call d_fnc_GetDisplayName, round ((fuel d_orig_sfunc_obj) * 100), round ((damage d_orig_sfunc_obj) * 100)], "info", 5, "", "eng_repair"] call d_fnc_notify;
 			private _damage = damage d_orig_sfunc_obj;
 			if (_damage > 0) then {
 				_damage = _damage - d_et_dam_sub;
@@ -77,7 +77,7 @@ if (alive player && {!(player getVariable ["d_has_sfunc_aid", false]) && {(playe
 		/* 8 code executed on completion */	{
 			d_orig_sfunc_obj setDamage 0;
 			[d_orig_sfunc_obj, 1] remoteExecCall ["setFuel", d_orig_sfunc_obj];
-			hintSilent format [localize "STR_DOM_MISSIONSTRING_327", fuel d_orig_sfunc_obj, damage d_orig_sfunc_obj];
+			["ENGINEER", format ["%1<br/>Fuel: 100%%  |  Damage: 0%%", [d_orig_sfunc_obj] call d_fnc_GetDisplayName], "success", 6, "", "eng_repair"] call d_fnc_notify;
 			systemChat format [localize "STR_DOM_MISSIONSTRING_334", [d_orig_sfunc_obj] call d_fnc_GetDisplayName];
 			if (d_with_ranked || {d_database_found}) then {
 				private _extra = call {

@@ -70,26 +70,19 @@ if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 #ifdef __TT__
 		if (_d_sm_winner == 1 && {d_player_side == opfor} || {_d_sm_winner == 2 && {d_player_side == blufor} || {_d_sm_winner == 123}}) then {
 #endif
-		hint composeText[
-			parseText("<t color='#00ff00' size='1.5'>" + localize "STR_DOM_MISSIONSTRING_1708" + "</t>"), lineBreak,lineBreak,
-			parseText("<t color='#00ff00' size='1.3'>" + localize "STR_DOM_MISSIONSTRING_572" + "</t>"), lineBreak,lineBreak,
-			parseText("<t color='#ffffffff' size='1.1'>" + d_current_mission_resolved_text + "</t>"), lineBreak, lineBreak,
-			parseText("<t color='#ffffffff' size='1.1'>" + _bonus_string + "</t>")
-		];
+		private _smBody = format ["<t color='#5ce68a'>%1</t><br/>%2", localize "STR_DOM_MISSIONSTRING_572", d_current_mission_resolved_text];
+		if (_bonus_string isNotEqualTo "") then {
+			_smBody = _smBody + "<br/><t color='#72d8ff'>" + _bonus_string + "</t>";
+		};
+		[localize "STR_DOM_MISSIONSTRING_1708", _smBody, "success", 10, "", "sm_end"] call d_fnc_notify;
 #ifdef __TT__
 		} else {
-			hint composeText[
-				parseText("<t color='#ffffffff' size='1.5'>" + localize "STR_DOM_MISSIONSTRING_725" + "</t>"), lineBreak,lineBreak,
-				localize "STR_DOM_MISSIONSTRING_1710"
-			];
+			[localize "STR_DOM_MISSIONSTRING_725", localize "STR_DOM_MISSIONSTRING_1710", "warn", 10, "", "sm_end"] call d_fnc_notify;
 		};
 #endif
 	} else {
-		hint composeText[
-			parseText("<t color='#00ff00' size='1.5'>" + localize "STR_DOM_MISSIONSTRING_1708" + "</t>"), lineBreak,lineBreak,
-			parseText("<t color='#00ff00' size='1.3'>" + localize "STR_DOM_MISSIONSTRING_572" + "</t>"), lineBreak,lineBreak,
-			parseText("<t color='#ffffffff' size='1.1'>" + d_current_mission_resolved_text + "</t>")
-		];
+		private _smBody = format ["<t color='#5ce68a'>%1</t><br/>%2", localize "STR_DOM_MISSIONSTRING_572", d_current_mission_resolved_text];
+		[localize "STR_DOM_MISSIONSTRING_1708", _smBody, "success", 10, "", "sm_end"] call d_fnc_notify;
 	};
 } else {
 	private _s = switch (_d_sm_winner) do {
@@ -112,10 +105,7 @@ if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 		default {""};
 	};
 	if (_s isNotEqualTo "") then {
-		hint composeText[
-			parseText("<t color='#ffffffff' size='1.5'>" + (localize "STR_DOM_MISSIONSTRING_725") + "</t>"), lineBreak,lineBreak,
-			_s
-		];
+		[localize "STR_DOM_MISSIONSTRING_725", _s, "warn", 10, "", "sm_end"] call d_fnc_notify;
 	};
 };
 

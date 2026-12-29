@@ -10,7 +10,7 @@ __TRACE_1("","_this")
 private _box = _this # 1;
 
 if (!isNil {_box getVariable "d_islocked"} && {_box getVariable "d_islocked" != player}) exitWith {
-	hintSilent (localize "STR_DOM_MISSIONSTRING_1945");
+	["INFO", localize "STR_DOM_MISSIONSTRING_1945", "warn", 5, "", "inv_lock"] call d_fnc_notify;
 	true
 };
 
@@ -75,7 +75,7 @@ if (_box getVariable ["d_player_ammobox", false]) then {
 			_ctrl ctrlSetText (localize "STR_DOM_MISSIONSTRING_1940");
 
 			_ctrl ctrlAddEventHandler ["ButtonClick", {
-				hintSilent parseText format ["<t color='#00ff00' size='1.5' align='center'>%1</t>", localize "STR_DOM_MISSIONSTRING_1941"];
+				["REPACK", localize "STR_DOM_MISSIONSTRING_1941", "info", 6, "", "repack_mags"] call d_fnc_notify;
 				(findDisplay 602) closeDisplay 1;
 				0 spawn d_fnc_repack_mags;
 			}];

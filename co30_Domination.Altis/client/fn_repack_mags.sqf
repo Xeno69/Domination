@@ -181,7 +181,7 @@ if (!isNil "d_repack_gard") then {
 d_inventory_blocked = false;
 if (!alive player || {player getVariable "xr_pluncon"}) exitWith {};
 
-hintSilent parseText format ["<t color='#00ff00' size='1.5' align='center'>%1</t>", localize "STR_DOM_MISSIONSTRING_1942"];
+["REPACK", localize "STR_DOM_MISSIONSTRING_1942", "success", 5, "", "repack_mags"] call d_fnc_notify;
 
 #ifdef __DEBUG__
 {

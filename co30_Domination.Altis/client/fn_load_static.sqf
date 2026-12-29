@@ -7,7 +7,7 @@ if (!hasInterface) exitWith {};
 params ["_vec"];
 
 if (d_no_ai && {!(player getUnitTrait "engineer")}) exitWith {
-	hintSilent (localize "STR_DOM_MISSIONSTRING_68");
+	["ENGINEER", localize "STR_DOM_MISSIONSTRING_68", "warn", 6, "", "static_load"] call d_fnc_notify;
 };
 
 private _tr_cargo_ar = _vec getVariable ["d_CARGO_AR", []];
@@ -17,11 +17,11 @@ if (count _tr_cargo_ar >= d_max_truck_cargo) exitWith {
 };
 
 private _cargo = nearestObject [_vec, "StaticWeapon"];
-if (isNull _cargo) exitWith {hintSilent (localize "STR_DOM_MISSIONSTRING_70")};
-if (!alive _cargo) exitWith {hintSilent (localize "STR_DOM_MISSIONSTRING_71")};
+if (isNull _cargo) exitWith {["ENGINEER", localize "STR_DOM_MISSIONSTRING_70", "warn", 6, "", "static_load"] call d_fnc_notify};
+if (!alive _cargo) exitWith {["ENGINEER", localize "STR_DOM_MISSIONSTRING_71", "warn", 6, "", "static_load"] call d_fnc_notify};
 
 private _type_name = [_cargo] call d_fnc_GetDisplayName;
-if (_cargo distance2D _vec > 10) exitwith {hintSilent format [localize "STR_DOM_MISSIONSTRING_72", _type_name]};
+if (_cargo distance2D _vec > 10) exitwith {["ENGINEER", format [localize "STR_DOM_MISSIONSTRING_72", _type_name], "warn", 6, "", "static_load"] call d_fnc_notify};
 if (!d_player_canu) exitWith {};
 
 if (player getVariable ["d_currently_loading", false]) exitWith {systemChat (localize "STR_DOM_MISSIONSTRING_73")};
@@ -36,12 +36,12 @@ if (count _tr_cargo_ar >= d_max_truck_cargo) then {
 };
 private _alive = true;
 for "_i" from 10 to 1 step -1 do {
-	hintSilent format [localize "STR_DOM_MISSIONSTRING_74", _type_name, _i];
+	["ENGINEER", format [localize "STR_DOM_MISSIONSTRING_74", _type_name, _i], "info", 3, "", "static_load"] call d_fnc_notify;
 	if (!d_player_canu || {!alive _vec}) exitWith {_alive = false};
 	sleep 1;
 };
 if (_alive) then {
 	deleteVehicle _cargo;
-	hintSilent format [localize "STR_DOM_MISSIONSTRING_75", _type_name];
+	["ENGINEER", format [localize "STR_DOM_MISSIONSTRING_75", _type_name], "success", 6, "", "static_load"] call d_fnc_notify;
 };
 player setVariable ["d_currently_loading", false];

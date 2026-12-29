@@ -174,6 +174,9 @@ if (!xr_pl_no_lifes) then {
 	"d_nomorelifes" cutText [format ["<t color='#ff0000' size='5'>%1<br/>%2<br/>%3</t>", localize "STR_DOM_MISSIONSTRING_2039", localize "STR_DOM_MISSIONSTRING_2040", localize "STR_DOM_MISSIONSTRING_2041"], "PLAIN", -1, true, true];
 };
 
+hintSilent "";
+["DISMISS_ALL"] call d_fnc_notify;
+
 xr_meh_draw3d = addMissionEventhandler ["Draw3D", {call xr_fnc_spectdraw3d}];
 
 d_cam_rose_target_obj = xr_spectcam;

@@ -30,7 +30,10 @@ if (!_exit_it && {_position == "driver"}) then {
 		[1, format [localize "STR_DOM_MISSIONSTRING_179a", rank player, d_wreck_lift_rank call d_fnc_GetRankString]] call d_fnc_sideorsyschat;
 		_exit_it = true;
 	};
-	hintSilent composeText [parseText("<t color='#f0a7ff31' size='1.5'>" + (localize "STR_DOM_MISSIONSTRING_659") + "</t>"), lineBreak, lineBreak, localize "STR_DOM_MISSIONSTRING_1744"];
+	private _rawPic = getText (configOf _vec >> "picture");
+	private _cfgIcon = getText (configFile >> "CfgVehicleIcons" >> _rawPic);
+	private _wPic = [_rawPic, _cfgIcon] select (_cfgIcon isNotEqualTo "");
+	[localize "STR_DOM_MISSIONSTRING_659", localize "STR_DOM_MISSIONSTRING_1744", "mhq", 9, _wPic, "veh_welcome", {!isNull objectParent player && {d_player_canu}}] call d_fnc_notify;
 	[_vec] spawn d_fnc_wreck_transport;
 };
 

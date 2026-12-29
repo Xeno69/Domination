@@ -18,5 +18,5 @@ private _txt = call {
 
 [1, _txt] call d_fnc_sideorsyschat;
 if (_do_hint) then {
-	hintSilent _txt;
+	["SIDE MISSION", _txt, "info", 9, "", "sm_msg"] call d_fnc_notify;
 };

@@ -48,7 +48,7 @@ __TRACE("Before")
 if (_vec isKindOf "Air") then {
 	if (d_pilots_only == 0 && {!(call d_fnc_isPilotCheck) && {_this # 1 == "driver"}}) exitWith {
 		player action ["getOut", _vec];
-		hintSilent localize "STR_DOM_MISSIONSTRING_1417";
+		["INFO", localize "STR_DOM_MISSIONSTRING_1417", "warn", 7, "", "veh_restrict"] call d_fnc_notify;
 		_do_exit = true;
 	};
 	if (d_pylon_lodout == 0 && {!unitIsUAV _vec && {_this # 1 == "driver" && {isClass ((configOf _vec)>>"Components">>"TransportPylonsComponent") && {isNil {_vec getVariable "d_disable_pylonloadout"}}}}}) then {

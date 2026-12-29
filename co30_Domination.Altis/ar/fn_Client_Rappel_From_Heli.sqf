@@ -108,7 +108,7 @@ if (local _player) then {
 		while {alive _player && {!isNil {_player getVariable "AR_Is_Rappelling"}}} do {
 			if (speed _heli > 150) then {
 				if (isPlayer _player) then {
-					hint "Moving too fast! You've lost grip of the rope.";[cite: 7]
+					["RAPPEL", "Moving too fast! You've lost grip of the rope.", "alert", 6, "", "rappel_msg"] call d_fnc_notify;
 				};
 				[_player] call AR_fnc_Rappel_Detach_Action;
 			};

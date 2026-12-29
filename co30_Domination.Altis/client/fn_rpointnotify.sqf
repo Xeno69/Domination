@@ -19,7 +19,7 @@ if (_mode == 1) exitWith {
 	private _msg = format [localize "STR_DOM_MISSIONSTRING_2176", _leaderName];
 	systemChat _msg;
 	if (!isStreamFriendlyUIEnabled) then {
-		hintSilent _msg;
+		[localize "STR_DOM_MISSIONSTRING_2117", _msg, "warn", 8, "", "rally_point"] call d_fnc_notify;
 	};
 };
 
@@ -81,10 +81,6 @@ private _msg = if (_mode == 2) then {
 
 systemChat _msg;
 if (!isStreamFriendlyUIEnabled) then {
-	hintSilent parseText format [
-		"<t color='#ffdd44' size='1.2' align='center'>%1</t><br/><br/><t color='#ffffff' size='1.0' align='center'>%2</t>",
-		localize "STR_DOM_MISSIONSTRING_2117",
-		_msg
-	];
+	[localize "STR_DOM_MISSIONSTRING_2117", _msg, "warn", 9, "", "rally_point"] call d_fnc_notify;
 	playSound "d_Notebook";
 };

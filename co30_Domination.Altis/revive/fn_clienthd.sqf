@@ -28,7 +28,7 @@ if (_unit getVariable "xr_pluncon" || {xr_phd_invulnerable}) exitWith {
 if (d_no_teamkill == 0 && {_dam >= 0.1 && {!isNull _injurer && {_injurer isNotEqualTo _unit && {side (group _injurer) getFriend side (group _unit) >= 0.6 && {isNull objectParent _unit && {isPlayer [_injurer]}}}}}}) exitWith {
 	if (_idx == -1 && {_ammo isNotEqualTo "" && {time > (player getVariable "d_tk_cutofft") && {call d_fnc_checkammo2}}}) then {
 		_unit setVariable ["d_tk_cutofft", time + 3];
-		hint format [localize "STR_DOM_MISSIONSTRING_497", name _injurer];
+		["FRIENDLY FIRE", format [localize "STR_DOM_MISSIONSTRING_497", name _injurer], "alert", 7, "", "tk_warn"] call d_fnc_notify;
 		[_unit, _injurer] remoteExecCall ["d_fnc_TKR", 2];
 	};
 	0

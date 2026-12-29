@@ -50,19 +50,11 @@ if (count d_resolved_targets < d_MainTargets) then {
 #ifndef __TT__
 	if (_extra_bonusn isNotEqualTo "") then {
 		private _bonus_string = format[localize "STR_DOM_MISSIONSTRING_571", [_extra_bonusn, "CfgVehicles"] call d_fnc_GetDisplayName];
-
-		hint composeText[
-			parseText format ["<t color='#00ff00' size='1.5'>%1</t>", _mt_str], lineBreak, lineBreak,
-			localize "STR_DOM_MISSIONSTRING_572", lineBreak,lineBreak,
-			_bonus_string, lineBreak,lineBreak,
-			localize "STR_DOM_MISSIONSTRING_573"
-		];
+		private _body = format ["%1<br/><t color='#72d8ff'>%2</t><br/>%3", localize "STR_DOM_MISSIONSTRING_572", _bonus_string, localize "STR_DOM_MISSIONSTRING_573"];
+		[_mt_str, _body, "success", 10, "", "mt_clear"] call d_fnc_notify;
 	} else {
-		hint composeText[
-			parseText format ["<t color='#00ff00' size='1.5'>%1</t>", _mt_str], lineBreak, lineBreak,
-			localize "STR_DOM_MISSIONSTRING_572", lineBreak,lineBreak,
-			localize "STR_DOM_MISSIONSTRING_573"
-		];
+		private _body = format ["%1<br/>%2", localize "STR_DOM_MISSIONSTRING_572", localize "STR_DOM_MISSIONSTRING_573"];
+		[_mt_str, _body, "success", 10, "", "mt_clear"] call d_fnc_notify;
 	};
 #else
 	private _kill_points_blufor = d_points_array # 2;
@@ -83,24 +75,14 @@ if (count d_resolved_targets < d_MainTargets) then {
 
 		if (d_mt_winner == 1 && {d_player_side == blufor} || {d_mt_winner == 2 && {d_player_side == opfor} || {d_mt_winner == 3}}) then {
 			private _bonus_string = format[localize "STR_DOM_MISSIONSTRING_571", [_vecnn, "CfgVehicles"] call d_fnc_GetDisplayName];
-			hint composeText[
-				parseText("<t color='#00ff00' size='1.5'>" + _mt_str + "</t>"), lineBreak,lineBreak,
-				localize "STR_DOM_MISSIONSTRING_572", lineBreak,lineBreak,
-				_bonus_string, lineBreak,lineBreak,
-				localize "STR_DOM_MISSIONSTRING_573"
-			];
+			private _body = format ["%1<br/><t color='#72d8ff'>%2</t><br/>%3", localize "STR_DOM_MISSIONSTRING_572", _bonus_string, localize "STR_DOM_MISSIONSTRING_573"];
+			[_mt_str, _body, "success", 10, "", "mt_clear"] call d_fnc_notify;
 		} else {
-			hint composeText[
-				parseText("<t color='#00ff00' size='1.5'>" + _mt_str + "</t>"), lineBreak,lineBreak,
-				localize "STR_DOM_MISSIONSTRING_573"
-			];
+			[_mt_str, localize "STR_DOM_MISSIONSTRING_573", "info", 10, "", "mt_clear"] call d_fnc_notify;
 		};
 	} else {
-		hint composeText[
-			parseText("<t color='#00ff00' size='1.5'>" + _mt_str + "</t>"), lineBreak,lineBreak,
-			localize "STR_DOM_MISSIONSTRING_572", lineBreak,lineBreak,
-			localize "STR_DOM_MISSIONSTRING_573"
-		];
+		private _body = format ["%1<br/>%2", localize "STR_DOM_MISSIONSTRING_572", localize "STR_DOM_MISSIONSTRING_573"];
+		[_mt_str, _body, "success", 10, "", "mt_clear"] call d_fnc_notify;
 	};
 	"d_tt_winner" cutText [_winner_string, "PLAIN"];
 #endif
@@ -120,10 +102,7 @@ if (count d_resolved_targets < d_MainTargets) then {
 } else {
 	d_mission_is_now_over = true;
 #ifndef __TT__
-	hint  composeText[
-		parseText("<t color='#f02b11ed' size='1'>" + format [localize "STR_DOM_MISSIONSTRING_570", d_cur_tgt_name] + "</t>"), lineBreak, lineBreak,
-		localize "STR_DOM_MISSIONSTRING_572"
-	];
+	[_mt_str, localize "STR_DOM_MISSIONSTRING_572", "success", 12, "", "mt_clear"] call d_fnc_notify;
 #else
 	private _kill_points_blufor = d_points_array # 2;
 	private _kill_points_opfor = d_points_array # 3;
@@ -133,10 +112,7 @@ if (count d_resolved_targets < d_MainTargets) then {
 		case 3: {format [localize "STR_DOM_MISSIONSTRING_577", _kill_points_opfor, d_tt_points # 1]};
 		default {""};
 	};
-	hint  composeText[
-		parseText("<t color='#f02b11ed' size='1'>" + _mt_str + "</t>"), lineBreak,lineBreak,
-		localize "STR_DOM_MISSIONSTRING_572"
-	];
+	[_mt_str, localize "STR_DOM_MISSIONSTRING_572", "success", 12, "", "mt_clear"] call d_fnc_notify;
 	"d_tt_winner" cutText [_winner_string, "PLAIN"];
 #endif
 };

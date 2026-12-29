@@ -924,46 +924,33 @@ class d_fpsresource {
 };
 
 class d_cam_rose {
-	idd=-1;
-	movingEnable = true;
-	fadein = 0;
-	fadeout = 0;
+	idd = -1;
+	movingEnable = 0;
+	fadein = 0.15;
+	fadeout = 0.2;
 	duration = 1e+011;
-	name="d_cam_rose";
-	onLoad = "uiNamespace setVariable ['d_cam_rose', _this select 0]";
+	name = "d_cam_rose";
+	onLoad = "uiNamespace setVariable ['d_cam_rose', _this select 0];";
+	onUnload = "uiNamespace setVariable ['d_cam_rose', nil];";
 	class controls {
-		class CHAR_N {
-			type = 0;
-			idc = 64432;
-			style = 0;
-			x = "SafeZoneX + SafeZoneW - 0.3";
-			y = "SafeZoneY + SafeZoneH - 0.5";
-			w = 0.2;
-			h = 0.2;
-			font = DEFAULTFONT;
-			sizeEx = 0.032;
-			colorText[] = {1, 1, 1, 1};
-			colorBackground[]={0,0,0,0};
-			text = "N";
+		class ROSE_RING: RscPicture {
+			idc = 64430;
+			style = "48 + 2048";
+			x = "SafeZoneX + SafeZoneW - 0.16";
+			y = "SafeZoneY + SafeZoneH - 0.34";
+			w = 0.12;
+			h = 0.12;
+			colorText[] = {1, 1, 1, 0.32};
+			text = "\A3\ui_f\data\map\markers\military\circle_CA.paa";
+			shadow = 0;
 		};
-		class CHAR_E: CHAR_N {
-			idc = 64433;
-			x = "SafeZoneX + SafeZoneW - 0.1";
-			y = "SafeZoneY + SafeZoneH - 0.3";
-			text = "E";
+		class ROSE_AXIS_N: D_TeamHudLine {
+			idc = 64436;
+			colorText[] = {1, 1, 1, 0.28};
 		};
-		class CHAR_S: CHAR_N {
-			idc = 64434;
-			x = "SafeZoneX + SafeZoneW - 0.3";
-			y = "SafeZoneY + SafeZoneH - 0.1";
-			text = "S";
-		};
-		class CHAR_W: CHAR_N {
-			idc = 64435;
-			x = "SafeZoneX + SafeZoneW - 0.5";
-			y = "SafeZoneY + SafeZoneH - 0.3";
-			text = "W";
-		};
+		class ROSE_AXIS_E: ROSE_AXIS_N { idc = 64437; };
+		class ROSE_AXIS_S: ROSE_AXIS_N { idc = 64438; };
+		class ROSE_AXIS_W: ROSE_AXIS_N { idc = 64439; };
 	};
 };
 
@@ -1265,45 +1252,109 @@ class d_RscBarMHQTake {
 };
 
 class d_mtbestplayers_rsc {
-	idd=-1;
-	movingEnable=0;
+	idd = -1;
+	movingEnable = 0;
 	duration = 10;
-	fadein = 1;
-	fadeout = 1;
-	onLoad = "uiNamespace setVariable ['d_mtbestplayers_rsc', _this select 0];call d_fnc_initmtbestplayersrsc";
-	onUnLoad = "uiNamespace setVariable ['d_mtbestplayers_rsc', nil]";
+	fadein = 0.4;
+	fadeout = 0.6;
+	name = "d_mtbestplayers_rsc";
+	onLoad = "uiNamespace setVariable ['d_mtbestplayers_rsc', _this select 0]; call d_fnc_initmtbestplayersrsc;";
+	onUnLoad = "uiNamespace setVariable ['d_mtbestplayers_rsc', nil];";
 	class controlsBackground {
-		class BackGroundMain: RscText {
-			colorBackground[] = {0, 0, 0, 0.4};
-			x = "safezoneX + 0.04";
-			y = "safeZoneY + (safeZoneH * 0.40)";
-			w = 0.55;
-			h = "0.52 min (safeZoneH * 0.55)";
+		class CardBG: D_RscCardBG {
+			idc = 100;
+			x = "safezoneX + 0.025";
+			y = "safeZoneY + (safeZoneH * 0.34)";
+			w = 0.44;
+			h = "0.48 min (safeZoneH * 0.52)";
+			colorBackground[] = {0.032, 0.045, 0.062, 0.64};
+		};
+		class CardAccent: D_RscAccentBar {
+			idc = 101;
+			x = "safezoneX + 0.025";
+			y = "safeZoneY + (safeZoneH * 0.34)";
+			w = 0.44;
+			h = 0.004;
+			colorBackground[] = {0.98, 0.76, 0.22, 0.90};
+		};
+		class CardFrame: D_RscFrame {
+			idc = 102;
+			x = "safezoneX + 0.025";
+			y = "safeZoneY + (safeZoneH * 0.34)";
+			w = 0.44;
+			h = "0.48 min (safeZoneH * 0.52)";
+			colorText[] = {0.98, 0.76, 0.22, 0.36};
+		};
+		class TrophyIcon: RscPicture {
+			idc = 103;
+			style = "48 + 2048";
+			x = "safezoneX + 0.038";
+			y = "safeZoneY + (safeZoneH * 0.34) + 0.012";
+			w = 0.032;
+			h = 0.028;
+			colorText[] = {1.0, 0.82, 0.30, 0.98};
+			text = "\a3\ui_f\data\gui\cfg\ranks\general_gs.paa";
+			shadow = 1;
 		};
 		class BCaption: RscText {
-			x = "safezoneX + 0.06"; y = "safeZoneY + (safeZoneH * 0.40) + 0.015";
-			w = 0.51; h = 0.04;
-			sizeEx = 0.04;
-			colorBackground[] = {1, 1, 1, 0};
-			colorText[] = {1, 1, 1, 1};
+			idc = 104;
+			x = "safezoneX + 0.076";
+			y = "safeZoneY + (safeZoneH * 0.34) + 0.011";
+			w = 0.255;
+			h = 0.032;
+			font = "PuristaBold";
+			sizeEx = 0.030;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MAIN;
 			style = ST_LEFT;
+			shadow = 1;
 			text = "$STR_DOM_MISSIONSTRING_2108";
+		};
+		class TargetName: RscText {
+			idc = 105;
+			x = "safezoneX + 0.330";
+			y = "safeZoneY + (safeZoneH * 0.34) + 0.012";
+			w = 0.122;
+			h = 0.030;
+			font = "PuristaSemibold";
+			sizeEx = 0.026;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = {0.45, 0.85, 1.0, 0.95};
+			style = ST_RIGHT;
+			shadow = 1;
+			text = "";
+		};
+		class HeaderSep: RscText {
+			idc = 106;
+			x = "safezoneX + 0.038";
+			y = "safeZoneY + (safeZoneH * 0.34) + 0.047";
+			w = 0.414;
+			h = 0.0018;
+			colorBackground[] = {0.98, 0.76, 0.22, 0.34};
+			text = "";
 		};
 	};
 	class controls {
 		class mtbestplayerslb: RscListNBox {
 			idc = 107;
-			x = "safezoneX + 0.05"; y = "safeZoneY + (safeZoneH * 0.40) + 0.065"; w = 0.53; h = "(0.52 min (safeZoneH * 0.55)) - 0.075";
+			x = "safezoneX + 0.035";
+			y = "safeZoneY + (safeZoneH * 0.34) + 0.055";
+			w = 0.420;
+			h = "(0.48 min (safeZoneH * 0.52)) - 0.068";
 			drawSideArrows = 0;
 			columns[] = {};
 			idcRight = -1;
 			idcLeft = -1;
-			sizeEx = 0.035;
-			rowHeight = 0;
-			font = DEFAULTFONT;
+			sizeEx = 0.029;
+			rowHeight = 0.034;
+			font = "PuristaSemibold";
 			shadow = 1;
-			colorText[] = {1, 1, 1, 1};
-			colorBackground[] = {1, 1, 1, 0.5};
+			colorText[] = {0.92, 0.95, 0.98, 1};
+			colorBackground[] = {0, 0, 0, 0};
+			colorSelect[] = {1, 1, 1, 1};
+			colorSelect2[] = {1, 1, 1, 1};
+			colorSelectBackground[] = {0, 0, 0, 0};
+			colorSelectBackground2[] = {0, 0, 0, 0};
 		};
 	};
 };

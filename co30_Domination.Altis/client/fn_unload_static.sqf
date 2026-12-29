@@ -8,7 +8,7 @@ params ["_vec"];
 
 d_cargo_selected_index = -1;
 
-if (d_no_ai && {!(player getUnitTrait "engineer")}) exitWith {hintSilent (localize "STR_DOM_MISSIONSTRING_79")};
+if (d_no_ai && {!(player getUnitTrait "engineer")}) exitWith {["ENGINEER", localize "STR_DOM_MISSIONSTRING_79", "warn", 6, "", "static_load"] call d_fnc_notify};
 
 private _tr_cargo_ar = _vec getVariable ["d_CARGO_AR", []];
 
@@ -24,7 +24,7 @@ if (!d_player_canu) exitWith {if (d_unload_dialog_open) then {closeDialog 0}};
 if (d_cargo_selected_index == -1) exitWith {systemChat (localize "STR_DOM_MISSIONSTRING_82")};
 
 if ((d_cargo_selected_index + 1) > count _tr_cargo_ar) exitWith {
-	hintSilent (localize "STR_DOM_MISSIONSTRING_83");
+	["ENGINEER", localize "STR_DOM_MISSIONSTRING_83", "warn", 6, "", "static_load"] call d_fnc_notify;
 };
 
 private _cargo = _tr_cargo_ar # d_cargo_selected_index;
@@ -106,7 +106,7 @@ _static lock false;
 addToRemainsCollector [_static];
 
 private _str_placed = format [localize "STR_DOM_MISSIONSTRING_89", [_cargo, "CfgVehicles"] call d_fnc_GetDisplayName];
-hintSilent _str_placed;
+["ENGINEER", _str_placed, "success", 6, "", "static_load"] call d_fnc_notify;
 systemChat _str_placed;
 
 if (_tr_cargo_ar isEqualTo []) then {

@@ -159,7 +159,7 @@ if (_num == 23) exitWith {
 };
 
 if (_num == 24) exitWith {
-	hint "All rappel anchors in use. Please try again.";
+	["RAPPEL", "All rappel anchors in use. Please try again.", "warn", 6, "", "rappel_msg"] call d_fnc_notify;
 };
 
 if (_num == 25) exitWith {
