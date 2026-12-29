@@ -1152,7 +1152,7 @@ player setVariable ["xr_isleader", false];
 };
 
 addMissionEventHandler ["MapSingleClick", {
-	if (_this # 2 && {d_player_canu && {player == leader group player}}) then {
+	if (_this # 2 && {visibleMap && {!dialog && {d_player_canu && {player == leader group player}}}}) then {
 		private _mode = 0;
 		private _mar = (group player) getVariable "d_rally_point";
 		if (!isNil "_mar") then {

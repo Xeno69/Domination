@@ -308,6 +308,10 @@ while {!isNull _disp} do {
 			private _dispSub = _osub;
 			if (_ot == "TAKEOFF" && {(_osub find "PRESENT|") == 0}) then {
 				_dispSub = "PRESENT POS";
+			} else {
+				if (_ot == "LANDING" && {(_osub find "BASE LZ|") == 0}) then {
+					_dispSub = "BASE LZ";
+				};
 			};
 			_ordStr = format ["<t color='%1'>%2 %3%4</t>", _colHex, _ot, _dispSub, if (_onote isNotEqualTo "") then {" - " + _onote} else {""}];
 		};

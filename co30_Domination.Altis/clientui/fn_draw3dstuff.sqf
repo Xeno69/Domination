@@ -178,14 +178,12 @@ if (d_showallnearusermarkers) then {
 private _rp_pos = (group player) getVariable "d_rally_point_pos";
 if (!isNil "_rp_pos" && {_streamOk}) then {
 	private _rp_dist = _pos_cam distance2D _rp_pos;
-	if (_rp_dist < 1500) then {
-		private _rp_alpha = linearConversion [650, 1500, _rp_dist, 1.0, 0.70, true];
-		private _rp_ico = linearConversion [40, 1500, _rp_dist, 1.08, 0.82, true];
-		private _rp_txt = linearConversion [40, 1500, _rp_dist, 0.041, 0.034, true];
-		private _rp_agl = [_rp_pos # 0, _rp_pos # 1, 5.5 + (_rp_dist * 0.014)];
-		if (_rp_dist < 750) then {
-			drawLine3D [[_rp_pos # 0, _rp_pos # 1, 0.2], _rp_agl vectorAdd [0, 0, -0.6], [1.0, 0.82, 0.10, _rp_alpha * 0.72], 3];
-		};
+	if (_rp_dist < 200) then {
+		private _rp_alpha = linearConversion [120, 200, _rp_dist, 0.58, 0.0, true];
+		private _rp_ico = linearConversion [20, 200, _rp_dist, 0.95, 0.72, true];
+		private _rp_txt = linearConversion [20, 200, _rp_dist, 0.036, 0.030, true];
+		private _rp_agl = [_rp_pos # 0, _rp_pos # 1, 4.0 + (_rp_dist * 0.012)];
+		drawLine3D [[_rp_pos # 0, _rp_pos # 1, 0.2], _rp_agl vectorAdd [0, 0, -0.6], [1.0, 0.82, 0.10, _rp_alpha * 0.45], 2];
 		drawIcon3D ["\A3\ui_f\data\IGUI\Cfg\SimpleTasks\types\meet_ca.paa", [1.0, 0.82, 0.10, _rp_alpha], _rp_agl, _rp_ico, _rp_ico, 0, format ["%1 (%2m)", localize "STR_DOM_MISSIONSTRING_2117", round _rp_dist], 1, _rp_txt, "RobotoCondensedBold"];
 	};
 };
@@ -255,14 +253,15 @@ if (
 // 9. Parajump Beacon Flag
 #ifndef __TT__
 if (!isNull d_near_player_flag && {_streamOk}) then {
+	private _beamBoost = linearConversion [0, 1, sunOrMoon, 80, 1100, true];
 	drawLaser [
 		d_near_player_flag_pos,
 		[0, 0, 1],
-		[5, 5, 5],
+		[_beamBoost, _beamBoost * 0.84, _beamBoost * 0.24],
 		[],
 		10,
-		10,
-		120,
+		28,
+		220,
 		false
 	];
 	private _fdist = d_near_player_flag_pos2 distance2D player;
@@ -282,7 +281,6 @@ if (!isNull d_near_player_flag && {_streamOk}) then {
 		};
 		_icoSize = linearConversion [20, 500, _fdist, 1.10, 0.85, true];
 		_txtSize = linearConversion [20, 500, _fdist, 0.043, 0.036, true];
-		drawLine3D [d_near_player_flag_pos2 vectorAdd [0, 0, -15], d_near_player_flag_pos2 vectorAdd [0, 0, -0.8], [_col # 0, _col # 1, _col # 2, _alpha * 0.75], 3];
 		drawIcon3D [_ico, _col, d_near_player_flag_pos2, _icoSize, _icoSize, 0, format ["Parajump (%1m)", round _fdist], 1, _txtSize, "RobotoCondensedBold"];
 	};
 };

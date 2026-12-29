@@ -561,38 +561,93 @@ class d_ProgressBar {
 	movingEnable = 0;
 	objects[] = {};
 	duration = 1e+011;
+	fadein = 0.2;
+	fadeout = 0.25;
 	name = "d_ProgressBar";
-	onLoad = "uiNamespace setVariable ['d_ProgressBar', _this select 0]; ((_this select 0) displayCtrl 3800) progressSetPosition 0";
+	onLoad = "uiNamespace setVariable ['d_ProgressBar', _this select 0];";
+	onUnload = "uiNamespace setVariable ['d_ProgressBar', nil]; uiNamespace setVariable ['d_pb_disp', nil]; uiNamespace setVariable ['d_pb_wf', nil];";
 	controlsBackground[] = {};
 	class controls {
-		class ProgressBarBackground: RscText {
-			style = 128;
+		class CardBG: D_RscCardBG {
 			idc = 3600;
-			x = 0.3;
-			y = "((SafeZoneH + SafeZoneY) - (1 + 0.165)) * -1";
-			w = 0.4;
-			h = 0.06;
-			colorBackground[] = {0,0,0,0.5};
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5";
+			y = "SafeZoneY + 0.068";
+			w = 0.46;
+			h = 0.066;
+			colorBackground[] = {0.032, 0.045, 0.062, 0.64};
+		};
+		class CardAccent: D_RscAccentBar {
+			idc = 3601;
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5";
+			y = "SafeZoneY + 0.068";
+			w = 0.46;
+			h = 0.004;
+			colorBackground[] = {0.94, 0.28, 0.22, 0.92};
+		};
+		class CardFrame: D_RscFrame {
+			idc = 3602;
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5";
+			y = "SafeZoneY + 0.068";
+			w = 0.46;
+			h = 0.066;
+			colorText[] = {0.55, 0.68, 0.80, 0.28};
+		};
+		class CampIcon: D_RscPicture {
+			idc = 3604;
+			style = "48 + 2048";
+			text = "\A3\ui_f\data\map\markers\military\flag_CA.paa";
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5 + 0.012";
+			y = "SafeZoneY + 0.077";
+			w = 0.022;
+			h = 0.024;
+			colorText[] = {0.94, 0.28, 0.22, 0.95};
+		};
+		class Progress_Label: RscText {
+			idc = 3900;
+			style = ST_LEFT;
+			font = "PuristaSemibold";
+			text = "$STR_DOM_MISSIONSTRING_1272";
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5 + 0.038";
+			y = "SafeZoneY + 0.075";
+			w = 0.330;
+			h = 0.028;
+			sizeEx = 0.027;
+			shadow = 1;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MAIN;
+		};
+		class Progress_Pct: RscText {
+			idc = 3901;
+			style = ST_RIGHT;
+			font = "PuristaBold";
+			text = "0%";
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5 + 0.370";
+			y = "SafeZoneY + 0.074";
+			w = 0.076;
+			h = 0.028;
+			sizeEx = 0.029;
+			shadow = 1;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __GUI_TXT_RGB;
+		};
+		class ProgressTrack: RscText {
+			idc = 3603;
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5 + 0.014";
+			y = "SafeZoneY + 0.108";
+			w = 0.432;
+			h = 0.014;
+			colorBackground[] = {0.06, 0.09, 0.13, 0.78};
+			text = "";
 		};
 		class ProgressBar: RscText {
 			style = 128;
 			idc = 3800;
-			x = 0.31;
-			y = "((SafeZoneH + SafeZoneY) - (1 + 0.175)) * -1";
+			x = "SafeZoneX + (SafeZoneW - 0.46) * 0.5 + 0.014";
+			y = "SafeZoneY + 0.108";
 			w = 0;
-			h = 0.04;
-			colorBackground[] = {0.543, 0.5742, 0.4102, 0.8};
-		};
-		class Progress_Label: RscText {
-			idc = 3900;
-			style = 2;
-			text = "$STR_DOM_MISSIONSTRING_1272";
-			x = 0.31;
-			w = 0.38;
-			y = "((SafeZoneH + SafeZoneY) - (1 + 0.175)) * -1";
-			sizeEx = 0.035;
-			colorBackground[] = {1,1,1,0};
-			colorText[] = {1, 1, 1, 1};
+			h = 0.014;
+			colorBackground[] = {0.94, 0.28, 0.22, 0.95};
+			text = "";
 		};
 	};
 };

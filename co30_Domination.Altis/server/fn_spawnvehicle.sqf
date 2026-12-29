@@ -76,23 +76,70 @@ if (_sim in ["airplane", "helicopter", "airplanex", "helicopterx", "helicopterrt
 		];
 	};
 } else {
-	private _pos_flat_empty = [];
-	private _pos_flat_empty_attempts = 0;
-	private _tmp_pos = _posv1;
-	while {_pos_flat_empty isEqualTo [] && {_pos_flat_empty_attempts < 99}} do {
-		_pos_flat_empty = [_tmp_pos, [1, -1, 0.1, 1, -1, false, objNull]] call d_fnc_isFlatEmpty;
-		if (_pos_flat_empty isEqualTo []) then {
-			_tmp_pos = [[[_tmp_pos, 25]],[]] call BIS_fnc_randomPos;
-			_pos_flat_empty_attempts = _pos_flat_empty_attempts + 1;
+	private _basePos = [_posv1 # 0, _posv1 # 1, 0];
+	private _spawnPos = [];
+
+	if (_sim in ["ship", "shipx", "submarinex"]) then {
+		_spawnPos = _basePos findEmptyPosition [0, 50, _typev1];
+		if (_spawnPos isEqualTo [] || {!surfaceIsWater _spawnPos}) then {
+			_spawnPos = _basePos;
+		};
+	} else {
+		// 1. Fast path: test original spot (with real vehicle clearance & realistic slope limit)
+		private _cand = _basePos findEmptyPosition [0, 12, _typev1];
+		if (_cand isNotEqualTo [] && {!surfaceIsWater _cand && {(_cand isFlatEmpty [-1, -1, 0.35, 4, 0, false]) isNotEqualTo []}}) then {
+			_spawnPos = _cand;
+		};
+
+		// 2. Progressive expanding rings around _basePos (no random-walk drift)
+		if (_spawnPos isEqualTo []) then {
+			{
+				_x params ["_minR", "_maxR", "_maxGrad", "_tries"];
+				for "_i" from 1 to _tries do {
+					private _probe = _basePos getPos [_minR + random (_maxR - _minR), random 360];
+					if (!surfaceIsWater _probe && {(_probe isFlatEmpty [-1, -1, _maxGrad, 4, 0, false]) isNotEqualTo []}) then {
+						private _emp = _probe findEmptyPosition [0, 10, _typev1];
+						if (_emp isNotEqualTo [] && {!surfaceIsWater _emp && {(_emp isFlatEmpty [-1, -1, _maxGrad, 3, 0, false]) isNotEqualTo []}}) then {
+							_spawnPos = _emp;
+						};
+					};
+					if (_spawnPos isNotEqualTo []) exitWith {};
+				};
+				if (_spawnPos isNotEqualTo []) exitWith {};
+			} forEach [
+				[10, 30, 0.35, 12],
+				[20, 55, 0.48, 16],
+				[30, 85, 0.62, 16]
+			];
+		};
+
+		// 3. Nearby road segment in steep/rocky terrain
+		if (_spawnPos isEqualTo []) then {
+			private _roads = _basePos nearRoads 75;
+			if (_roads isNotEqualTo []) then {
+				{
+					private _emp = (getPosATL _x) findEmptyPosition [0, 12, _typev1];
+					if (_emp isNotEqualTo [] && {!surfaceIsWater _emp}) exitWith {
+						_spawnPos = _emp;
+					};
+				} forEach _roads;
+			};
+		};
+
+		// 4. Relaxed empty-spot fallback without gradient cap
+		if (_spawnPos isEqualTo []) then {
+			private _emp = _basePos findEmptyPosition [0, 90, _typev1];
+			if (_emp isNotEqualTo [] && {!surfaceIsWater _emp}) then {
+				_spawnPos = _emp;
+			} else {
+				diag_log ["fn_spawnvehicle could not find an empty spot, using original position, vtype:", _typev1, "Original position:", _posv1];
+				_spawnPos = _basePos;
+			};
 		};
 	};
-	if (_pos_flat_empty isEqualTo []) then {
-		diag_log ["fn_spawnvehicle could not find a flat and empty spot after 99 attempts, giving up and using original position, vtype:", _typev1, "Original position:", _posv1];
-		_pos_flat_empty = _posv1;
-	};
-	// isFlatEmpty, Resulting position will be original PositionAGL + getTerrainHeightASL
-	_pos_flat_empty = [(_pos_flat_empty # 0), (_pos_flat_empty # 1), (_pos_flat_empty # 2 - getTerrainHeightASL _pos_flat_empty)];
-	_veh = createVehicle [_typev1, _pos_flat_empty, [], 0, "NONE"];
+
+	_spawnPos = [_spawnPos # 0, _spawnPos # 1, 0];
+	_veh = createVehicle [_typev1, _spawnPos, [], 0, "NONE"];
 	_veh call d_fnc_nodamoff;
 	if (d_del_crew_always == 1) then {
 		_veh allowCrewInImmobile [random 100 > 50, true];

@@ -92,17 +92,153 @@ if (_cmd == "SEND_ORDER") exitWith {
 		_targetPos = getPosATLVisual _sel;
 		_isRwyOrder = false;
 	} else {
-		if (_rwys isNotEqualTo [] && {_rwyIdx < count _rwys}) then {
-			(_rwys # _rwyIdx) params ["", "_shortLbl", "_padPos", "_padHdg", "_usesRwy"];
-			_isRwyOrder = _usesRwy;
-			if (_orderType in ["TAKEOFF", "LANDING"]) then {
-				private _hdgStr = format ["%1%2%3", ["", "0"] select (_padHdg < 100), ["", "0"] select (_padHdg < 10), _padHdg];
-				_subType = format ["%1|%2", _shortLbl, _hdgStr];
-				_targetPos = _padPos;
+		if (_orderType == "LANDING" && {_isVtolOrHeli}) then {
+			// Helicopters & VTOLs land at a free clear spot near the Base Flag (off the runway)
+			private _flagPos = if (!isNil "d_FLAG_BASE" && {!isNull d_FLAG_BASE}) then {
+				getPosATL d_FLAG_BASE
 			} else {
-				if (_orderType == "HOLD") then {
-					_subType = _shortLbl;
-					_targetPos = getPosATLVisual _sel;
+				missionNamespace getVariable ["d_atc_ui_basePos", getPosATL player]
+			};
+			_flagPos = [_flagPos # 0, _flagPos # 1, 0];
+
+			private _bb = 0 boundingBoxReal _sel;
+			private _acRad = (((_bb # 1 # 0) - (_bb # 0 # 0)) max ((_bb # 1 # 1) - (_bb # 0 # 1))) * 0.5;
+			_acRad = (_acRad max 7) min 20;
+			private _safeClear = _acRad + 4;
+
+			// Avoid assigning the same landing spot to two aircraft simultaneously
+			private _reservedSpots = [];
+			{
+				if (!isNull _x && {alive _x && {_x != _sel}}) then {
+					private _o = _x getVariable ["d_atc_order", []];
+					if (_o isNotEqualTo [] && {(_o # 0) == "LANDING" && {(_o # 2) isNotEqualTo []}}) then {
+						_reservedSpots pushBack (_o # 2);
+					};
+				};
+			} forEach (missionNamespace getVariable ["d_atc_ui_aircraft", []]);
+
+			// Runway exclusion zone (+18m margin) so vertical-landing aircraft stay clear of the runway
+			private _rwyMrk = missionNamespace getVariable ["d_atc_ui_rwyMarker", "d_runwaymarker"];
+			private _rwyArea = if (markerPos _rwyMrk isNotEqualTo [0, 0, 0]) then {
+				private _rs = markerSize _rwyMrk;
+				[markerPos _rwyMrk, (_rs # 0) + 18, (_rs # 1) + 18, markerDir _rwyMrk, true]
+			} else {
+				[]
+			};
+
+			// Avoid blocking service pads and bonus spawn markers
+			private _avoidPos = [];
+			{
+				private _mp = markerPos _x;
+				if (_mp isNotEqualTo [0, 0, 0]) then {_avoidPos pushBack _mp};
+			} forEach [
+				"d_chopper_service", "d_wreck_service", "d_aircraft_service", "d_vec_service", "bonus_air", "bonus_vehicles",
+				"d_chopper_serviceR", "d_wreck_serviceR", "d_aircraft_serviceR", "d_vehicle_serviceR", "bonus_airR", "bonus_vehiclesR"
+			];
+
+			private _fnc_isSpotFree = {
+				params ["_p", ["_maxGrad", 0.22], ["_clr", _safeClear]];
+				if (surfaceIsWater _p) exitWith {false};
+				if (_rwyArea isNotEqualTo [] && {_p inArea _rwyArea}) exitWith {false};
+				if (_p distance2D _flagPos < 20) exitWith {false};
+				if ((_reservedSpots findIf {_x distance2D _p < (_clr * 1.8)}) != -1) exitWith {false};
+				if ((_avoidPos findIf {_x distance2D _p < 18}) != -1) exitWith {false};
+				if ((_p isFlatEmpty [-1, -1, _maxGrad, (_acRad min 8), 0, false]) isEqualTo []) exitWith {false};
+
+				// Must be free of other vehicles and crates
+				private _nearVehs = (nearestObjects [_p, ["Air", "LandVehicle", "Ship", "ReammoBox_F"], _clr]) - [_sel];
+				if (_nearVehs isNotEqualTo []) exitWith {false};
+
+				// Must be free of buildings, tents, flagpoles, and tall static objects (excluding flat HeliH pads)
+				private _nearObjs = nearestObjects [_p, ["Building", "Static", "ThingX"], _clr];
+				private _blocked = (_nearObjs findIf {
+					!(_x isKindOf "HeliH") && {
+						private _ob = 0 boundingBoxReal _x;
+						((_ob # 1 # 2) - (_ob # 0 # 2)) >= 0.45
+					}
+				}) != -1;
+				if (_blocked) exitWith {false};
+
+				// Must be free of terrain obstacles (trees, poles, walls, hangars, fuel stations, edge lights)
+				private _nearTerr = nearestTerrainObjects [_p, ["TREE", "SMALL TREE", "BUILDING", "HOUSE", "WALL", "FENCE", "POWER LINES", "LIGHTHOUSE", "FUELSTATION", "TOWER", "BUNKER", "FORTRESS", "TRANSMITTER", "WATERTOWER", "HIDE"], _clr, false, true];
+				(_nearTerr findIf {
+					private _tb = 0 boundingBoxReal _x;
+					((_tb # 1 # 2) - (_tb # 0 # 2)) >= 0.45
+				}) == -1
+			};
+
+			private _landPos = [];
+
+			// 1. Prefer a free existing helipad near the Base Flag (excluding ammo-load pads)
+			private _pads = (nearestObjects [_flagPos, ["HeliH"], 220]) select {((str _x) find "d_AMMOLOAD") != 0};
+			{
+				private _pp = getPosATL _x;
+				_pp set [2, 0];
+				if ([_pp] call _fnc_isSpotFree) exitWith {
+					_landPos = _pp;
+				};
+			} forEach _pads;
+
+			// 2. Otherwise sweep expanding rings around Base Flag starting from aircraft's approach bearing
+			if (_landPos isEqualTo []) then {
+				private _baseAng = _flagPos getDir _sel;
+				{
+					private _dist = _x;
+					for "_a" from 0 to 23 do {
+						private _cand = _flagPos getPos [_dist, (_baseAng + (_a * 15)) % 360];
+						_cand set [2, 0];
+						if ([_cand] call _fnc_isSpotFree) exitWith {
+							_landPos = _cand;
+						};
+					};
+					if (_landPos isNotEqualTo []) exitWith {};
+				} forEach [32, 50, 70, 95, 125, 160, 200];
+			};
+
+			// 3. Relaxed fallback if base is tightly packed / sloped
+			if (_landPos isEqualTo []) then {
+				private _baseAng = _flagPos getDir _sel;
+				{
+					private _dist = _x;
+					for "_a" from 0 to 23 do {
+						private _cand = _flagPos getPos [_dist, (_baseAng + (_a * 15)) % 360];
+						_cand set [2, 0];
+						if ([_cand, 0.35, (_acRad + 2)] call _fnc_isSpotFree) exitWith {
+							_landPos = _cand;
+						};
+					};
+					if (_landPos isNotEqualTo []) exitWith {};
+				} forEach [40, 75, 120, 175, 230];
+			};
+
+			if (_landPos isEqualTo []) then {
+				private _emp = _flagPos findEmptyPosition [25, 240, typeOf _sel];
+				if (_emp isNotEqualTo [] && {!surfaceIsWater _emp && {_rwyArea isEqualTo [] || {!(_emp inArea _rwyArea)}}}) then {
+					_landPos = [_emp # 0, _emp # 1, 0];
+				} else {
+					_landPos = _flagPos getPos [45, _flagPos getDir _sel];
+					_landPos set [2, 0];
+				};
+			};
+
+			private _appHdg = round (_sel getDir _landPos);
+			private _hdgStr = format ["%1%2%3", ["", "0"] select (_appHdg < 100), ["", "0"] select (_appHdg < 10), _appHdg];
+			_subType = format ["BASE LZ|%1", _hdgStr];
+			_targetPos = _landPos;
+			_isRwyOrder = false;
+		} else {
+			if (_rwys isNotEqualTo [] && {_rwyIdx < count _rwys}) then {
+				(_rwys # _rwyIdx) params ["", "_shortLbl", "_padPos", "_padHdg", "_usesRwy"];
+				_isRwyOrder = _usesRwy;
+				if (_orderType in ["TAKEOFF", "LANDING"]) then {
+					private _hdgStr = format ["%1%2%3", ["", "0"] select (_padHdg < 100), ["", "0"] select (_padHdg < 10), _padHdg];
+					_subType = format ["%1|%2", _shortLbl, _hdgStr];
+					_targetPos = _padPos;
+				} else {
+					if (_orderType == "HOLD") then {
+						_subType = _shortLbl;
+						_targetPos = getPosATLVisual _sel;
+					};
 				};
 			};
 		};

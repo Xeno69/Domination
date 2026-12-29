@@ -379,7 +379,7 @@ class xr_SpectDlg {
 					x = 0.008;
 					y = 0.056;
 					w = "0.26 * safeZoneW";
-					h = "safeZoneH - 0.224 - 0.116";
+					h = "safeZoneH - 0.224 - 0.140";
 					sizeEx = "2 * ((((safezoneW / safezoneH) min 1.2) / 1.2) / 25)";
 					onLBSelChanged = "[_this, 1] call d_fnc_update_telerespsel";
 				};
@@ -387,10 +387,11 @@ class xr_SpectDlg {
 					idc = 100102;
 					text = "$STR_DOM_MISSIONSTRING_298"; 
 					action = "call xr_fnc_closeSpectControls;0 spawn xr_fnc_buttonclickrespawn";
-					x = "safeZoneW - 0.024 - 0.34";
-					y = "safeZoneH - 0.224 - 0.052";
-					w = 0.33;
-					h = 0.044;
+					x = "safeZoneW - 0.024 - 0.37";
+					y = "safeZoneH - 0.224 - 0.076";
+					w = 0.36;
+					h = 0.068;
+					sizeEx = 0.042;
 					default = true;
 				};
 				class LogTxt: RscText {
@@ -404,7 +405,7 @@ class xr_SpectDlg {
 					x = "0.26 * safeZoneW + 0.016";
 					y = "safeZoneH - 0.224 - 0.158";
 					w = "0.74 * safeZoneW - 0.048";
-					h = 0.098;
+					h = 0.074;
 					text = "";
 					shadow = 0;
 				};
@@ -412,9 +413,9 @@ class xr_SpectDlg {
 					idc = 100110;
 					font = "PuristaSemibold";
 					x = 0.012;
-					y = "safeZoneH - 0.224 - 0.050";
+					y = "safeZoneH - 0.224 - 0.064";
 					w = "0.52 * safeZoneW";
-					h = 0.042;
+					h = 0.044;
 					sizeEx = 0.034;
 					text = "";
 					colorText[] = {1, 0.88, 0.25, 1};

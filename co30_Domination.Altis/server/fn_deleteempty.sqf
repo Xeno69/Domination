@@ -7,8 +7,10 @@ __TRACE_1("","_this")
 params ["_delpos", "_tradius", "_delfirebase_objects", "_mtmissionobjs", "_delvecsmt", "_house_objects"];
 
 {
-	_delfirebase_objects pushBackUnique _x;
-	_x setVariable ["d_v_p_mt_t", getPosATL _x];
+	if (!isNull _x) then {
+		_delfirebase_objects pushBackUnique _x;
+		_x setVariable ["d_v_p_mt_t", getPosATL _x];
+	};
 	sleep 0.01;
 } forEach _delvecsmt;
 
@@ -37,7 +39,7 @@ __TRACE_1("","_no")
 
 if (_no isNotEqualTo []) then {
 	{
-		if (_x getVariable "d_do_not_delete" != 1) then {
+		if (!isNull _x && {(_x getVariable ["d_do_not_delete", 0]) != 1}) then {
 			if ((crew _x) findIf {isPlayer _x} == -1) then {
 				_x call d_fnc_DelVecAndCrew;
 			} else {
@@ -50,30 +52,36 @@ if (_no isNotEqualTo []) then {
 
 if (_delfirebase_objects isNotEqualTo []) then {
 	{
-		private _d_v_p_mt_t = _x getVariable "d_v_p_mt_t";
-		if (isNil "_d_v_p_mt_t") then {
-			_x call d_fnc_DelVecAndCrew;
-		} else {
-			if (_x distance2D _d_v_p_mt_t < 100) then {
+		if (!isNull _x) then {
+			private _d_v_p_mt_t = _x getVariable "d_v_p_mt_t";
+			if (isNil "_d_v_p_mt_t") then {
 				_x call d_fnc_DelVecAndCrew;
+			} else {
+				if (_x distance2D _d_v_p_mt_t < 100) then {
+					_x call d_fnc_DelVecAndCrew;
+				};
 			};
 		};
 		sleep 0.1;
 	} forEach (_delfirebase_objects select {!isNull _x});
 };
 
-deleteVehicle _delmines;
+deleteVehicle (_delmines select {!isNull _x});
 
 {
-	if (_x isKindOf "House") then {_x setDamage 0};
-	deleteVehicle _x;
+	if (!isNull _x) then {
+		if (_x isKindOf "House") then {_x setDamage 0};
+		deleteVehicle _x;
+	};
 	sleep 0.3;
 } forEach (_mtmissionobjs select {!isNull _x});
 
 sleep 0.1;
 
 {
-	_x setDamage 0;
+	if (!isNull _x) then {
+		_x setDamage 0;
+	};
 	sleep 0.3;
 } forEach _house_objects;
 
