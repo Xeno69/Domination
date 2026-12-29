@@ -25,7 +25,7 @@ if (_mode == "BROADCAST") exitWith {
 	private _txt = format [localize "STR_DOM_MISSIONSTRING_2212", _atcName, _msg];
 	playSound "FD_CP_Clear_F";
 	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
-		hintSilent parseText format ["<t color='#4de6ff' size='1.15' align='center'>%1</t>", _txt];
+		["ATC BROADCAST", _txt, "info", 9, "", "atc_msg"] call d_fnc_notify;
 	};
 	systemChat _txt;
 };
@@ -115,7 +115,14 @@ if (_mode == "ORDER") exitWith {
 
 	playSound _snd;
 	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
-		hintSilent parseText format ["<t color='%1' size='1.15' align='center'>%2</t>", _colHex, _msg];
+		private _atcStyle = switch (_orderType) do {
+			case "TAKEOFF": {"success"};
+			case "HOLD";
+			case "TARGET": {"warn"};
+			case "GOAROUND": {"alert"};
+			default {"info"};
+		};
+		[format ["ATC — %1", _orderType], _msg, _atcStyle, 10, "", "atc_msg"] call d_fnc_notify;
 	};
 	_veh vehicleChat _msg;
 };

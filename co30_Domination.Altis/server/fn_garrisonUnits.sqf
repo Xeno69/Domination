@@ -29,15 +29,18 @@ if (_maxNumUnits > 0 && {count _unitlist > _maxNumUnits}) then {
 };
 
 private _newgroup = [d_side_enemy] call d_fnc_creategroup;
+_newgroup allowFleeing 0;
 
 private _units_to_garrison = [_centerPos, _unitlist, _newgroup, false, true] call d_fnc_makemgroup;
 
 if (_unitMovementMode == 2) then {
+	private _nightorfog = call d_fnc_nightfograin;
 	{
 		_x disableAI "PATH";
 		_x forceSpeed 0;
 		_x setUnitPos "UP";
 		_x setVariable ["d_is_sniper", true];
+		[_x, 3, _nightorfog] call d_fnc_setaiskill;
 	} forEach _units_to_garrison;
 };
 sleep 0.05;

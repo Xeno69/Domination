@@ -222,10 +222,10 @@ private _loaded_bonus_vecs = [];
 		};
 	};
 
-	// Spawn isolated high in the air with physics disabled so vehicles NEVER collide during creation
-	private _vec = createVehicle [_vtype, [0, 0, 1500 + (_forEachIndex * 60)], [], 0, "CAN_COLLIDE"];
+	// Spawn directly on the verified, reserved, collision-free ground spot so landing gear settles natively without mid-air drop/clip
+	private _spawnPos = if (_isCarrierVec && {!_isar}) then {_endpos} else {[_endpos # 0, _endpos # 1, 0]};
+	private _vec = createVehicle [_vtype, _spawnPos, [], 0, "CAN_COLLIDE"];
 	_vec allowDamage false;
-	_vec enableSimulationGlobal false;
 
 	if (unitIsUAV _vec) then {
 		private _uavgrp = createVehicleCrew _vec;
@@ -249,7 +249,7 @@ private _loaded_bonus_vecs = [];
 
 	__TRACE_1("","_endpos")
 
-	// Place cleanly onto its reserved, verified collision-free spot
+	// Orient cleanly onto its reserved, verified collision-free spot
 	_vec setDir _dir;
 	if (_isCarrierVec && {!_isar}) then {
 		_vec setPosASL _endpos;
@@ -258,7 +258,6 @@ private _loaded_bonus_vecs = [];
 		if (_vec isKindOf "Ship") then {
 			_vec setPosASL [_endpos # 0, _endpos # 1, 0];
 		} else {
-			_vec setPosATL [_endpos # 0, _endpos # 1, 0.2];
 			_vec setVectorUp (surfaceNormal _endpos);
 		};
 	};
@@ -285,17 +284,18 @@ private _loaded_bonus_vecs = [];
 	d_bonus_vecs_db set [_forEachIndex, _vec];
 } forEach d_bonus_vecs_db;
 
-// Staggered physics activation & damage protection so vehicles settle gently without catapulting
+// Damage protection & upright stabilization while vehicles settle cleanly
 if (_loaded_bonus_vecs isNotEqualTo []) then {
 	_loaded_bonus_vecs spawn {
 		scriptName "db_loadsavegame_server_bonus_settle";
-		sleep 1.5;
+		sleep 2;
 		{
 			if (!isNull _x) then {
+				if (((vectorUp _x) # 2) < 0.85 && {!(_x getVariable ["d_oncarrier", false])}) then {
+					_x setVectorUp (surfaceNormal (getPosATL _x));
+				};
 				_x setVelocity [0, 0, 0];
-				_x enableSimulationGlobal true;
-				_x setVelocity [0, 0, 0];
-				sleep 0.25;
+				_x setDamage 0;
 			};
 		} forEach _this;
 		sleep 4;
@@ -436,9 +436,8 @@ private _fnc_tt_bonusvec = {
 		};
 	};
 
-	private _vec = createVehicle [_vec_type, [0, 0, 1500 + ((count _tt_loaded_vecs) * 60)], [], 0, "CAN_COLLIDE"];
+	private _vec = createVehicle [_vec_type, [_endpos # 0, _endpos # 1, 0], [], 0, "CAN_COLLIDE"];
 	_vec allowDamage false;
-	_vec enableSimulationGlobal false;
 	_vec setVariable ["D_VEC_SIDE", _side];
 	if (!_isAir) then {
 		_vec setVariable ["d_liftit", true, true];
@@ -451,7 +450,6 @@ private _fnc_tt_bonusvec = {
 	if (_vec isKindOf "Ship") then {
 		_vec setPosASL [_endpos # 0, _endpos # 1, 0];
 	} else {
-		_vec setPosATL [_endpos # 0, _endpos # 1, 0.2];
 		_vec setVectorUp (surfaceNormal _endpos);
 	};
 	_vec setVelocity [0, 0, 0];
@@ -497,13 +495,14 @@ if (!isNil "d_bonus_vecs_db_e") then {
 if (_tt_loaded_vecs isNotEqualTo []) then {
 	_tt_loaded_vecs spawn {
 		scriptName "db_loadsavegame_server_tt_bonus_settle";
-		sleep 1.5;
+		sleep 2;
 		{
 			if (!isNull _x) then {
+				if (((vectorUp _x) # 2) < 0.85) then {
+					_x setVectorUp (surfaceNormal (getPosATL _x));
+				};
 				_x setVelocity [0, 0, 0];
-				_x enableSimulationGlobal true;
-				_x setVelocity [0, 0, 0];
-				sleep 0.25;
+				_x setDamage 0;
 			};
 		} forEach _this;
 		sleep 4;

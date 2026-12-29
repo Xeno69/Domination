@@ -26,7 +26,14 @@ for "_i" from 0 to count _msg - 1 do {
 };
 
 private _msg_struct = _arh joinString "";
-hintSilent parseText format ["<t color='#34ebe8' size='1.3' align='center'>%1</t>", _msg_struct];
+private _nTitle = switch (toLowerANSI _type_chat) do {
+	case "hq": {"HQ"};
+	case "side": {"SIDE"};
+	case "group": {"GROUP"};
+	default {"INFO"};
+};
+private _nStyle = ["info", "warn"] select _docut;
+[_nTitle, _msg_struct, _nStyle, 9] call d_fnc_notify;
 private _msg_chat = _arc joinString "";
 
 call {

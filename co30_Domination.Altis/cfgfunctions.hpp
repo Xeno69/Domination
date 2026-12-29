@@ -26,6 +26,7 @@ class cfgFunctions {
 			addc(chopper_welcome2);
 			addc(vec_welcome_message);
 			addc(hintchatmsg);
+			addc(notify);
 			addc(getranjumppoint);
 			addc(handleheal);
 			addc(handleunconscious);
@@ -665,6 +666,7 @@ class cfgFunctions {
 			addc(createambient);
 			addc(nightfograin);
 			addc(changeskill);
+			addc(setaiskill);
 			addc(ai_loop);
 			addc(uav_loop);
 			addc(mtrestkilled0);

@@ -34,20 +34,13 @@ playSound "d_IncomingChallenge2";
 private _fnc_showMtHint = {
 	params ["_tgtName", "_isFort"];
 	if (isStreamFriendlyUIEnabled || {d_force_isstreamfriendlyui == 1}) exitWith {};
+	private _hdr = format [localize "STR_DOM_MISSIONSTRING_204", _tgtName];
 	if (_isFort) then {
 		private _fwarn = format [localize "STR_DOM_MISSIONSTRING_2171", _tgtName];
-		hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t><br/><br/><t color='#ffaa00' size='1.1' align='center'>%2</t>", format [localize "STR_DOM_MISSIONSTRING_204", _tgtName], _fwarn];
+		[_hdr, format ["<t color='#ffbd47'>%1</t>", _fwarn], "alert", 10, "", "mt_target"] call d_fnc_notify;
 		systemChat _fwarn;
 	} else {
-		hintSilent parseText format ["<t color='#ff0000' size='1.5' align='center'>%1</t>", format [localize "STR_DOM_MISSIONSTRING_204", _tgtName]];
-	};
-	if (!isNil "d_mt_hint_clear_handle" && {!scriptDone d_mt_hint_clear_handle}) then {
-		terminate d_mt_hint_clear_handle;
-	};
-	d_mt_hint_clear_handle = [[8, 10] select _isFort] spawn {
-		scriptName "spawn_mt_hint_clear";
-		sleep (_this # 0);
-		hintSilent "";
+		[_hdr, "", "alert", 8, "", "mt_target"] call d_fnc_notify;
 	};
 };
 

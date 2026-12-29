@@ -14,7 +14,8 @@ params [
 	"_isAggressiveShoot",
 	"_isQuickAmmo",
 	["_validPlayers", nil],
-	["_validUavs", nil]
+	["_validUavs", nil],
+	["_nightorfog", -1]
 ];
 
 private _isSniper = _unit getVariable ["d_is_sniper", false];
@@ -24,6 +25,9 @@ if (_isSniper && {d_snp_aware > 0}) then {
 };
 
 if (_awarenessRadius <= 0) exitWith {};
+if (_nightorfog < 0) then {
+	_nightorfog = call d_fnc_nightfograin;
+};
 
 _unit disableAI "TARGET";
 private _startingPosition = _unit getVariable "startingPosition";
@@ -39,6 +43,13 @@ private _fired = _unit getVariable ["fired", false];
 private _bodyPositionNext = _unit getVariable ["bodyPositionNext", 0];
 
 private _detectionRadius = _awarenessRadius min 2000;
+if (_nightorfog == 1) then {
+	_detectionRadius = if (_isSniper) then {
+		(_detectionRadius * 0.6) max (_detectionRadius min 150)
+	} else {
+		(_detectionRadius * 0.5) max (_detectionRadius min 75)
+	};
+};
 private _moveOrderInterval = 30;
 private _ammoRefillInterval = 15;
 
@@ -103,11 +114,25 @@ private _Dtargets = [];
 private _inAir = (vehicle _unit) isKindOf "Air";
 
 if (!_inAir) then {
+	private _nearHearDist = (_detectionRadius * 0.35) min 85;
 	{
 		private _dist = _x distance2D _unit;
 		if (_dist <= _detectionRadius && {alive _x && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false])}}}) then {
-			_unit reveal [_x, 4];
-			_Dtargets pushBack [_dist, _x];
+			if ([_unit, _x] call d_fnc_isvisible) then {
+				_unit reveal [_x, [2.5, 3.5] select _isSniper];
+				_Dtargets pushBack [_dist, _x];
+			} else {
+				if (_dist <= _nearHearDist) then {
+					if ((_unit knowsAbout _x) < 1.2) then {
+						_unit reveal [_x, 1.2];
+					};
+					_Dtargets pushBack [_dist, _x];
+				} else {
+					if ((_unit knowsAbout _x) >= 1.5) then {
+						_Dtargets pushBack [_dist, _x];
+					};
+				};
+			};
 		};
 	} forEach _validPlayers;
 };
@@ -181,7 +206,8 @@ if (_Dtargets isNotEqualTo []) then {
 
 	if (!_isDoingSuppressiveFire && {!(_unit getVariable ["d_is_force_shooting", false])}) then {
 		private _target_move_dest = _targets # 0;
-		if (d_priority_targets isNotEqualTo [] || {_pursueRadius > 0 && {_target_move_dest distance2D _unit < _pursueRadius}}) then {
+		private _inMtBounds = d_cur_tgt_pos isEqualTo [] || {(_target_move_dest distance2D d_cur_tgt_pos) <= ((d_cur_target_radius max 200) + 80)};
+		if (_inMtBounds && {d_priority_targets isNotEqualTo [] || {_pursueRadius > 0 && {_target_move_dest distance2D _unit < _pursueRadius}}}) then {
 			if ((time - _lastMoveOrder) > _moveOrderInterval) then {
 				_unit doMove (getPosATL _target_move_dest);
 				_unit setCombatMode "RED";

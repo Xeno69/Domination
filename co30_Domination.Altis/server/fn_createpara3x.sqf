@@ -131,11 +131,6 @@ private _make_jump = {
 
 	if (alive _vec && {alive _driver_vec && {canMove _vec}}) then {
 		private "_paragrp";
-		private _subskill = if (diag_fps > 29) then {
-			(0.1 + (random 0.2))
-		} else {
-			(0.12 + (random 0.04))
-		};
 		if (_landheli) then {
 			if (!d_mt_radio_down) then {
 				while {alive _vec && {alive _driver_vec && {canMove _vec && {!(unitReady _driver_vec)}}}} do {
@@ -179,14 +174,11 @@ private _make_jump = {
 					if (d_with_ai && {d_with_ranked}) then {
 						[_one_unit, 4] call d_fnc_setekmode;
 					};
-					_one_unit setUnitAbility ((d_skill_array # 0) + (random (d_skill_array # 1)));
-					_one_unit setSkill ["aimingAccuracy", _subskill];
-					_one_unit setSkill ["spotTime", _subskill];
+					[_one_unit, 0, _nightorfog] call d_fnc_setaiskill;
 					//_one_unit enableStamina false;
 					//_one_unit enableFatigue false;
 					_one_unit disableAI "RADIOPROTOCOL";
 					d_delinfsm pushBack _one_unit;
-					[_one_unit, _nightorfog, true] call d_fnc_changeskill;
 					[_one_unit, 3] call d_fnc_setekmode;
 					if (d_doairagdoll == 1) then {
 						_one_unit addEventHandler ["HandleDamage", {call d_fnc_airagdoll}];
@@ -242,6 +234,7 @@ private _make_jump = {
 					if ((units _grp) findIf {alive _x} > -1) then {
 						[_grp, _pos, [_pos, _this # 2], [10, 20, 50], "", 0] spawn d_fnc_MakePatrolWPX;
 						_grp setVariable ["d_PATR", true];
+						_grp setVariable ["d_mt_leash", true];
 						if (d_with_dynsim == 0) then {
 							[_grp, 0] spawn d_fnc_enabledynsim;
 						};
@@ -299,15 +292,12 @@ private _make_jump = {
 					if (d_with_ai && {d_with_ranked}) then {
 						[_one_unit, 4] call d_fnc_setekmode;
 					};
-					_one_unit setUnitAbility ((d_skill_array # 0) + (random (d_skill_array # 1)));
-					_one_unit setSkill ["aimingAccuracy", _subskill];
-					_one_unit setSkill ["spotTime", _subskill];
+					[_one_unit, 0, _nightorfog] call d_fnc_setaiskill;
 					//_one_unit enableStamina false;
 					//_one_unit enableFatigue false;
 					_one_unit disableAI "RADIOPROTOCOL";
 					[_one_unit, 3] call d_fnc_setekmode;
 					d_delinfsm pushBack _one_unit;
-					[_one_unit, _nightorfog, true] call d_fnc_changeskill;
 					sleep _sleeptime;
 					if (!alive _vec) exitWith {
 						__TRACE("vec not alive")
@@ -333,6 +323,7 @@ private _make_jump = {
 					if ((units _grp) findIf {alive _x} > -1) then {
 						[_grp, _pos, [_pos, _this # 2], [10, 20, 50], "", 0] spawn d_fnc_MakePatrolWPX;
 						_grp setVariable ["d_PATR", true];
+						_grp setVariable ["d_mt_leash", true];
 						if (d_with_dynsim == 0) then {
 							[_grp, 0] spawn d_fnc_enabledynsim;
 						};

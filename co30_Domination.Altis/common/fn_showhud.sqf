@@ -16,4 +16,4 @@
 
 enableSentences false;
 showSubtitles true;
-showHUD [true, true, true, true, true, true, false, true, true, false, true];
+showHUD [true, true, true, true, true, true, false, true, true, true, true];

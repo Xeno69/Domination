@@ -101,8 +101,8 @@ if (isServer) then {
 	// set enemy mode
 	d_WithLessArmor call d_fnc_setenemymode;
 
-	// enemy ai skill: [base skill, random value (random 0.3) that gets added to the base skill]
-	d_skill_array = [[0.1,0.05], [0.2,0.1], [0.4,0.2], [0.6,0.3], [0.65,0.3]] select d_EnemySkill;
+	// enemy ai skill: [base skill, random value that gets added to the base skill]
+	d_skill_array = [[0.1,0.05], [0.2,0.08], [0.30,0.15], [0.48,0.22], [0.60,0.25]] select d_EnemySkill;
 	
 	if (isNil "d_addscore_a") then {
 		d_addscore_a = [

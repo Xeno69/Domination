@@ -18,10 +18,7 @@ private _msg = if (_isTargeted) then {
 playSound "d_IncomingChallenge2";
 
 if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
-	private _hdrCol = ["#FF9933", "#FF3B3B"] select _isTargeted;
 	private _title = if (_isTargeted) then {"!!! CRUISE MISSILE LOCK !!!"} else {"CRUISE MISSILE ALERT"};
-	hintSilent parseText format [
-		"<t color='%1' size='1.25' font='PuristaBold' align='center' shadow='2'>%2</t><br/><t color='#FFFFFF' size='1.05' align='center' shadow='1'>%3</t>",
-		_hdrCol, _title, _msg
-	];
+	private _style = ["warn", "alert"] select _isTargeted;
+	[_title, _msg, _style, 10, "", "cruise_warn"] call d_fnc_notify;
 };

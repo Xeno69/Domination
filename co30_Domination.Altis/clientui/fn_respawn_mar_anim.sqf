@@ -32,7 +32,18 @@ while {!isNil "d_teleport_off" && {(xr_max_lives != -1 && {player getVariable ["
 	};
 	if (_has_sql == 1) then {
 		private _lpos = if (d_respawnatsql == 0) then {
-			visiblePositionASL (leader (group player)); // assume squad leader
+			private _pGrp = group player;
+			private _origLeadUid = _pGrp getVariable ["d_orig_leader_uid", ""];
+			if (_origLeadUid isEqualTo "") then {
+				visiblePositionASL (leader _pGrp);
+			} else {
+				private _origIdx = (units _pGrp) findIf {isPlayer _x && {getPlayerUID _x == _origLeadUid}};
+				if (_origIdx != -1) then {
+					visiblePositionASL ((units _pGrp) # _origIdx);
+				} else {
+					getPosASL d_FLAG_BASE;
+				};
+			};
 		} else {
 			if (count units player > 0) then {
 				private _unitsp = (((units player) - [player]) select {[_x] call d_fnc_iseligibletospawnnewunit}) apply {[_x distance2D (xr_death_pos # 0), _x]};

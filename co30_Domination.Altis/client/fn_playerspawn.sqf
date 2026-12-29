@@ -13,7 +13,11 @@ if (_rtype == 0) then { // player died
 		openMap false;
 	};
 	if (d_WithRevive == 1) then {
-		player setVariable ["d_is_leader", [objNull, group player] select (player == leader (group player))];
+		private _wasLead = player == leader (group player);
+		player setVariable ["d_is_leader", [objNull, group player] select _wasLead];
+		if (_wasLead) then {
+			["UNCON", player, true] remoteExecCall ["d_fnc_handlegrpleader", 2];
+		};
 		setPlayerRespawnTime 20;
 		if (d_database_found) then {
 			player setVariable ["d_move_opos", getPosWorld player];
@@ -157,6 +161,7 @@ if (_rtype == 0) then { // player died
 	};
 	if (d_WithRevive == 1 && {!isNull (player getVariable "d_is_leader")}) then {
 		[player getVariable "d_is_leader", player] remoteExecCall ["d_fnc_selectLeader", 2];
+		["REVIVED", player] remoteExecCall ["d_fnc_handlegrpleader", 2];
 	};
 	private _clattachedobj = player getVariable ["d_p_clattachedobj", objNull];
 	if (!isNull _clattachedobj) then {

@@ -42,17 +42,28 @@ if (d_beam_target == "D_BASE_D") then {
 } else {
 	if (d_beam_target == "D_SQL_D") then {
 		__TRACE_1("DSQLD","d_beam_target")
-		if (leader (group player) != player && {leader (group player) call d_fnc_iseligibletospawnnewunit}) then {
-			_respawn_target = leader (group player);
-			__TRACE_1("1","_respawn_target")
+		private _pGrp = group player;
+		private _origLeadUid = _pGrp getVariable ["d_orig_leader_uid", ""];
+		private _sql = leader _pGrp;
+		if (d_respawnatsql == 0) then {
+			// Strict original squad leader only: never fall back to temporary deputy or squadmates
+			if (_origLeadUid isEqualTo "" && {!isNull _sql && {_sql != player && {!(player getVariable ["xr_isleader", false]) && {[_sql] call d_fnc_iseligibletospawnnewunit}}}}) then {
+				_respawn_target = _sql;
+				__TRACE_1("1","_respawn_target")
+			};
 		} else {
-			// are any squadmates alive and eligible as a spawn target?
-			{
-				if (_x != player && {[_x] call d_fnc_iseligibletospawnnewunit}) exitWith {
-					_respawn_target = _x;
-					__TRACE_1("2","_respawn_target")
-				};
-			} forEach (units player);
+			if (_origLeadUid isEqualTo "" && {!isNull _sql && {_sql != player && {[_sql] call d_fnc_iseligibletospawnnewunit}}}) then {
+				_respawn_target = _sql;
+				__TRACE_1("1","_respawn_target")
+			} else {
+				// are any squadmates alive and eligible as a spawn target?
+				{
+					if (_x != player && {[_x] call d_fnc_iseligibletospawnnewunit}) exitWith {
+						_respawn_target = _x;
+						__TRACE_1("2","_respawn_target")
+					};
+				} forEach (units player);
+			};
 		};
 		
 		__TRACE_1("3","_respawn_target")

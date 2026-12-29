@@ -253,7 +253,7 @@ if (_mode == "gen_off") exitWith {
 	private _msg = localize "STR_DOM_MISSIONSTRING_2219";
 	[1, _msg] call d_fnc_sideorsyschat;
 	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
-		hintSilent parseText format ["<t color='#5CE68A' size='1.12' font='PuristaBold' align='center' shadow='2'>%1</t>", _msg];
+		["RADIO TOWER", _msg, "success", 9, "", "rt_msg"] call d_fnc_notify;
 	};
 };
 
@@ -376,10 +376,7 @@ if (_mode == "defense_active") exitWith {
 	private _msg = localize "STR_DOM_MISSIONSTRING_2224";
 	[1, _msg] call d_fnc_sideorsyschat;
 	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
-		hintSilent parseText format [
-			"<t color='#4DE6FF' size='1.12' font='PuristaBold' align='center' shadow='2'>%1</t>",
-			_msg
-		];
+		["RADIO TOWER INTEL", _msg, "info", 10, "", "rt_msg"] call d_fnc_notify;
 	};
 };
 
@@ -393,6 +390,6 @@ if (_mode == "alarm") exitWith {
 	private _msg = localize "STR_DOM_MISSIONSTRING_2220";
 	[1, _msg] call d_fnc_sideorsyschat;
 	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
-		hintSilent parseText format ["<t color='#FF6644' size='1.15' font='PuristaBold' align='center' shadow='2'>%1</t>", _msg];
+		["RADIO TOWER ALARM", _msg, "alert", 9, "", "rt_msg"] call d_fnc_notify;
 	};
 };

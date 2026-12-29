@@ -21,10 +21,11 @@ while {!d_mt_done} do {
 			alive _x && {side (group _x) == d_side_player}
 		};
 
+		private _nightorfog = call d_fnc_nightfograin;
 		{
 			if (d_mt_done) exitWith {};
 			if (!isNull _x && {alive _x && {simulationEnabled _x}}) then {
-				[_x, [d_side_player], d_ai_awareness_rad, d_ai_pursue_rad, d_ai_aggressiveshoot, d_ai_quickammo, _validPlayers, _validUavs] call d_fnc_hallyg_dlegion_Snipe_awareness_global;
+				[_x, [d_side_player], d_ai_awareness_rad, d_ai_pursue_rad, d_ai_aggressiveshoot, d_ai_quickammo, _validPlayers, _validUavs, _nightorfog] call d_fnc_hallyg_dlegion_Snipe_awareness_global;
 				sleep 0.1;
 			};
 		} forEach d_cur_tgt_enemy_units;

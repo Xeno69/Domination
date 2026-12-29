@@ -6,7 +6,7 @@ __TRACE("fillname_huddo")
 
 d_pl_name_huddo_ar = [];
 if (d_show_pname_hud && {!visibleMap && {isNil "d_is_sat_on"}}) then {
-	if (alive player && {!(player getVariable "xr_pluncon")}) then {
+	if (alive player && {!(player getVariable ["xr_pluncon", false]) && {!(player getVariable ["ace_isunconscious", false])}}) then {
 		private ["_distu", "_vu", "_targetPos", "_dodraw", "_tex", "_rtex", "_rsize", "_hh", "_opax", "_alpha", "_txtSize", "_col", "_subTxt", "_subOffset"];
 		[positionCameraToWorld [0,0,0], d_dist_pname_hud, d_show_player_namesx, d_fnc_gethpname, d_fnc_gethpnameai, d_fnc_getrankpic] params ["_cam2world", "_d_pn_hud", "_s_p_namesx", "_fnc_ghpn", "_fnc_ghpnai", "_nfc_grp"];
 		private _epp = eyePos player;
@@ -20,9 +20,9 @@ if (d_show_pname_hud && {!visibleMap && {isNil "d_is_sat_on"}}) then {
 				if (!_opax || {[objNull, "VIEW"] checkVisibility [_epp, eyePos _x] > 0.49}) then {
 					_vu = objNull;
 					_dodraw = if (_opax) then {
-						private _hSel = _x selectionPosition "head";
-						if (_hSel isEqualTo [0, 0, 0]) then {_hSel = _x selectionPosition "Pilot"};
-						_targetPos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.36 + (_distu * 0.015)];
+						private _hSel = _x selectionPosition "pilot";
+						if (_hSel isEqualTo [0, 0, 0]) then {_hSel = _x selectionPosition "head"};
+						_targetPos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.55 + (_distu * 0.052)];
 						true
 					} else {
 						_vu = vehicle _x;
@@ -99,16 +99,23 @@ if (d_show_pname_hud && {!visibleMap && {isNil "d_is_sat_on"}}) then {
 					};
 				};
 			};
-		} forEach (d_allplayers select {alive _x && {_x != player && {!(_x getVariable "xr_pluncon") && {!(_x getVariable ["xr_plno3dd", false])}}}});
+		} forEach (d_allplayers select {
+			alive _x
+			&& {_x != player}
+			&& {!(_x getVariable ["xr_pluncon", false])}
+			&& {!(_x getVariable ["ace_isunconscious", false])}
+			&& {!(_x getVariable ["xr_plno3dd", false])}
+			&& {isNil "xr_uncon_units" || {!(_x in xr_uncon_units)}}
+		});
 
 		if (d_with_ai) then {
 			{
 				_distu = _cam2world distance _x;
 				if (_distu <= _d_pn_hud) then {
 					if ([objNull, "VIEW"] checkVisibility [_epp, eyePos _x] > 0) then {
-						private _hSel = _x selectionPosition "head";
-						if (_hSel isEqualTo [0, 0, 0]) then {_hSel = _x selectionPosition "Pilot"};
-						_targetPos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.34 + (_distu * 0.014)];
+						private _hSel = _x selectionPosition "pilot";
+						if (_hSel isEqualTo [0, 0, 0]) then {_hSel = _x selectionPosition "head"};
+						_targetPos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.48 + (_distu * 0.042)];
 						_alpha = linearConversion [120, _d_pn_hud, _distu, 0.95, 0.55, true];
 						_txtSize = linearConversion [10, 200, _distu, 0.032, 0.026, true];
 						_col = if (group _x == _gpl) then {[0.55, 0.94, 0.70, _alpha]} else {[0.82, 0.88, 0.92, _alpha]};
@@ -129,7 +136,12 @@ if (d_show_pname_hud && {!visibleMap && {isNil "d_is_sat_on"}}) then {
 						};
 					};
 				};
-			} forEach (d_allplayerai select {alive _x && {isNull objectParent _x}});
+			} forEach (d_allplayerai select {
+				alive _x
+				&& {isNull objectParent _x}
+				&& {!(_x getVariable ["xr_pluncon", false])}
+				&& {!(_x getVariable ["ace_isunconscious", false])}
+			});
 		};
 	};
 } else {

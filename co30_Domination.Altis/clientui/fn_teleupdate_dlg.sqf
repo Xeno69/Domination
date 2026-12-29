@@ -66,9 +66,12 @@ for "_i" from 0 to ((lbSize _listctrl) - 1) do {
 				if (d_respawnatsql in [0, 2] && {_lbdata == "D_SQL_D"}) then {
 					// d_respawnatsql == 2 always show button, otherwise only show if isleader == false (a squadmate)						
 					if (d_respawnatsql == 0) then {
-						if (leader (group player) != player && {!(player getVariable ["xr_isleader", false]) && {[leader (group player)] call d_fnc_iseligibletospawnnewunit}}) then {
-							// the squad leader is eligible as a spawn target
-							_respawn_target = leader (group player);
+						private _pGrp = group player;
+						private _origLeadUid = _pGrp getVariable ["d_orig_leader_uid", ""];
+						private _sql = leader _pGrp;
+						if (_origLeadUid isEqualTo "" && {!isNull _sql && {_sql != player && {!(player getVariable ["xr_isleader", false]) && {[_sql] call d_fnc_iseligibletospawnnewunit}}}}) then {
+							// only the original squad leader is eligible as a spawn target
+							_respawn_target = _sql;
 							__TRACE_1("1","_respawn_target")
 						};
 					} else {

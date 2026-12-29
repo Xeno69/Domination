@@ -304,11 +304,33 @@ class xr_SpectDlg {
 			w = "safeZoneW - 0.024";
 			h = "safeZoneH - 0.224";
 			class controls {
-				class RCBgPanel: D_RscCardBG {
+				// 4 frame-around background strips leaving the Map cutout (0.26*sw+0.016 .. sw-0.032, 0.056 .. sh-0.390) 100% uncovered
+				class RCBgTop: D_RscCardBG {
 					x = 0;
 					y = 0;
 					w = "safeZoneW - 0.024";
-					h = "safeZoneH - 0.224";
+					h = 0.056;
+					colorBackground[] = __D_BG_PANEL;
+				};
+				class RCBgLeft: D_RscCardBG {
+					x = 0;
+					y = 0.056;
+					w = "0.26 * safeZoneW + 0.016";
+					h = "safeZoneH - 0.446";
+					colorBackground[] = __D_BG_PANEL;
+				};
+				class RCBgRight: D_RscCardBG {
+					x = "safeZoneW - 0.032";
+					y = 0.056;
+					w = 0.008;
+					h = "safeZoneH - 0.446";
+					colorBackground[] = __D_BG_PANEL;
+				};
+				class RCBgBottom: D_RscCardBG {
+					x = 0;
+					y = "safeZoneH - 0.390";
+					w = "safeZoneW - 0.024";
+					h = 0.166;
 					colorBackground[] = __D_BG_PANEL;
 				};
 				class RCBorderFrame: D_RscFrame {
@@ -316,6 +338,12 @@ class xr_SpectDlg {
 					y = 0;
 					w = "safeZoneW - 0.024";
 					h = "safeZoneH - 0.224";
+				};
+				class MapFrame: D_RscFrame {
+					x = "0.26 * safeZoneW + 0.016";
+					y = 0.056;
+					w = "0.74 * safeZoneW - 0.048";
+					h = "safeZoneH - 0.446";
 				};
 				class Title: RscText {
 					colorBackground[] = __D_BG_HEADER;

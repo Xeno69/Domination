@@ -111,43 +111,282 @@ class d_ArmaLogo {
 	};
 };
 class d_vec_hud {
-	idd=-1;
-	movingEnable = true;
-	fadein = 0;
-	fadeout = 1;
+	idd = -1;
+	movingEnable = 0;
+	fadein = 0.2;
+	fadeout = 0.25;
 	duration = 1e+011;
-	name="d_vec_hud";
-	onLoad = "uiNamespace setVariable ['d_vec_hud', _this select 0]";
+	name = "d_vec_hud";
+	onLoad = "uiNamespace setVariable ['d_vec_hud', _this select 0];";
+	onUnload = "uiNamespace setVariable ['d_vec_hud', nil];";
+	controlsBackground[] = {};
 	class controls {
-		class vehicle_hud_name {
-			type = 0;
-			idc = 64432;
-			style = 0;
-			x = "SafeZoneX + SafeZoneW - 0.22";
-			y = "SafeZoneY + SafeZoneH - 0.3";
-			w = 0.21; h = 0.035;
-			font = DEFAULTFONT;
-			sizeEx = 0.028;
-			colorBackground[]={0,0,0,0};
-			colorText[] = {1.0, 1.0, 1.0, 0.9};
+		class CardBG: D_RscCardBG {
+			idc = 64430;
+			x = "SafeZoneX + SafeZoneW - 0.295";
+			y = "SafeZoneY + SafeZoneH - 0.235";
+			w = 0.280;
+			h = 0.172;
+			colorBackground[] = {0.032, 0.045, 0.062, 0.56};
+		};
+		class CardAccent: D_RscAccentBar {
+			idc = 64431;
+			x = "SafeZoneX + SafeZoneW - 0.295";
+			y = "SafeZoneY + SafeZoneH - 0.235";
+			w = 0.280;
+			h = 0.0038;
+			colorBackground[] = {0.30, 0.78, 0.96, 0.85};
+		};
+		class CardFrame: D_RscFrame {
+			idc = 64437;
+			x = "SafeZoneX + SafeZoneW - 0.295";
+			y = "SafeZoneY + SafeZoneH - 0.235";
+			w = 0.280;
+			h = 0.172;
+			colorText[] = {0.30, 0.78, 0.96, 0.34};
+		};
+		class VehicleIcon: RscPicture {
+			idc = 64440;
+			style = "48 + 2048";
+			x = "SafeZoneX + SafeZoneW - 0.285";
+			y = "SafeZoneY + SafeZoneH - 0.224";
+			w = 0.042;
+			h = 0.028;
+			colorText[] = {0.82, 0.93, 1.0, 0.95};
 			text = "";
-			shadow = 2;
 		};
-		class vehicle_hud_speed: vehicle_hud_name {
+		class vehicle_hud_name: RscText {
+			idc = 64432;
+			style = ST_LEFT;
+			x = "SafeZoneX + SafeZoneW - 0.239";
+			y = "SafeZoneY + SafeZoneH - 0.225";
+			w = 0.214;
+			h = 0.030;
+			font = "PuristaBold";
+			sizeEx = 0.027;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MAIN;
+			text = "";
+			shadow = 1;
+		};
+		class HeaderSep: RscText {
+			idc = 64438;
+			x = "SafeZoneX + SafeZoneW - 0.285";
+			y = "SafeZoneY + SafeZoneH - 0.192";
+			w = 0.260;
+			h = 0.0018;
+			colorBackground[] = {0.30, 0.78, 0.96, 0.28};
+			text = "";
+		};
+		class vehicle_hud_speed: RscText {
 			idc = 64433;
-			y = "SafeZoneY + SafeZoneH - 0.27";
+			style = ST_LEFT;
+			x = "SafeZoneX + SafeZoneW - 0.283";
+			y = "SafeZoneY + SafeZoneH - 0.185";
+			w = 0.140;
+			h = 0.028;
+			font = "PuristaSemibold";
+			sizeEx = 0.026;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MAIN;
+			text = "";
+			shadow = 1;
 		};
-		class vehicle_hud_fuel: vehicle_hud_name {
-			idc = 64434;
-			y = "SafeZoneY + SafeZoneH - 0.24";
-		};
-		class vehicle_hud_damage: vehicle_hud_name {
-			idc = 64435;
-			y = "SafeZoneY + SafeZoneH - 0.21";
-		};
-		class vehicle_hud_direction: vehicle_hud_name {
+		class vehicle_hud_direction: RscText {
 			idc = 64436;
-			y = "SafeZoneY + SafeZoneH - 0.18";
+			style = ST_RIGHT;
+			x = "SafeZoneX + SafeZoneW - 0.143";
+			y = "SafeZoneY + SafeZoneH - 0.185";
+			w = 0.116;
+			h = 0.028;
+			font = "PuristaBold";
+			sizeEx = 0.026;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = {0.45, 0.85, 1.0, 1};
+			text = "";
+			shadow = 1;
+		};
+		class vehicle_hud_fuel: RscText {
+			idc = 64434;
+			style = ST_LEFT;
+			x = "SafeZoneX + SafeZoneW - 0.283";
+			y = "SafeZoneY + SafeZoneH - 0.153";
+			w = 0.175;
+			h = 0.024;
+			font = "PuristaMedium";
+			sizeEx = 0.024;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MUTED;
+			text = "";
+			shadow = 1;
+		};
+		class vehicle_hud_fuel_pct: RscText {
+			idc = 64445;
+			style = ST_RIGHT;
+			x = "SafeZoneX + SafeZoneW - 0.107";
+			y = "SafeZoneY + SafeZoneH - 0.153";
+			w = 0.080;
+			h = 0.024;
+			font = "PuristaSemibold";
+			sizeEx = 0.024;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = {0.35, 0.88, 0.62, 1};
+			text = "";
+			shadow = 1;
+		};
+		class FuelTrack: RscText {
+			idc = 64441;
+			x = "SafeZoneX + SafeZoneW - 0.283";
+			y = "SafeZoneY + SafeZoneH - 0.127";
+			w = 0.256;
+			h = 0.009;
+			colorBackground[] = {0.06, 0.09, 0.13, 0.62};
+			text = "";
+		};
+		class FuelBar: RscText {
+			idc = 64442;
+			style = 128;
+			x = "SafeZoneX + SafeZoneW - 0.283";
+			y = "SafeZoneY + SafeZoneH - 0.127";
+			w = 0.256;
+			h = 0.009;
+			colorBackground[] = {0.26, 0.80, 0.56, 0.88};
+			text = "";
+		};
+		class vehicle_hud_damage: RscText {
+			idc = 64435;
+			style = ST_LEFT;
+			x = "SafeZoneX + SafeZoneW - 0.283";
+			y = "SafeZoneY + SafeZoneH - 0.111";
+			w = 0.175;
+			h = 0.024;
+			font = "PuristaMedium";
+			sizeEx = 0.024;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MUTED;
+			text = "";
+			shadow = 1;
+		};
+		class vehicle_hud_dam_status: RscText {
+			idc = 64446;
+			style = ST_RIGHT;
+			x = "SafeZoneX + SafeZoneW - 0.107";
+			y = "SafeZoneY + SafeZoneH - 0.111";
+			w = 0.080;
+			h = 0.024;
+			font = "PuristaBold";
+			sizeEx = 0.023;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = {0.35, 0.88, 0.62, 1};
+			text = "";
+			shadow = 1;
+		};
+		class DamTrack: RscText {
+			idc = 64443;
+			x = "SafeZoneX + SafeZoneW - 0.283";
+			y = "SafeZoneY + SafeZoneH - 0.085";
+			w = 0.256;
+			h = 0.009;
+			colorBackground[] = {0.06, 0.09, 0.13, 0.62};
+			text = "";
+		};
+		class DamBar: RscText {
+			idc = 64444;
+			style = 128;
+			x = "SafeZoneX + SafeZoneW - 0.283";
+			y = "SafeZoneY + SafeZoneH - 0.085";
+			w = 0;
+			h = 0.009;
+			colorBackground[] = {0.95, 0.30, 0.25, 0.88};
+			text = "";
+		};
+	};
+};
+class d_vec_welcome_hud {
+	idd = -1;
+	movingEnable = 0;
+	fadein = 0.25;
+	fadeout = 0.35;
+	duration = 1e+011;
+	name = "d_vec_welcome_hud";
+	onLoad = "uiNamespace setVariable ['d_vec_welcome_hud', _this select 0];";
+	onUnload = "uiNamespace setVariable ['d_vec_welcome_hud', nil];";
+	controlsBackground[] = {};
+	class controls {
+		class CardBG: D_RscCardBG {
+			idc = 64500;
+			x = "SafeZoneX + SafeZoneW - 0.365";
+			y = "SafeZoneY + 0.125";
+			w = 0.350;
+			h = 0.155;
+			colorBackground[] = {0.032, 0.045, 0.062, 0.56};
+		};
+		class CardAccent: D_RscAccentBar {
+			idc = 64501;
+			x = "SafeZoneX + SafeZoneW - 0.365";
+			y = "SafeZoneY + 0.125";
+			w = 0.350;
+			h = 0.004;
+			colorBackground[] = {0.30, 0.78, 0.96, 0.85};
+		};
+		class CardFrame: D_RscFrame {
+			idc = 64502;
+			x = "SafeZoneX + SafeZoneW - 0.365";
+			y = "SafeZoneY + 0.125";
+			w = 0.350;
+			h = 0.155;
+			colorText[] = {0.30, 0.78, 0.96, 0.34};
+		};
+		class HeaderIcon: RscPicture {
+			idc = 64503;
+			style = "48 + 2048";
+			x = "SafeZoneX + SafeZoneW - 0.353";
+			y = "SafeZoneY + 0.137";
+			w = 0.046;
+			h = 0.030;
+			colorText[] = {0.78, 0.94, 1.0, 0.96};
+			text = "";
+		};
+		class HeaderTitle: RscText {
+			idc = 64504;
+			style = ST_LEFT;
+			x = "SafeZoneX + SafeZoneW - 0.301";
+			y = "SafeZoneY + 0.137";
+			w = 0.274;
+			h = 0.030;
+			font = "PuristaBold";
+			sizeEx = 0.029;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = {0.55, 0.92, 0.48, 1};
+			text = "";
+			shadow = 1;
+		};
+		class HeaderSep: RscText {
+			idc = 64505;
+			x = "SafeZoneX + SafeZoneW - 0.353";
+			y = "SafeZoneY + 0.172";
+			w = 0.326;
+			h = 0.0018;
+			colorBackground[] = {0.30, 0.78, 0.96, 0.32};
+			text = "";
+		};
+		class BodyText: d_RscStructuredText {
+			idc = 64506;
+			x = "SafeZoneX + SafeZoneW - 0.353";
+			y = "SafeZoneY + 0.180";
+			w = 0.326;
+			h = 0.120;
+			size = 0.026;
+			colorText[] = __D_TXT_MAIN;
+			colorBackground[] = {0, 0, 0, 0};
+			text = "";
+			shadow = 1;
+			class Attributes {
+				font = "PuristaMedium";
+				color = "#dce6f2";
+				align = "left";
+				shadow = 1;
+			};
 		};
 	};
 };
@@ -537,32 +776,104 @@ class d_rscDynamicText {
 
 class d_rscCrewText {
 	idd = -1;
-	movingEnable = 1;
+	movingEnable = 0;
 	duration = 1e+011;
-	fadein = 0;
-	fadeout = 0;
+	fadein = 0.15;
+	fadeout = 0.25;
 	name = "d_rscCrewText";
-	onload = "uinamespace setvariable ['d_rscCrewText',_this select 0]";
+	onLoad = "uiNamespace setVariable ['d_rscCrewText', _this select 0];";
+	onUnload = "uiNamespace setVariable ['d_rscCrewText', nil];";
+	controlsBackground[] = {};
 	class controls {
+		class CardBG: D_RscCardBG {
+			idc = 9990;
+			x = "SafeZoneX + SafeZoneW - 0.295";
+			y = "SafeZoneY + SafeZoneH - 0.420";
+			w = 0.280;
+			h = 0.170;
+			colorBackground[] = {0.032, 0.045, 0.062, 0.56};
+		};
+		class CardAccent: D_RscAccentBar {
+			idc = 9991;
+			x = "SafeZoneX + SafeZoneW - 0.295";
+			y = "SafeZoneY + SafeZoneH - 0.420";
+			w = 0.280;
+			h = 0.0038;
+			colorBackground[] = {0.30, 0.78, 0.96, 0.85};
+		};
+		class CardFrame: D_RscFrame {
+			idc = 9992;
+			x = "SafeZoneX + SafeZoneW - 0.295";
+			y = "SafeZoneY + SafeZoneH - 0.420";
+			w = 0.280;
+			h = 0.170;
+			colorText[] = {0.30, 0.78, 0.96, 0.34};
+		};
+		class VecIcon: RscPicture {
+			idc = 9993;
+			style = "48 + 2048";
+			x = "SafeZoneX + SafeZoneW - 0.285";
+			y = "SafeZoneY + SafeZoneH - 0.409";
+			w = 0.038;
+			h = 0.026;
+			colorText[] = {0.82, 0.93, 1.0, 0.95};
+			text = "";
+		};
+		class HeaderTitle: RscText {
+			idc = 9994;
+			style = ST_LEFT;
+			x = "SafeZoneX + SafeZoneW - 0.243";
+			y = "SafeZoneY + SafeZoneH - 0.410";
+			w = 0.158;
+			h = 0.028;
+			font = "PuristaBold";
+			sizeEx = 0.026;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = __D_TXT_MAIN;
+			text = "";
+			shadow = 1;
+		};
+		class HeaderCount: RscText {
+			idc = 9995;
+			style = ST_RIGHT;
+			x = "SafeZoneX + SafeZoneW - 0.085";
+			y = "SafeZoneY + SafeZoneH - 0.410";
+			w = 0.058;
+			h = 0.028;
+			font = "PuristaBold";
+			sizeEx = 0.025;
+			colorBackground[] = {0, 0, 0, 0};
+			colorText[] = {0.45, 0.85, 1.0, 1};
+			text = "";
+			shadow = 1;
+		};
+		class HeaderSep: RscText {
+			idc = 9996;
+			x = "SafeZoneX + SafeZoneW - 0.285";
+			y = "SafeZoneY + SafeZoneH - 0.378";
+			w = 0.260;
+			h = 0.0018;
+			colorBackground[] = {0.30, 0.78, 0.96, 0.28};
+			text = "";
+		};
 		class Text: d_RscStructuredText {
 			idc = 9999;
-			style = "1 + 16";
+			style = 16;
 			text = "";
-			x = SafeZoneX + SafeZoneW - 0.35;
-			//y = 0.7;
-			y = SafeZoneY + SafeZoneH - 0.4;
-			w = 0.34;
-			h = 0.4;
-			colorText[] = {1,1,1,1};
+			x = "SafeZoneX + SafeZoneW - 0.285";
+			y = "SafeZoneY + SafeZoneH - 0.371";
+			w = 0.260;
+			h = 0.35;
+			colorText[] = __D_TXT_MAIN;
 			colorBackground[] = {0, 0, 0, 0};
-			size = 0.032;
-			sizeEx = 0.032;
-			shadow = 0;
+			size = 0.026;
+			sizeEx = 0.026;
+			shadow = 1;
 			class Attributes {
-				font = DEFAULTFONT;
-				color = "#ffffff";
-				align = "center";
-				shadow = 0;
+				font = "PuristaMedium";
+				color = "#eef4fa";
+				align = "left";
+				shadow = 1;
 			};
 		};
 	};
@@ -1006,5 +1317,17 @@ class d_team_hud {
 	name = "d_team_hud";
 	onLoad = "uiNamespace setVariable ['d_team_hud', _this select 0]";
 	onUnload = "uiNamespace setVariable ['d_team_hud', nil]";
+	class controls {};
+};
+
+class d_notify_hud {
+	idd = -1;
+	movingEnable = 0;
+	duration = 1e+011;
+	fadein = 0;
+	fadeout = 0;
+	name = "d_notify_hud";
+	onLoad = "uiNamespace setVariable ['d_notify_hud', _this select 0];";
+	onUnload = "uiNamespace setVariable ['d_notify_hud', nil];";
 	class controls {};
 };

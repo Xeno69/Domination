@@ -1,0 +1,142 @@
+/*
+	Operation Winterschatten (1983)
+	Global Mobilization MP SpecOps Scenario (2-12 Players, Dynamic Scaling)
+*/
+
+author = "Operation Winterschatten";
+onLoadName = "Operation Winterschatten";
+onLoadMission = "9. November 1983 - Fernspaeh-Einsatz hinter der innerdeutschen Grenze (2-12 Spieler)";
+onLoadIntroTime = false;
+onLoadMissionTime = false;
+
+class Header
+{
+	gameType = Coop;
+	minPlayers = 2;
+	maxPlayers = 12;
+};
+
+// Karten- & UI-Optionen (1983 Cold War Feeling)
+showGPS = 1; // Wird per Lobby-Parameter zur Laufzeit fuer Spieler gesteuert
+showCompass = 1;
+showMap = 1;
+showNotePad = 1;
+showWatch = 1;
+showDebriefing = 1;
+showSquadRadar = 0;
+
+// Respawn & Revive
+respawn = "BASE";
+respawnDelay = 15;
+respawnOnStart = -1;
+disabledAI = 1;
+saving = 0;
+
+// Arma 3 Native Revive (funktioniert auch fuer 2 Spieler ohne Medic)
+ReviveMode = 1;
+ReviveUnconsciousStateMode = 1;
+ReviveRequiredTrait = 0;
+ReviveRequiredItems = 2; // First Aid Kit oder Medikit
+ReviveRequiredItemsFakConsumed = 1;
+ReviveDelay = 8;
+ReviveMedicSpeedMultiplier = 2;
+ReviveForceRespawnDelay = 5;
+ReviveBleedOutDuration = 240;
+
+// Built-in Garbage Collector (Server Performance)
+corpseManagerMode = 1;
+corpseLimit = 25;
+corpseRemovalMinTime = 240;
+corpseRemovalMaxTime = 600;
+wreckManagerMode = 1;
+wreckLimit = 10;
+wreckRemovalMinTime = 300;
+wreckRemovalMaxTime = 900;
+minPlayerDistance = 120;
+
+// Lobby-Parameter
+class Params
+{
+	class WS_Param_ScaleMult
+	{
+		title = "Gegner-Skalierung (zusaetzlich zur Spielerzahl)";
+		values[] = {75, 100, 130, 160};
+		texts[] = {"Leicht (75%)", "Automatisch / Standard (100%)", "Hart (130%)", "Brutal (160%)"};
+		default = 100;
+	};
+	class WS_Param_TimeOfDay
+	{
+		title = "Einsatzzeit (9. November 1983)";
+		values[] = {3, 6, 13, 22};
+		texts[] = {"03:30 Uhr - Nacht & Morgengrauen (Standard)", "06:30 Uhr - Fruehe Daemmerung", "13:00 Uhr - Grauer Wintertag", "22:00 Uhr - Tiefe Nacht"};
+		default = 3;
+	};
+	class WS_Param_Weather
+	{
+		title = "Winterwetter";
+		values[] = {0, 1, 2};
+		texts[] = {"Winternebel & leichter Schnee (Standard)", "Dichter Nebel & Schneesturm", "Klar & klirrend kalt"};
+		default = 0;
+	};
+	class WS_Param_ColdWarNav
+	{
+		title = "Navigation / 1983-Realismus";
+		values[] = {1, 0};
+		texts[] = {"1983 Realismus (Kein GPS, nur Karte & Kompass)", "Komfort (GPS erlaubt)"};
+		default = 1;
+	};
+	class WS_Param_RespawnMode
+	{
+		title = "Respawn-Regeln";
+		values[] = {1, 0};
+		texts[] = {"Standard (Basis + dynamische Wald-Checkpoints)", "Hardcore (Kein Respawn - nur Revive / Zuschauer)"};
+		default = 1;
+	};
+};
+
+#include "cfgFunctions.hpp"
+
+class CfgDebriefing
+{
+	class EndSuccessFull
+	{
+		title = "OPERATION ERFOLGREICH";
+		subtitle = "Fernspaehtrupp Marder zurueck auf bundesdeutschem Gebiet";
+		description = "Die Schluesselunterlagen wurden geborgen, der mobile Gefechtsstand sabotiert und die Bedrohung neutralisiert. Dank Ihrer Aufklaerung konnte die Krise um Able Archer 83 entschaerft werden.";
+		pictureBackground = "";
+		picture = "b_recon";
+		pictureColor[] = {0.0, 0.3, 0.6, 1};
+	};
+	class EndSuccessGround
+	{
+		title = "EXFILTRATION GELUNGEN";
+		subtitle = "Durchbruch zu Fuss ueber die innerdeutsche Grenze";
+		description = "Trotz des Verlusts der Luftunterstuetzung gelang es dem Trupp, mit den erbeuteten Unterlagen zurueck auf westdeutsches Gebiet durchzubrechen.";
+		pictureBackground = "";
+		picture = "b_recon";
+		pictureColor[] = {0.0, 0.3, 0.6, 1};
+	};
+	class EndFailed
+	{
+		title = "OPERATION GESCHEITERT";
+		subtitle = "Trupp Marder im Einsatzgebiet verloren";
+		description = "Die Verbindung zu Fernspaehtrupp Marder ist abgebrochen. Bonn dementiert offiziell jegliche Kenntnis eines Einsatzes jenseits der Grenze.";
+		pictureBackground = "";
+		picture = "KIA";
+		pictureColor[] = {0.7, 0.1, 0.1, 1};
+	};
+};
+
+class CfgRemoteExec
+{
+	class Functions
+	{
+		mode = 2;
+		jip = 1;
+	};
+	class Commands
+	{
+		mode = 2;
+		jip = 1;
+	};
+};

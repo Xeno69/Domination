@@ -13,9 +13,9 @@ private _gLead = leader _gpl;
 		_opax = isNull objectParent _x;
 		_vu = vehicle _x;
 		_dodraw = if (_opax) then {
-			private _hSel = _x selectionPosition "Head";
-			if (_hSel isEqualTo [0, 0, 0]) then {_hSel = _x selectionPosition "Pilot"};
-			_targetPos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.36 + (_distu * 0.015)];
+			private _hSel = _x selectionPosition "pilot";
+			if (_hSel isEqualTo [0, 0, 0]) then {_hSel = _x selectionPosition "Head"};
+			_targetPos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.55 + (_distu * 0.052)];
 			true
 		} else {
 			private _showCrew = call {
@@ -63,4 +63,11 @@ private _gLead = leader _gpl;
 			};
 		};
 	};
-} forEach (d_allplayers select {alive _x && {!(_x isKindOf "VirtualMan_F") && {!(_x getVariable ["xr_pluncon", false])}}});
+} forEach (d_allplayers select {
+	alive _x
+	&& {!(_x isKindOf "VirtualMan_F")}
+	&& {!(_x getVariable ["xr_pluncon", false])}
+	&& {!(_x getVariable ["ace_isunconscious", false])}
+	&& {!(_x getVariable ["xr_plno3dd", false])}
+	&& {isNil "xr_uncon_units" || {!(_x in xr_uncon_units)}}
+});

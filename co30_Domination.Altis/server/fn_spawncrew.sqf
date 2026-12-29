@@ -10,20 +10,21 @@ _grp createVehicleCrew _vec;
 private _crew = crew _vec;
 __TRACE_1("","_crew")
 if (count _crew > 0) then {
-	private _subskill = if (diag_fps > 25) then {
-		0.1 + (random 0.1)
-	} else {
-		0.12 + (random 0.04)
-	};
+	private _isAir = _vec isKindOf "Air";
+	private _isStatic = _vec isKindOf "StaticWeapon";
+	private _isUAV = unitIsUAV _vec;
+	private _nightorfog = call d_fnc_nightfograin;
 
-	if (unitIsUAV _vec) then {
-		{_x setSkill ["spotDistance", 1]} forEach _crew;
-	};
-	if (_vec isKindOf "StaticWeapon") then {
-		{
-			_x setSkill ["spotDistance", 1];
-			_x setSkill ["aimingAccuracy", random [0.05, 0.1, 0.125]];
-		} forEach _crew;
+	// Air vehicle crews / pilots keep their original untouched skill profile
+	private _airSkillArr = [];
+	private _airSubskill = 0.1;
+	if (_isAir) then {
+		_airSkillArr = [[0.1,0.05], [0.2,0.1], [0.4,0.2], [0.6,0.3], [0.65,0.3]] select d_EnemySkill;
+		_airSubskill = if (diag_fps > 25) then {
+			0.1 + (random 0.1)
+		} else {
+			0.12 + (random 0.04)
+		};
 	};
 
 	private _addus = [];
@@ -44,18 +45,14 @@ if (count _crew > 0) then {
 					__TRACE_1("","_munits")
 					if (_munits isNotEqualTo []) then {
 						private _pos = getPos _vec;
-						private _nightorfog = call d_fnc_nightfograin;
 						for "_i" from 1 to _counter do {
 							private _one_unit = _grp createUnit [selectRandom _munits, _grp, [], 0, "CARGO"];
 							//[_one_unit] joinSilent _grp;
-							_one_unit setUnitAbility ((d_skill_array # 0) + (random (d_skill_array # 1)));
-							_one_unit setSkill ["aimingAccuracy", _subskill];
-							_one_unit setSkill ["spotTime", _subskill];
 							_one_unit call d_fnc_removenvgoggles_fak;
 							//_one_unit enableStamina false;
 							//_one_unit enableFatigue false;
 							_one_unit disableAI "RADIOPROTOCOL";
-							[_one_unit, _nightorfog, true] call d_fnc_changeskill;
+							[_one_unit, 0, _nightorfog] call d_fnc_setaiskill;
 #ifdef __TT__
 							[_one_unit, 0] call d_fnc_setekmode;
 #endif
@@ -92,9 +89,19 @@ if (count _crew > 0) then {
 		if (d_with_ai && {d_with_ranked}) then {
 			[_x, 4] call d_fnc_setekmode;
 		};
-		_x setUnitAbility ((d_skill_array # 0) + (random (d_skill_array # 1)));
-		_x setSkill ["aimingAccuracy", _subskill];
-		_x setSkill ["spotTime", 0.4 + _subskill];
+		if (_isAir) then {
+			_x setUnitAbility ((_airSkillArr # 0) + (random (_airSkillArr # 1)));
+			_x setSkill ["aimingAccuracy", _airSubskill];
+			_x setSkill ["spotTime", 0.4 + _airSubskill];
+			if (_isUAV) then {
+				_x setSkill ["spotDistance", 1];
+			};
+		} else {
+			[_x, [1, 2] select _isStatic, _nightorfog, _isUAV] call d_fnc_setaiskill;
+			if (_isUAV) then {
+				_x setSkill ["spotDistance", 1];
+			};
+		};
 		//_x enableStamina false;
 		//_x enableFatigue false;
 		_x disableAI "RADIOPROTOCOL";

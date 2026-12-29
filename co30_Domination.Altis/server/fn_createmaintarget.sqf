@@ -494,6 +494,7 @@ if (!d_preemptive_special_event) then {
 	] call d_fnc_garrisonUnits;
 	if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
 		d_delinfsm append _unitstog;
+		(group (_unitstog # 0)) setVariable ["d_mt_leash", true];
 	};
 #endif
 	sleep 0.1;
@@ -675,7 +676,9 @@ if (d_allow_observers == 1 && {d_no_more_observers < 2 && {!d_preemptive_special
 		__TRACE("from createmaintarget 1")
 		private _observer = ([_xpos, _unit_array, _agrp, true, false] call d_fnc_makemgroup) # 0;
 		[_agrp, _xpos, [_trg_center, _radius], [5, 20, 40], "", 0] spawn d_fnc_MakePatrolWPX;
+		_agrp allowFleeing 0;
 		_agrp setVariable ["d_PATR", true];
+		_agrp setVariable ["d_mt_leash", true];
 		if (d_with_dynsim == 0) then {
 			[_agrp, 0] spawn d_fnc_enabledynsim;
 		};
@@ -751,6 +754,7 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 			] call d_fnc_garrisonUnits;
 			if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
 				d_delinfsm append _unitstog;
+				(group (_unitstog # 0)) setVariable ["d_mt_leash", true];
 			};
 			sleep 0.12;
 		};
@@ -795,6 +799,7 @@ if (d_occ_bldgs == 1 && {!d_preemptive_special_event}) then {
 			] call d_fnc_garrisonUnits;
 			if (!isNil "_unitstog" && {_unitstog isNotEqualTo []}) then {
 				d_delinfsm append _unitstog;
+				(group (_unitstog # 0)) setVariable ["d_mt_leash", true];
 			};
 			sleep 0.12;
 		};

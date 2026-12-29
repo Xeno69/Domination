@@ -152,6 +152,8 @@ private _logtxt = "";
 private _has_sql = 0;
 d_resp_lead_idx = -1;
 
+private _pGrp = group player;
+private _origLeadUid = _pGrp getVariable ["d_orig_leader_uid", ""];
 private _show_respawnatsql = false;
 if (d_respawnatsql in [0, 2]) then {
 	// d_respawnatsql == 2 always show respawn button, determine color later
@@ -160,7 +162,7 @@ if (d_respawnatsql in [0, 2]) then {
 			_show_respawnatsql = true;
 		};
 	} else {
-		if (!(player getVariable ["xr_isleader", false]) && {player != leader (group player)}) then {
+		if (!(player getVariable ["xr_isleader", false]) && {player != leader _pGrp && {_origLeadUid != getPlayerUID player}}) then {
 			_show_respawnatsql = true;
 		};
 	};
@@ -172,9 +174,10 @@ if (_show_respawnatsql) then {
 	_listctrl lbSetData [_cidx, "D_SQL_D"];
 	_has_sql = 1;
 	if (d_respawnatsql == 0) then {
-		if ([leader (group player)] call d_fnc_iseligibletospawnnewunit) then {
-			// the squad leader is eligible as a spawn target
-			_respawn_target = leader (group player);
+		// Only allow spawning on the original squad leader (never on a temporary deputy while original leader is dead/uncon)
+		private _sql = leader _pGrp;
+		if (_origLeadUid isEqualTo "" && {!isNull _sql && {_sql != player && {[_sql] call d_fnc_iseligibletospawnnewunit}}}) then {
+			_respawn_target = _sql;
 		};
 	} else {
 		// xr_respawnatsql == 2 allows respawn on squadmates

@@ -33,19 +33,6 @@ if ((d_smallgrps == 0 && {_doreduce}) || {_unitsPerGroupMax > 0}) then {
 
 _ret resize (count _unitliste);
 
-private _subskill = if (diag_fps < 29 && {d_skillfps == 0}) then {
-	(0.08 + (random 0.04))
-} else {
-	//(0.1 + (random 0.2))
-	switch (d_EnemySkill) do {
-		case 0: {(0.1 + (random 0.05))};
-		case 1: {(0.1 + (random 0.1))};
-		case 2: {(0.1 + (random 0.2))};
-		case 3: {(0.1 + (random 0.3))};
-		case 4: {(0.1 + (random 0.4))};
-	};
-};
-
 if (!_mchelper) then {
 	private _nnpos = _pos findEmptyPosition [0, 30, _unitliste # 0];
 	if (_nnpos isNotEqualTo []) then {_pos = _nnpos};
@@ -98,17 +85,9 @@ _women_infantry = [
 	if (d_with_ai && {d_with_ranked}) then {
 		[_one_unit, 4] call d_fnc_setekmode;
 	};
-	_one_unit setUnitAbility ((d_skill_array # 0) + (random (d_skill_array # 1)));
-	_one_unit setSkill ["aimingAccuracy", _subskill];
-	if (d_EnemySkill in [0,1,2]) then {
-		// if very low, low, normal then aim/reload skills are reduced
-		_one_unit setSkill ["aimingShake", (_subskill * 0.6)];
-		_one_unit setSkill ["reloadSpeed", (_subskill * 0.7)];
-	};
-	_one_unit setSkill ["spotTime", _subskill];
 	_ret set [_forEachIndex, _one_unit];
 	_one_unit call d_fnc_removenvgoggles_fak;
-	[_one_unit, _nightorfog, true] call d_fnc_changeskill;
+	[_one_unit, 0, _nightorfog] call d_fnc_setaiskill;
 	//_one_unit enableStamina false;
 	//_one_unit enableFatigue false;
 	_one_unit disableAI "RADIOPROTOCOL";	
