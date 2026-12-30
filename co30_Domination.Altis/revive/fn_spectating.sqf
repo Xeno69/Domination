@@ -17,6 +17,10 @@ xr_fangle = 0;
 xr_fangleY = 15;
 xr_mousecheckon = false;
 disableSerialization;
+if (!isNull (uiNamespace getVariable ["D_ATCRadarDialog", displayNull])) then {
+	closeDialog 0;
+	["RELEASE", player, getPlayerUID player] remoteExecCall ["d_fnc_atcradarserver", 2];
+};
 hintSilent "";
 if (!isNil "xr_stopspect" && {!xr_stopspect}) then  {
 	waitUntil {xr_stopspect};

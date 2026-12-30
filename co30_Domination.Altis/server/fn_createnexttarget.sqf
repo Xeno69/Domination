@@ -122,6 +122,10 @@ if (d_ao_check_for_ai < 2) then {
 #endif
 d_current_trigger = [d_cur_tgt_pos, [d_cur_target_radius  + 50, d_cur_target_radius + 50, 0, false], [d_enemy_side, "PRESENT", false], _tsar] call d_fnc_createtriggerlocal;
 __TRACE_1("","d_current_trigger")
+if (!isNil "d_mt_intel_handle" && {!scriptDone d_mt_intel_handle}) then {
+	terminate d_mt_intel_handle;
+};
+d_mt_intel_handle = 0 spawn d_fnc_mtintelreveal;
 #ifdef __TT__
 d_current_triggerTT = [d_cur_tgt_pos, [d_cur_target_radius  + 50, d_cur_target_radius + 50, 0, false], [d_enemy_side, "PRESENT", true], _tsar1] call d_fnc_createtriggerlocal;
 #endif

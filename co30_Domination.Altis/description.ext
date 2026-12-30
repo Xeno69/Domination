@@ -672,6 +672,13 @@ class Params {
 		texts[] = {"$STR_DOM_MISSIONSTRING_1007","$STR_DOM_MISSIONSTRING_922"};
 	};
 
+	class d_atcradar_show_sm {
+		title = "$STR_DOM_MISSIONSTRING_2234";
+		values[] = {0,1};
+		default = 1;
+		texts[] = {"$STR_DOM_MISSIONSTRING_1007","$STR_DOM_MISSIONSTRING_922"};
+	};
+
 	class d_cruisestrike {
 		title = "$STR_DOM_MISSIONSTRING_2166";
 		values[] = {0,1,2};

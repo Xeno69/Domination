@@ -10,7 +10,7 @@ if (_cmd == "UNLOAD") exitWith {
 	uiNamespace setVariable ["D_ATCRadarDialog", nil];
 	d_atc_ui_targetMode = false;
 	d_atc_ui_lastZoomTxt = "";
-	["RELEASE", player] remoteExecCall ["d_fnc_atcradarserver", 2];
+	["RELEASE", player, getPlayerUID player] remoteExecCall ["d_fnc_atcradarserver", 2];
 };
 
 if (isNull _disp) exitWith {};
@@ -146,13 +146,19 @@ if (_cmd == "SEND_ORDER") exitWith {
 				};
 			} forEach (missionNamespace getVariable ["d_atc_ui_aircraft", []]);
 
-			// Runway exclusion zone (+18m margin) so vertical-landing aircraft stay clear of the runway
-			private _rwyMrk = missionNamespace getVariable ["d_atc_ui_rwyMarker", "d_runwaymarker"];
-			private _rwyArea = if (markerPos _rwyMrk isNotEqualTo [0, 0, 0]) then {
-				private _rs = markerSize _rwyMrk;
-				[markerPos _rwyMrk, (_rs # 0) + 18, (_rs # 1) + 18, markerDir _rwyMrk, true]
+			// Runway exclusion zone (+18m margin) so vertical-landing aircraft stay clear of the true runway
+			private _rwyGeom = missionNamespace getVariable ["d_atc_ui_rwyGeom", []];
+			private _rwyArea = if (_rwyGeom isNotEqualTo []) then {
+				_rwyGeom params ["_rgPos", "_rgHalfLen", "_rgHalfW", "_rgDir"];
+				[_rgPos, _rgHalfW + 18, _rgHalfLen + 18, _rgDir, true]
 			} else {
-				[]
+				private _rwyMrk = missionNamespace getVariable ["d_atc_ui_rwyMarker", "d_runwaymarker"];
+				if (markerPos _rwyMrk isNotEqualTo [0, 0, 0]) then {
+					private _rs = markerSize _rwyMrk;
+					[markerPos _rwyMrk, (_rs # 0) + 18, (_rs # 1) + 18, markerDir _rwyMrk, true]
+				} else {
+					[]
+				}
 			};
 
 			// Avoid blocking service pads and bonus spawn markers
@@ -275,7 +281,8 @@ if (_cmd == "SEND_ORDER") exitWith {
 
 	// Warn controller if issuing runway takeoff/landing while runway is occupied
 	private _rwyMarker = missionNamespace getVariable ["d_atc_ui_rwyMarker", "d_runwaymarker"];
-	if (_isRwyOrder && {_orderType in ["TAKEOFF", "LANDING"] && {(markerColor _rwyMarker) == "ColorRed"}}) then {
+	private _rwyOcc = missionNamespace getVariable ["d_atc_ui_rwyOccupied", (markerColor _rwyMarker) == "ColorRed"];
+	if (_isRwyOrder && {_orderType in ["TAKEOFF", "LANDING"] && {_rwyOcc}}) then {
 		systemChat (localize "STR_DOM_MISSIONSTRING_2215");
 		playSound "FD_CP_Not_Clear_F";
 	} else {
@@ -290,7 +297,8 @@ if (_cmd == "BROADCAST") exitWith {
 	private _msg = ctrlText (_disp displayCtrl 7841);
 	if (_msg isEqualTo "") then {
 		private _rwyMarker = missionNamespace getVariable ["d_atc_ui_rwyMarker", "d_runwaymarker"];
-		_msg = if ((markerColor _rwyMarker) == "ColorRed") then {
+		private _rwyOcc = missionNamespace getVariable ["d_atc_ui_rwyOccupied", (markerColor _rwyMarker) == "ColorRed"];
+		_msg = if (_rwyOcc) then {
 			localize "STR_DOM_MISSIONSTRING_2201"
 		} else {
 			localize "STR_DOM_MISSIONSTRING_2200"

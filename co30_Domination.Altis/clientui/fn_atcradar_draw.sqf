@@ -245,23 +245,17 @@ for "_s" from 0 to 6 do {
 };
 
 // ================= 3. RUNWAY & APPROACH CORRIDOR OVERLAY =================
-if (_showRunway && {_hasRunway}) then {
-	private _rPos = markerPos _rwyMarker;
-	private _rSize = markerSize _rwyMarker;
-	private _rawDir = (((markerDir _rwyMarker) % 360) + 360) % 360;
-	// Long axis of the runway marker rectangle (handles both width > height and height > width)
-	private _longDir = if ((_rSize # 0) > (_rSize # 1)) then {(_rawDir + 90) % 360} else {_rawDir};
-	private _rDir = _longDir % 180;
-	private _rDirOpp = _rDir + 180;
-	private _rwyOccupied = (markerColor _rwyMarker) == "ColorRed";
+private _rwyGeom = missionNamespace getVariable ["d_atc_ui_rwyGeom", []];
+if (_showRunway && {_hasRunway && {_rwyGeom isNotEqualTo []}}) then {
+	_rwyGeom params ["_rPos", "_halfLen", "_halfWidth", "_rDir", "_rDirOpp"];
+	private _rwyOccupied = missionNamespace getVariable ["d_atc_ui_rwyOccupied", (markerColor _rwyMarker) == "ColorRed"];
 	private _rwyCol = if (_rwyOccupied) then {[1.0, 0.22, 0.20, 0.95]} else {[0.20, 1.0, 0.45, 0.90]};
 	private _corCol = if (_rwyOccupied) then {[1.0, 0.28, 0.22, 0.42]} else {[0.20, 0.95, 0.50, 0.38]};
 
-	// Runway rectangle (uses raw marker dimensions & angle)
-	_map drawRectangle [_rPos, _rSize # 0, _rSize # 1, _rawDir, _rwyCol, "#(rgb,8,8,3)color(0.15,0.6,0.3,0.18)"];
+	// Runway rectangle: halfWidth (X) perpendicular to runway, halfLen (Y) aligned with _rDir
+	_map drawRectangle [_rPos, _halfWidth, _halfLen, _rDir, _rwyCol, "#(rgb,8,8,3)color(0.15,0.6,0.3,0.18)"];
 
 	// Extended centerlines & approach funnels (3.5 km each side along the true runway axis)
-	private _halfLen = (_rSize # 0) max (_rSize # 1);
 	private _endA = _rPos getPos [_halfLen, _rDirOpp];
 	private _endB = _rPos getPos [_halfLen, _rDir];
 	private _extA = _endA getPos [3500, _rDirOpp];
@@ -294,10 +288,17 @@ if (_showGround) then {
 	};
 
 	// Active Side Mission marker (if present)
-	if (markerPos "d_sm_marker" isNotEqualTo [0, 0, 0]) then {
-		private _smPos = markerPos "d_sm_marker";
-		_map drawEllipse [_smPos, 220, 220, 0, [1.0, 0.78, 0.20, 0.65], ""];
-		_map drawIcon ["\A3\ui_f\data\map\markers\military\warning_CA.paa", [1.0, 0.82, 0.25, 0.85], _smPos, 18, 18, 0, "SM", 1, 0.032, "RobotoCondensed", "right"];
+	private _smDrawPos = markerPos "d_sm_marker";
+	if (_smDrawPos isEqualTo [0, 0, 0]) then {
+		private _smIdx = missionNamespace getVariable ["d_cur_sm_idx", -1];
+		if (_smIdx != -1) then {
+			_smDrawPos = markerPos (format ["d_XMISSIONM%1", _smIdx + 1]);
+		};
+	};
+	if (_smDrawPos isNotEqualTo [0, 0, 0]) then {
+		private _smLbl = if ((missionNamespace getVariable ["d_atcradar_show_sm", 1]) == 0) then {"SM (NO CAS)"} else {"SM"};
+		_map drawEllipse [_smDrawPos, 220, 220, 0, [1.0, 0.78, 0.20, 0.65], ""];
+		_map drawIcon ["\A3\ui_f\data\map\markers\military\warning_CA.paa", [1.0, 0.82, 0.25, 0.85], _smDrawPos, 18, 18, 0, _smLbl, 1, 0.032, "RobotoCondensed", "right"];
 	};
 
 	// Friendly deployed MHQs

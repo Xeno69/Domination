@@ -105,6 +105,9 @@ private _spawn_qrf_wave = {
 		_vpos set [2, 0];
 		private _reta = [1, _vpos, [_vtype, d_enemy_side_short] call d_fnc_getunitlistv, _vgrp, _vpos getDir _target_pos, true, true, true] call d_fnc_makevgroup;
 		d_x_sm_vec_rem_ar append (_reta # 0);
+		if (missionNamespace getVariable ["d_atcradar_show_sm", 1] == 0) then {
+			{_x setVariable ["d_atc_ignore", true, true]} forEach (_reta # 0);
+		};
 		d_x_sm_rem_ar append (_reta # 1);
 		_vgrp allowFleeing 0;
 		private _vwp = _vgrp addWaypoint [_target_pos, 40];

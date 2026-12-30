@@ -30,22 +30,46 @@ private _fnc_isOpValid = {
 	&& {!(_op getVariable ["ace_isunconscious", false])}}}}}}
 };
 
+private _fnc_notifySideStatus = {
+	params ["_sKey", "_isOnline", ["_opName", ""], ["_excludeUnit", objNull]];
+	private _owners = [];
+	{
+		if (alive _x && {isPlayer _x && {_x != _excludeUnit}}) then {
+			private _s = side (group _x);
+			private _k = if (_s == blufor) then {"W"} else {if (_s == opfor) then {"E"} else {"G"}};
+			if (_k == _sKey) then {
+				_owners pushBackUnique (owner _x);
+			};
+		};
+	} forEach (allPlayers - entities "HeadlessClient_F");
+	if (_owners isNotEqualTo []) then {
+		["STATUS", objNull, _isOnline, _opName] remoteExecCall ["d_fnc_atc_notify", _owners];
+	};
+};
+
 private _fnc_clearSeat = {
-	params ["_sKey"];
+	params ["_sKey", ["_notify", true]];
+	private _prevMeta = d_atc_op_meta getOrDefault [_sKey, []];
 	d_atc_op_meta deleteAt _sKey;
 	d_atc_operators set [_sKey, [objNull, ""]];
 	publicVariable "d_atc_operators";
+	if (_notify && {_prevMeta isNotEqualTo []}) then {
+		private _prevOp = _prevMeta # 0;
+		private _prevName = if (count _prevMeta > 3) then {_prevMeta # 3} else {""};
+		[_sKey, false, _prevName, _prevOp] call _fnc_notifySideStatus;
+	};
 };
 
 private _fnc_startWatchdog = {
 	if (!isNil "d_atc_watchdog" && {!scriptDone d_atc_watchdog}) exitWith {};
-	d_atc_watchdog = 0 spawn {
+	d_atc_watchdog = [_fnc_notifySideStatus] spawn {
 		scriptName "spawn_atc_watchdog";
+		params ["_fnc_notify"];
 		while {count d_atc_op_meta > 0} do {
 			sleep 3;
 			private _toFree = [];
 			{
-				_y params ["_op", "_uid"];
+				_y params ["_op", "_uid", "", ["_opName", ""]];
 				if (
 					isNull _op
 					|| {!alive _op
@@ -55,15 +79,20 @@ private _fnc_startWatchdog = {
 					|| {_op getVariable ["xr_pluncon", false]
 					|| {_op getVariable ["ace_isunconscious", false]}}}}}}
 				) then {
-					_toFree pushBack _x;
+					_toFree pushBack [_x, _op, _opName];
 				};
 			} forEach d_atc_op_meta;
 			if (_toFree isNotEqualTo []) then {
 				{
-					d_atc_op_meta deleteAt _x;
-					d_atc_operators set [_x, [objNull, ""]];
+					_x params ["_sk"];
+					d_atc_op_meta deleteAt _sk;
+					d_atc_operators set [_sk, [objNull, ""]];
 				} forEach _toFree;
 				publicVariable "d_atc_operators";
+				{
+					_x params ["_sk", "_prevOp", "_prevName"];
+					[_sk, false, _prevName, _prevOp] call _fnc_notify;
+				} forEach _toFree;
 			};
 		};
 	};
@@ -100,6 +129,32 @@ if (_action == "PILOT_KILLED") exitWith {
 	};
 };
 
+// ================= RELEASE ATC SEAT (before isPlayer check, as dead/respawning unit may lose isPlayer/owner) =================
+if (_action == "RELEASE") exitWith {
+	params ["", ["_caller", objNull, [objNull]], ["_uid", "", [""]]];
+	if (_uid isEqualTo "" && {!isNull _caller && {isPlayer _caller}}) then {
+		_uid = getPlayerUID _caller;
+	};
+	private _remOwner = if (isMultiplayer && {isRemoteExecuted}) then {remoteExecutedOwner} else {-1};
+	private _toFree = [];
+	{
+		_y params ["_op", "_opUid", "_opOwner"];
+		if (
+			(!isNull _caller && {_op == _caller})
+			|| {_uid isNotEqualTo "" && {_opUid == _uid}}
+			|| {_remOwner > 0 && {_opOwner == _remOwner}}
+			|| {!([_op, _opUid] call _fnc_isOpValid)}
+		) then {
+			_toFree pushBack _x;
+		};
+	} forEach d_atc_op_meta;
+	if (_toFree isNotEqualTo []) then {
+		{
+			[_x] call _fnc_clearSeat;
+		} forEach _toFree;
+	};
+};
+
 // All remaining actions require a valid remote player caller
 params ["", ["_caller", objNull, [objNull]]];
 if (isNull _caller || {!isPlayer _caller}) exitWith {};
@@ -123,20 +178,13 @@ if (_action == "CLAIM") exitWith {
 	};
 
 	if (_curMeta isEqualTo [] || {(_curMeta # 0) == _caller}) then {
+		private _isNewClaim = (_curMeta isEqualTo []);
 		d_atc_op_meta set [_sKey, [_caller, _callerUid, owner _caller, _callerName]];
 		d_atc_operators set [_sKey, [_caller, _callerName]];
 		publicVariable "d_atc_operators";
 		call _fnc_startWatchdog;
-	};
-};
-
-// ================= RELEASE ATC SEAT =================
-if (_action == "RELEASE") exitWith {
-	private _curMeta = d_atc_op_meta getOrDefault [_sKey, []];
-	if (_curMeta isNotEqualTo []) then {
-		_curMeta params ["_curOp", "_curUid"];
-		if (_curOp == _caller || {_curUid == _callerUid} || {!([_curOp, _curUid] call _fnc_isOpValid)}) then {
-			[_sKey] call _fnc_clearSeat;
+		if (_isNewClaim) then {
+			[_sKey, true, _callerName, _caller] call _fnc_notifySideStatus;
 		};
 	};
 };

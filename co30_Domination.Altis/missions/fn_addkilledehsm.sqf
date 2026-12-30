@@ -14,3 +14,6 @@ _this addEventHandler ["handleDamage", {call d_fnc_CheckSMShotHD}];
 _this addEventHandler ["hit", {call d_fnc_smhiteh}];
 #endif
 d_x_sm_vec_rem_ar pushBack _this;
+if (missionNamespace getVariable ["d_atcradar_show_sm", 1] == 0) then {
+	_this setVariable ["d_atc_ignore", true, true];
+};

@@ -7,6 +7,23 @@ if (!alive player || {player getVariable ["xr_pluncon", false] || {player getVar
 
 params [["_mode", "", [""]]];
 
+// ================= ATC OPERATOR ONLINE / OFFLINE STATUS =================
+if (_mode == "STATUS") exitWith {
+	params ["", "", ["_isOnline", false], ["_opName", ""]];
+	private _txt = if (_isOnline) then {
+		format [localize "STR_DOM_MISSIONSTRING_2232", _opName]
+	} else {
+		format [localize "STR_DOM_MISSIONSTRING_2233", _opName]
+	};
+	playSound "ReadoutClick";
+	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
+		private _hdr = if (_isOnline) then {"ATC RADAR ONLINE"} else {"ATC RADAR OFFLINE"};
+		private _sty = if (_isOnline) then {"success"} else {"info"};
+		[_hdr, _txt, _sty, 8, "", "atc_status"] call d_fnc_notify;
+	};
+	systemChat _txt;
+};
+
 // ================= TOWER PING (Pilot requests clearance) =================
 if (_mode == "PING") exitWith {
 	params ["", "", ["_reqType", ""], ["_pilotName", ""], ["_vehName", ""]];

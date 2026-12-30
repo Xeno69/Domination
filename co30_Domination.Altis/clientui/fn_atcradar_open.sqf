@@ -18,7 +18,6 @@ private _sKey = call {
 
 // Map-portable base & runway detection
 private _rwyMarker = if (d_tt_ver && {_sKey == "E"}) then {"d_runwaymarker_o"} else {"d_runwaymarker"};
-private _hasRunway = markerPos _rwyMarker isNotEqualTo [0, 0, 0];
 
 private _termInfo = (missionNamespace getVariable ["d_atc_terminals", createHashMap]) getOrDefault [_sKey, []];
 private _basePos = if (_termInfo isNotEqualTo [] && {count _termInfo >= 2}) then {
@@ -31,16 +30,108 @@ private _basePos = if (_termInfo isNotEqualTo [] && {count _termInfo >= 2}) then
 	#endif
 };
 
+// Resolve nearest true engine runway from CfgWorlds (primary + SecondaryAirports) within 2.5 km of base
+private _engRwy = [];
+private _wCfg = configFile >> "CfgWorlds" >> worldName;
+private _apCfgs = [_wCfg] + ("true" configClasses (_wCfg >> "SecondaryAirports"));
+private _bestApDist = 2500;
+{
+	private _ilsPos = getArray (_x >> "ilsPosition");
+	private _ilsDir = getArray (_x >> "ilsDirection");
+	if (count _ilsPos >= 2 && {count _ilsDir >= 3 && {(_ilsPos # 0) != 0 || {(_ilsPos # 1) != 0}}}) then {
+		private _p0 = [_ilsPos # 0, _ilsPos # 1, 0];
+		// Arma 3 ilsDirection = [x, z, y], pointing opposite to landing heading
+		private _appDir = (((_ilsDir # 0) atan2 (_ilsDir # 2)) + 360) % 360;
+		private _landDir = (_appDir + 180) % 360;
+		private _ux = sin _landDir;
+		private _uy = cos _landDir;
+		private _px = cos _landDir;
+		private _py = -_ux;
+
+		private _minAlong = 0;
+		private _maxAlong = 0;
+		private _taxiPts = (getArray (_x >> "ilsTaxiIn")) + (getArray (_x >> "ilsTaxiOff"));
+		for "_ti" from 0 to (count _taxiPts - 2) step 2 do {
+			private _dx = (_taxiPts # _ti) - (_p0 # 0);
+			private _dy = (_taxiPts # (_ti + 1)) - (_p0 # 1);
+			private _lat = abs ((_dx * _px) + (_dy * _py));
+			if (_lat <= 25) then {
+				private _along = (_dx * _ux) + (_dy * _uy);
+				if (abs _along <= 2000) then {
+					_minAlong = _minAlong min _along;
+					_maxAlong = _maxAlong max _along;
+				};
+			};
+		};
+
+		private _rCenter = [];
+		private _rHalfLen = 550;
+		if ((_maxAlong - _minAlong) >= 350) then {
+			private _span = (_maxAlong - _minAlong) min 2400;
+			_rCenter = _p0 getPos [(_minAlong + _maxAlong) * 0.5, _landDir];
+			_rHalfLen = _span * 0.5;
+		} else {
+			_rCenter = _p0 getPos [450, _landDir];
+			_rHalfLen = 550;
+		};
+		_rCenter set [2, 0];
+
+		private _dBase = _rCenter distance2D _basePos;
+		if (_dBase < _bestApDist) then {
+			_bestApDist = _dBase;
+			_engRwy = [_rCenter, _rHalfLen, 22, _landDir % 180];
+		};
+	};
+} forEach _apCfgs;
+
+// Validate d_runwaymarker (guards against missing, tiny/non-rectangle, misplaced, or 90-deg misoriented markers)
+private _rwyGeom = [];
+private _mPos = markerPos _rwyMarker;
+private _mShapeOk = false;
+private _mAxis = 0;
+private _mMax = 0;
+private _mMin = 0;
+if (_mPos isNotEqualTo [0, 0, 0]) then {
+	_mPos set [2, 0];
+	private _mSize = markerSize _rwyMarker;
+	_mMax = (_mSize # 0) max (_mSize # 1);
+	_mMin = (_mSize # 0) min (_mSize # 1);
+	private _mRawDir = (((markerDir _rwyMarker) % 360) + 360) % 360;
+	private _mLongDir = if ((_mSize # 0) > (_mSize # 1)) then {(_mRawDir + 90) % 360} else {_mRawDir};
+	_mAxis = _mLongDir % 180;
+	_mShapeOk = (markerShape _rwyMarker == "RECTANGLE") && {_mMax >= 150} && {_mMax >= (_mMin * 3)};
+};
+
+if (_engRwy isNotEqualTo []) then {
+	_engRwy params ["_eCenter", "_eHalfLen", "_eHalfW", "_eAxis"];
+	private _markerMatchesEngine = false;
+	if (_mShapeOk) then {
+		private _angDiff = abs (_mAxis - _eAxis);
+		if (_angDiff > 90) then {_angDiff = 180 - _angDiff};
+		private _ex = cos _eAxis;
+		private _ey = -(sin _eAxis);
+		private _latOff = abs ((((_mPos # 0) - (_eCenter # 0)) * _ex) + (((_mPos # 1) - (_eCenter # 1)) * _ey));
+		_markerMatchesEngine = (_angDiff <= 15) && {_latOff <= 90} && {(_mPos distance2D _eCenter) <= (_eHalfLen + 350)};
+	};
+	if (_markerMatchesEngine) then {
+		_rwyGeom = [_mPos, _mMax, _mMin max 15, _mAxis, _mAxis + 180, true];
+	} else {
+		_rwyGeom = [_eCenter, _eHalfLen, _eHalfW, _eAxis, _eAxis + 180, false];
+	};
+} else {
+	if (_mShapeOk) then {
+		_rwyGeom = [_mPos, _mMax, _mMin max 15, _mAxis, _mAxis + 180, true];
+	};
+};
+
+private _hasRunway = _rwyGeom isNotEqualTo [];
+d_atc_ui_rwyGeom = _rwyGeom;
+d_atc_ui_rwyOccupied = false;
+
 // Build dynamic runway / landing pad list for this map (works on Altis and any other map!)
 d_atc_ui_runways = [];
 if (_hasRunway) then {
-	private _rPos = markerPos _rwyMarker;
-	private _rSize = markerSize _rwyMarker;
-	private _rawDir = (((markerDir _rwyMarker) % 360) + 360) % 360;
-	// Align runway heading to the LONG axis of the marker rectangle (handles both width > height and height > width)
-	private _longDir = if ((_rSize # 0) > (_rSize # 1)) then {(_rawDir + 90) % 360} else {_rawDir};
-	private _rDir = _longDir % 180; // 0..179 deg (e.g. 042° -> RWY 04)
-	private _rDirOpp = _rDir + 180; // 180..359 deg (e.g. 222° -> RWY 22)
+	_rwyGeom params ["_rPos", "_halfLen", "", "_rDir", "_rDirOpp"];
 
 	private _numA = round (_rDir / 10);
 	if (_numA == 0) then {_numA = 36};
@@ -53,14 +144,14 @@ if (_hasRunway) then {
 	private _hdgAStr = format ["%1%2%3", ["", "0"] select (_hdgA < 100), ["", "0"] select (_hdgA < 10), _hdgA];
 	private _hdgBStr = format ["%1%2%3", ["", "0"] select (_hdgB < 100), ["", "0"] select (_hdgB < 10), _hdgB];
 
-	private _halfLen = ((_rSize # 0) max (_rSize # 1)) * 0.75;
-	private _thrA = _rPos getPos [_halfLen, _rDirOpp];
-	private _thrB = _rPos getPos [_halfLen, _rDir];
+	private _thrOff = _halfLen * 0.75;
+	private _thrA = _rPos getPos [_thrOff, _rDirOpp];
+	private _thrB = _rPos getPos [_thrOff, _rDir];
 
 	d_atc_ui_runways pushBack [format ["RWY %1 (%2°)", _strA, _hdgAStr], format ["RWY %1", _strA], _thrA, _hdgA, true];
 	d_atc_ui_runways pushBack [format ["RWY %1 (%2°)", _strB, _hdgBStr], format ["RWY %1", _strB], _thrB, _hdgB, true];
 } else {
-	// Fallback only for maps without a runway marker
+	// Fallback only for maps without a runway
 	d_atc_ui_runways pushBack ["BASE HELIPAD", "HELIPAD", [_basePos # 0, _basePos # 1, 0], 0, false];
 };
 
@@ -113,6 +204,50 @@ private _initScale = (10000 / (worldSize max 8192)) min 0.45 max 0.06;
 _map ctrlMapAnimAdd [0, _initScale, d_atc_ui_basePos];
 ctrlMapAnimCommit _map;
 
+// Helper: returns true only if aircraft is equipped with rockets, missiles, bombs, or a real autocannon (not side/door MGs)
+d_atc_fnc_canAttack = {
+	params [["_veh", objNull]];
+	if (isNull _veh || {!alive _veh || {!(_veh isKindOf "Air")}}) exitWith {false};
+
+	private _mags = [];
+	{
+		_mags pushBackUnique (_x # 0);
+	} forEach (magazinesAllTurrets _veh);
+	{
+		if (_x isNotEqualTo "") then {_mags pushBackUnique _x};
+	} forEach (getPylonMagazines _veh);
+
+	private _canAtk = false;
+	{
+		private _ammo = getText (configFile >> "CfgMagazines" >> _x >> "ammo");
+		if (_ammo isNotEqualTo "") then {
+			private _aCfg = configFile >> "CfgAmmo" >> _ammo;
+			private _sim = toLowerANSI (getText (_aCfg >> "simulation"));
+			if (
+				_sim in ["shotrocket", "shotmissile", "shotshell", "shotsubmunitions"]
+				|| {_ammo isKindOf "BombCore"
+				|| {_ammo isKindOf "MissileCore"
+				|| {_ammo isKindOf "RocketCore"
+				|| {_ammo isKindOf "ShellCore"}}}}
+			) exitWith {
+				_canAtk = true;
+			};
+			if (_sim == "shotbullet") then {
+				private _exp = getNumber (_aCfg >> "explosive");
+				private _indHit = getNumber (_aCfg >> "indirectHit");
+				private _hit = getNumber (_aCfg >> "hit");
+				private _cal = getNumber (_aCfg >> "caliber");
+				if ((_exp >= 0.25 && {_indHit >= 8 && {_hit >= 35}}) || {_hit >= 50 && {_cal >= 3.0}}) then {
+					_canAtk = true;
+				};
+			};
+		};
+		if (_canAtk) exitWith {};
+	} forEach _mags;
+
+	_canAtk
+};
+
 // Claim active ATC operator seat on server
 ["CLAIM", player] remoteExecCall ["d_fnc_atcradarserver", 2];
 
@@ -155,7 +290,14 @@ while {!isNull _disp} do {
 	// Update Runway status badge
 	private _rwyCtrl = _disp displayCtrl 7802;
 	if (_hasRunway) then {
-		private _rwyOccupied = (markerColor _rwyMarker) == "ColorRed";
+		_rwyGeom params ["_rgPos", "_rgHalfLen", "_rgHalfW", "_rgDir", "", "_rgUseMrk"];
+		private _rwyOccupied = if (_rgUseMrk) then {
+			(markerColor _rwyMarker) == "ColorRed"
+		} else {
+			private _rwyCheckArea = [_rgPos, _rgHalfW + 5, _rgHalfLen + 5, _rgDir, true];
+			(vehicles findIf {alive _x && {!(_x isKindOf "ParachuteBase") && {((getPosATLVisual _x) # 2) < 5 && {_x inArea _rwyCheckArea}}}}) != -1
+		};
+		d_atc_ui_rwyOccupied = _rwyOccupied;
 		if (_rwyOccupied) then {
 			_rwyCtrl ctrlSetText (localize "STR_DOM_MISSIONSTRING_2201");
 			_rwyCtrl ctrlSetTextColor [1.0, 0.36, 0.34, 1];
@@ -166,6 +308,7 @@ while {!isNull _disp} do {
 			_rwyCtrl ctrlSetBackgroundColor [0.05, 0.18, 0.11, 0.95];
 		};
 	} else {
+		d_atc_ui_rwyOccupied = false;
 		_rwyCtrl ctrlSetText "ATC HELIPAD";
 		_rwyCtrl ctrlSetTextColor [0.42, 0.88, 1.0, 1];
 		_rwyCtrl ctrlSetBackgroundColor [0.05, 0.11, 0.16, 0.95];
@@ -191,13 +334,31 @@ while {!isNull _disp} do {
 	private _vehList = _airList apply {_x # 2};
 	d_atc_ui_aircraft = _vehList;
 
-	// Scan hostile air (>= 30m AGL) and hostile ground/naval combat vehicles at 2.5 Hz (fast onDraw)
+	// Scan hostile air (>= 30m AGL) and mobile hostile ground/naval vehicles (no StaticWeapon, no ignored convoys/SMs) at 2.5 Hz
+	private _hideSmTargets = (missionNamespace getVariable ["d_atcradar_show_sm", 1]) == 0;
+	private _smExclPos = [];
+	if (_hideSmTargets) then {
+		private _smIdx = missionNamespace getVariable ["d_cur_sm_idx", -1];
+		if (_smIdx != -1) then {
+			private _smMrkPos = markerPos (format ["d_XMISSIONM%1", _smIdx + 1]);
+			if (_smMrkPos isNotEqualTo [0, 0, 0]) then {
+				_smExclPos = _smMrkPos;
+			} else {
+				if (!isNil "d_x_sm_pos" && {d_x_sm_pos isNotEqualTo []}) then {
+					_smExclPos = d_x_sm_pos # 0;
+				};
+			};
+		};
+	};
+	private _mtRefPos = missionNamespace getVariable ["d_cur_tgt_pos", []];
+	private _mtRefRad = (missionNamespace getVariable ["d_cur_target_radius", 300]) + 450;
+
 	private _hAir = [];
 	private _hGnd = [];
 	{
-		if (alive _x && {!(_x isKindOf "ParachuteBase")}) then {
+		if (alive _x && {!(_x isKindOf "ParachuteBase") && {!(_x getVariable ["d_atc_ignore", false])}}) then {
 			private _isAir = _x isKindOf "Air";
-			if (_isAir || {_x isKindOf "LandVehicle" || {_x isKindOf "StaticWeapon" || {_x isKindOf "Ship"}}}) then {
+			if (_isAir || {(_x isKindOf "LandVehicle" && {!(_x isKindOf "StaticWeapon")}) || {_x isKindOf "Ship"}}) then {
 				private _eff = effectiveCommander _x;
 				private _vSide = if (!isNull _eff && {alive _eff}) then {
 					side (group _eff)
@@ -214,7 +375,13 @@ while {!isNull _disp} do {
 							_hAir pushBack _x;
 						};
 					} else {
-						_hGnd pushBack _x;
+						private _inHiddenSm = _hideSmTargets
+							&& {_smExclPos isNotEqualTo []
+							&& {_x distance2D _smExclPos < 650
+							&& {_mtRefPos isEqualTo [] || {_x distance2D _mtRefPos > _mtRefRad}}}};
+						if (!_inHiddenSm) then {
+							_hGnd pushBack _x;
+						};
 					};
 				};
 			};
@@ -353,14 +520,17 @@ while {!isNull _disp} do {
 			_reqLine = format ["<br/><t color='#ffd652'>REQ: %1 (%2)</t>", _rqTxt, _req # 2];
 		};
 
+		private _canAtk = [_v] call d_atc_fnc_canAttack;
+		private _roleTag = if (_canAtk) then {"<t color='#56f58c'>[ATK]</t>"} else {"<t color='#8aa0b5'>[UTIL]</t>"};
+
 		_telCtrl ctrlSetStructuredText parseText format [
-			"<t size='0.94' font='PuristaMedium' color='#dce6f0'><t font='PuristaSemibold' color='#62ceff'>%1</t> | Crew: %2<br/>ALT: %3m AGL (%4m ASL) | SPD: %5 km/h | HDG: %6°<br/>BASE: %7 km (BRG %8°) | FUEL: %9%11 | HULL: %10%11<br/>ORDER: %12%13</t>",
+			"<t size='0.94' font='PuristaMedium' color='#dce6f0'><t font='PuristaSemibold' color='#62ceff'>%1</t> %14 | Crew: %2<br/>ALT: %3m AGL (%4m ASL) | SPD: %5 km/h | HDG: %6°<br/>BASE: %7 km (BRG %8°) | FUEL: %9%11 | HULL: %10%11<br/>ORDER: %12%13</t>",
 			_vName,
-			(_crewNames joinString ", ") select [0, 42],
+			(_crewNames joinString ", ") select [0, 38],
 			_altAgl, _altAsl, _spd, _hdg,
 			_distBase, _brgFromBase,
 			_fuel, _hp, "%",
-			_ordStr, _reqLine
+			_ordStr, _reqLine, _roleTag
 		];
 	} else {
 		_telCtrl ctrlSetStructuredText parseText "<t size='0.94' font='PuristaMedium' color='#8aa0b5'>No active friendly aircraft selected.</t>";

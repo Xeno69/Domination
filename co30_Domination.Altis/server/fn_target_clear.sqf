@@ -8,6 +8,15 @@ __TRACE_1("","_this")
 private _fn_start_time = time;
 diag_log ["start of fn_target_clear.sqf"];
 
+if (!isNil "d_mt_intel_handle" && {!scriptDone d_mt_intel_handle}) then {
+	terminate d_mt_intel_handle;
+	d_mt_intel_handle = nil;
+};
+if (!isNil "d_mt_intel_markers") then {
+	{deleteMarker _x} forEach d_mt_intel_markers;
+	d_mt_intel_markers = [];
+};
+
 sleep 1.123;
 
 d_enable_awareness = false;

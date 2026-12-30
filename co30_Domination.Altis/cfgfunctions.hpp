@@ -703,6 +703,7 @@ class cfgFunctions {
 			addc(lastchance);
 			addc(mtcounterattack);
 			addc(mtfortified);
+			addc(mtintelreveal);
 			addc(cruisestrike);
 			addc(radiotowerdefense);
 			addc(radiotowergenoff);

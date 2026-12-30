@@ -13,6 +13,14 @@ d_player_in_vec = false;
 uiNamespace setVariable ["BIS_fnc_guiMessage_status", false];
 
 deleteMarkerLocal "d_atc_order_marker";
+private _atcOpen = !isNull (uiNamespace getVariable ["D_ATCRadarDialog", displayNull]);
+if (_atcOpen) then {
+	closeDialog 0;
+};
+private _atcOps = missionNamespace getVariable ["d_atc_operators", createHashMap];
+if (_atcOpen || {!isNil "d_atc_client_sidekey" && {((_atcOps getOrDefault [d_atc_client_sidekey, [objNull]]) # 0) == player}}) then {
+	["RELEASE", player, getPlayerUID player] remoteExecCall ["d_fnc_atcradarserver", 2];
+};
 private _atcVeh = vehicle player;
 if (_atcVeh != player && {_atcVeh isKindOf "Air" && {((_atcVeh getVariable ["d_atc_order", []]) isNotEqualTo []) || {(_atcVeh getVariable ["d_atc_req", []]) isNotEqualTo []}}}) then {
 	["PILOT_KILLED", player, _atcVeh] remoteExecCall ["d_fnc_atcradarserver", 2];

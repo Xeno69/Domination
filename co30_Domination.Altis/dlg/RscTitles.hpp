@@ -1309,7 +1309,7 @@ class d_RscBarMHQTake {
 class d_mtbestplayers_rsc {
 	idd = -1;
 	movingEnable = 0;
-	duration = 10;
+	duration = 25;
 	fadein = 0.4;
 	fadeout = 0.6;
 	name = "d_mtbestplayers_rsc";

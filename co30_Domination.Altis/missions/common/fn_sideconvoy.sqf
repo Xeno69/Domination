@@ -28,6 +28,7 @@ for "_i" from 0 to (_numconfv - 1) do {
 	if (d_with_dynsim == 0) then {
 		_onevec setVariable ["d_nodyn", true];
 	};
+	_onevec setVariable ["d_atc_ignore", true, true];
 	_onevec allowDamage false;
 	_onevec setVectorUp [0,0,1];
 	_onevec forceFollowRoad false;

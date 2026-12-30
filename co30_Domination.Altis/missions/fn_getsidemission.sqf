@@ -64,6 +64,27 @@ if (_cur_sm_idx < 50000) then {
 sleep 7.012;
 [_cur_sm_idx] call d_fnc_s_sm_up;
 
+// If server disabled Side Mission targets in ATC Radar, flag all SM vehicles cleanly (including delayed spawns)
+if (missionNamespace getVariable ["d_atcradar_show_sm", 1] == 0) then {
+	0 spawn {
+		scriptName "spawn_atc_ignore_sm";
+		{
+			if (!isNull _x && {!(_x getVariable ["d_atc_ignore", false])}) then {
+				_x setVariable ["d_atc_ignore", true, true];
+			};
+		} forEach d_x_sm_vec_rem_ar;
+		for "_i" from 1 to 3 do {
+			sleep 6;
+			if (d_sm_resolved) exitWith {};
+			{
+				if (!isNull _x && {!(_x getVariable ["d_atc_ignore", false])}) then {
+					_x setVariable ["d_atc_ignore", true, true];
+				};
+			} forEach d_x_sm_vec_rem_ar;
+		};
+	};
+};
+
 private _smTypeL = toLowerANSI d_x_sm_type;
 if (random 100 > 50 && {!(_smTypeL in ["convoy", "deliver", "prisoners", "evac", "specops", "searescue", "boatraid", "minesnaval"])}) then {
 	d_sm_check_trigger = [d_x_sm_pos # 0, [30, 30, 0, false], ["ANYPLAYER", "PRESENT", false], ["this", "0 spawn d_fnc_smsurprise; deleteVehicle d_sm_check_trigger", ""]] call d_fnc_createtriggerlocal;

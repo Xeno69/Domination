@@ -63,6 +63,9 @@ for "_nr" from 0 to 2 do {
 				private _reta = [_num_v, _pos, [_typenr, d_enemy_side_short] call d_fnc_getunitlistv, _newgroup, _vdir, true, true, true] call d_fnc_makevgroup;
 				__TRACE_1("","_reta")
 				d_x_sm_vec_rem_ar append (_reta # 0);
+				if (missionNamespace getVariable ["d_atcradar_show_sm", 1] == 0) then {
+					{_x setVariable ["d_atc_ignore", true, true]} forEach (_reta # 0);
+				};
 				if (random 100 < 80) then {{_x allowCrewInImmobile true} forEach (_reta # 0)};
 				d_x_sm_rem_ar append (_reta # 1);
 				
