@@ -286,6 +286,7 @@ d_groups_respawn_time_add = 0;
 d_num_barracks_objs = ((ceil random 8) max 4) min d_max_bar_cnt;
 __TRACE_1("","d_num_barracks_objs")
 d_mt_barracks_obj_ar = [];
+d_mt_used_zones = [];
 if (d_bar_mhq_destroy == 0) then {
 	d_mt_barmhq_ar = [];
 };
@@ -347,26 +348,53 @@ private _barcompo = call {
 
 
 
+private _fnc_isMtPosFree = {
+	params ["_p", ["_zoneMargin", 12], ["_bldgRad", 10]];
+	if (_p isEqualTo [] || {surfaceIsWater _p || {isOnRoad _p}}) exitWith {false};
+	if (d_mt_used_zones findIf {(_p distance2D (_x # 0)) < ((_x # 1) + _zoneMargin)} != -1) exitWith {false};
+	if (d_delvecsmt findIf {!isNull _x && {_p distance2D _x < (_zoneMargin max 12)}} != -1) exitWith {false};
+	if (d_mtmissionobjs findIf {!isNull _x && {_p distance2D _x < (_zoneMargin max 12)}} != -1) exitWith {false};
+	if (_bldgRad > 0 && {(nearestObjects [_p, ["House", "Building"], _bldgRad]) isNotEqualTo []}) exitWith {false};
+	true
+};
+
 private _barcountxx = -1;
 
 for "_i" from 1 to d_num_barracks_objs do {
 	if (d_preemptive_special_event) exitWith {}; // do not make barracks if defense event is active
-	private _idx = floor random (count _parray);
+	if (_parray isEqualTo []) exitWith {};
+
+	private _pickedIdx = -1;
+	private _candIdxs = [];
+	for "_ci" from 0 to (count _parray - 1) do {_candIdxs pushBack _ci};
+	_candIdxs = _candIdxs call BIS_fnc_arrayShuffle;
+
+	// First pass: prefer >= 115m from existing barracks and strictly clear of all spawned objects & buildings
+	{
+		private _cp = _parray # _x;
+		if (([_cp, 12, 10] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 115} == -1}) exitWith {
+			_pickedIdx = _x;
+		};
+	} forEach _candIdxs;
+
+	// Fallback pass: relax inter-barracks spacing to 36m, still strictly clear of all objects & buildings
+	if (_pickedIdx == -1) then {
+		{
+			private _cp = _parray # _x;
+			if (([_cp, 12, 10] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 36} == -1}) exitWith {
+				_pickedIdx = _x;
+			};
+		} forEach _candIdxs;
+	};
+
+	if (_pickedIdx == -1) then {
+		diag_log ["DOM Createmaintarget: skipped barracks", _i, "- no unobstructed position available"];
+		continue;
+	};
+
+	private _idx = _pickedIdx;
 	_poss = _parray # _idx;
 	__TRACE_1("1","_poss")
-
-	if (_allbars isNotEqualTo []) then {
-		private _fidx = _allbars findIf {_x distance2D _poss < 115};
-		if (_fidx != -1) then {
-			private _icounter = 0;
-			while {_icounter < 50 && {_fidx != -1}} do {
-				_idx = floor random (count _parray);
-				_poss = _parray # _idx;
-				_fidx = _allbars findIf {_x distance2D _poss < 115};
-				_icounter = _icounter + 1;
-			};
-		};
-	};
 
 	_poss set [2, 0];
 	_vec = createVehicle [d_barracks_building, _poss, [], 0, "NONE"];
@@ -409,6 +437,7 @@ for "_i" from 1 to d_num_barracks_objs do {
 
 	_parray deleteAt _idx;
 	_allbars pushBack _vec;
+	d_mt_used_zones pushBack [getPosATL _vec, 22];
 	
 	d_delvecsmt append ([getPos _vec, getDir _vec, _barcompo] call d_fnc_objectsMapper);
 
@@ -427,24 +456,46 @@ d_num_barracks_tt = d_num_barracks_objs;
 publicVariable "d_num_barracks_objs";
 publicVariable "d_num_barracks_tt";
 
-private _idx = floor random (count _parray);
-_poss = _parray # _idx;
-__TRACE_1("1","_poss")
-
 if (!d_preemptive_special_event) then {
-	if (_allbars isNotEqualTo []) then {
-		private _fidx = _allbars findIf {_x distance2D _poss < 115};
-		if (_fidx != -1) then {
-			private _icounter = 0;
-			while {_icounter < 50 && {_fidx != -1}} do {
-				_idx = floor random (count _parray);
-				_poss = _parray # _idx;
-				_fidx = _allbars findIf {_x distance2D _poss < 115};
-				_icounter = _icounter + 1;
+	private _pickedIdx = -1;
+	if (_parray isNotEqualTo []) then {
+		private _candIdxs = [];
+		for "_ci" from 0 to (count _parray - 1) do {_candIdxs pushBack _ci};
+		_candIdxs = _candIdxs call BIS_fnc_arrayShuffle;
+
+		{
+			private _cp = _parray # _x;
+			if (([_cp, 14, 11] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 115} == -1}) exitWith {
+				_pickedIdx = _x;
 			};
+		} forEach _candIdxs;
+
+		if (_pickedIdx == -1) then {
+			{
+				private _cp = _parray # _x;
+				if (([_cp, 14, 11] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 36} == -1}) exitWith {
+					_pickedIdx = _x;
+				};
+			} forEach _candIdxs;
 		};
 	};
-	_parray deleteAt _idx;
+
+	if (_pickedIdx != -1) then {
+		_poss = _parray # _pickedIdx;
+		_parray deleteAt _pickedIdx;
+	} else {
+		_poss = [];
+		for "_t" from 1 to 30 do {
+			private _cand = [_trg_center, _radius + 180, 10, 0.7, 0, false, true] call d_fnc_GetRanPointCircleBig;
+			if (_cand isNotEqualTo [] && {[_cand, 14, 10] call _fnc_isMtPosFree}) exitWith {
+				_poss = _cand;
+			};
+		};
+		if (_poss isEqualTo []) then {
+			_poss = [_trg_center, _radius + 180, 6, 0.7, 0, false, true] call d_fnc_GetRanPointCircleBig;
+		};
+	};
+	__TRACE_1("1","_poss")
 	_poss set [2, 0];
 	_vec = createVehicle [d_vehicle_building, _poss, [], 0, "NONE"];
 	__TRACE_1("d_vehicle_building","_vec")
@@ -457,6 +508,7 @@ if (!d_preemptive_special_event) then {
 	};*/
 	sleep 0.1;
 	_vec setVariable ["d_v_pos", getPos _vec];
+	d_mt_used_zones pushBack [getPosATL _vec, 24];
 	if (d_bar_mhq_destroy == 1) then {
 		[_vec, 1] call d_fnc_checkmtrespawntarget;
 	} else {
@@ -540,16 +592,17 @@ if (d_preemptive_special_event || { _camp_enable_guard_current == 0 }) then {
     		for "_xxx" from 1 to (_x # 2) do {
     			private _ppos = [];
     			private _iscompost = false;
-                if (_camp_enable_guard_current == 1 && {!isNil "d_compositions" && {d_compositions isNotEqualTo [] && {(_x # 0) in ["allmen", "specops"]}}}) then {
-    				_idx = floor random (count _parray);
+                if (_camp_enable_guard_current == 1 && {!isNil "d_compositions" && {d_compositions isNotEqualTo [] && {_parray isNotEqualTo [] && {(_x # 0) in ["allmen", "specops"]}}}}) then {
+    				private _idx = floor random (count _parray);
     				_nppos = _parray # _idx;
     				_ppos = _nppos;
-    				if (_comppost findIf {_x distance2D _ppos < 30} == -1) then {
+    				if (_comppost findIf {_x distance2D _ppos < 30} == -1 && {[_ppos, 14, 9] call _fnc_isMtPosFree}) then {
     					d_delvecsmt append ([_ppos, random 360, selectRandom d_compositions] call d_fnc_objectsMapper);
 #ifdef __DEBUG__
     					[str _ppos, _ppos, "ICON", "ColorBlack", [0.5, 0.5], "Mapper", 0, "mil_dot"] call d_fnc_CreateMarkerLocal;
 #endif
     					_comppost pushBack _ppos;
+    					d_mt_used_zones pushBack [_ppos, 20];
     					_iscompost = true;
     					_parray deleteAt _idx;
     					sleep 0.2;
@@ -586,16 +639,17 @@ if (d_preemptive_special_event || { _camp_enable_guard_current == 0 }) then {
     		for "_xxx" from 1 to (_x # 2) do {
     			private _ppos = [];
     			private _iscompost = false;
-    			if (_camp_enable_guard_current == 1 && {!isNil "d_compositions" && {d_compositions isNotEqualTo [] && {(_x # 0) in ["allmen", "specops"]}}}) then {
-    				_idx = floor random (count _parray);
+    			if (_camp_enable_guard_current == 1 && {!isNil "d_compositions" && {d_compositions isNotEqualTo [] && {_parray isNotEqualTo [] && {(_x # 0) in ["allmen", "specops"]}}}}) then {
+    				private _idx = floor random (count _parray);
     				_nppos = _parray # _idx;
     				_ppos = _nppos;
-    				if (_comppost findIf {_x distance2D _ppos < 30} == -1) then {
+    				if (_comppost findIf {_x distance2D _ppos < 30} == -1 && {[_ppos, 14, 9] call _fnc_isMtPosFree}) then {
     					d_delvecsmt append ([_ppos, random 360, selectRandom d_compositions] call d_fnc_objectsMapper);
     #ifdef __DEBUG__
     					[str _ppos, _ppos, "ICON", "ColorBlack", [0.5, 0.5], "Mapper", 0, "mil_dot"] call d_fnc_CreateMarkerLocal;
     #endif
     					_comppost pushBack _ppos;
+    					d_mt_used_zones pushBack [_ppos, 20];
     					_iscompost = true;
     					_parray deleteAt _idx;
     					sleep 0.2;

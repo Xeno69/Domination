@@ -101,13 +101,20 @@ if (_genClass isEqualTo "" || {_bagLong isEqualTo "" && {_bagRound isEqualTo "" 
 // 2. STRICT SPACE VERIFICATION (must pass completely BEFORE any object is spawned!)
 private _blockTypes = ["BUILDING", "HOUSE", "WALL", "CHURCH", "CHAPEL", "FUELSTATION", "HOSPITAL", "FORTRESS", "BUNKER", "RUIN", "ROCK", "ROCKS", "FENCE"];
 private _genBlockTypes = _blockTypes + ["TREE", "SMALL TREE"];
+private _preDelVecs = +(missionNamespace getVariable ["d_delvecsmt", []]);
 
 private _fnc_isSpotFree = {
 	params ["_pos", "_rad", "_types", "_minSlope"];
 	if (surfaceIsWater _pos || {isOnRoad _pos}) exitWith {false};
 	if (((surfaceNormal _pos) # 2) < _minSlope) exitWith {false};
 	if ((nearestTerrainObjects [_pos, _types, _rad, false, true]) isNotEqualTo []) exitWith {false};
-	private _nearObjs = (nearestObjects [_pos, ["House", "Building", "LandVehicle", "Static"], _rad]) - _ignoreObjs;
+	// Never overlap any previously spawned MT structures (barracks + walls, Mobile HQ, guard compositions, secondary MT target)
+	if ((missionNamespace getVariable ["d_mt_used_zones", []]) findIf {(_pos distance2D (_x # 0)) < ((_x # 1) + _rad)} != -1) exitWith {false};
+	if ((missionNamespace getVariable ["d_mt_barracks_obj_ar", []]) findIf {!isNull _x && {_pos distance2D _x < (16 + _rad)}} != -1) exitWith {false};
+	private _mhqObj = missionNamespace getVariable ["d_mt_mobile_hq_obj", objNull];
+	if (!isNull _mhqObj && {_pos distance2D _mhqObj < (18 + _rad)}) exitWith {false};
+	if (_preDelVecs findIf {!isNull _x && {!(_x in _ignoreObjs) && {_pos distance2D _x < (6 + _rad)}}} != -1) exitWith {false};
+	private _nearObjs = (nearestObjects [_pos, ["House", "Building", "LandVehicle", "Static", "Wall"], _rad]) - _ignoreObjs;
 	_nearObjs isEqualTo []
 };
 
@@ -184,6 +191,9 @@ for "_t" from 1 to 28 do {
 if (_genPos isEqualTo []) exitWith {
 	["insufficient clear space for sheltered generator bunker"] call _fnc_abort;
 };
+
+if (isNil "d_mt_used_zones") then {d_mt_used_zones = []};
+d_mt_used_zones pushBack [_genPos, 14];
 
 // 3. SPACE VERIFIED — spawn fortified perimeter & sheltered generator bunker
 private _topZ = (((boundingBoxReal _tower) # 1 # 2) * 0.88) max 10;

@@ -60,11 +60,12 @@ private _fnc_findClickedHostile = {
 private _sKey = missionNamespace getVariable ["d_atc_ui_sideKey", "W"];
 private _opInfo = (missionNamespace getVariable ["d_atc_operators", createHashMap]) getOrDefault [_sKey, [objNull, ""]];
 private _isOperator = (_opInfo # 0) == player;
+private _fnc_isOptOut = missionNamespace getVariable ["d_atc_fnc_isOptOut", {false}];
 
 // ================= TARGET ASSIGNMENT MODE =================
 if (missionNamespace getVariable ["d_atc_ui_targetMode", false]) exitWith {
 	private _selVeh = missionNamespace getVariable ["d_atc_ui_selected", objNull];
-	if (isNull _selVeh || {!alive _selVeh || {!_isOperator}}) exitWith {
+	if (isNull _selVeh || {!alive _selVeh || {!_isOperator || {[_selVeh] call _fnc_isOptOut}}}) exitWith {
 		d_atc_ui_targetMode = false;
 		(_disp displayCtrl 7806) ctrlShow false;
 	};
@@ -120,8 +121,9 @@ private _bestDist = _snapMeters * 1.3;
 } forEach (missionNamespace getVariable ["d_atc_ui_aircraft", []]);
 
 if (!isNull _bestAir) exitWith {
+	if ([_bestAir] call _fnc_isOptOut) exitWith {};
 	d_atc_ui_selected = _bestAir;
-	private _idx = (missionNamespace getVariable ["d_atc_ui_aircraft", []]) find _bestAir;
+	private _idx = (missionNamespace getVariable ["d_atc_ui_selectable", []]) find _bestAir;
 	if (_idx >= 0) then {
 		(_disp displayCtrl 7810) lbSetCurSel _idx;
 	};
@@ -130,7 +132,7 @@ if (!isNull _bestAir) exitWith {
 
 // Direct mouse-click target assignment on any visible hostile vehicle (only if an armed attack aircraft is selected)
 private _selVeh = missionNamespace getVariable ["d_atc_ui_selected", objNull];
-if (_isOperator && {!isNull _selVeh && {alive _selVeh}}) then {
+if (_isOperator && {!isNull _selVeh && {alive _selVeh && {!([_selVeh] call _fnc_isOptOut)}}}) then {
 	(call _fnc_findClickedHostile) params ["_bestHostile", "_bestIsAir"];
 	if (!isNull _bestHostile) then {
 		private _canAttack = [_selVeh] call (missionNamespace getVariable ["d_atc_fnc_canAttack", {false}]);

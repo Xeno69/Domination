@@ -2,6 +2,23 @@ Changelogs
 
 Old...
 
+4.77
+
+- Changed: Enemy AI air contacts in the ATC radar now display their role (CAS, TRANSPORT, UAV, or UAV CAS)
+- Changed: The ATC radar now also displays enemy land-based targets that can be assigned to pilots, with a toggle between AIR+LAND, AIR ONLY, and LAND ONLY
+- Changed: Enemy cruise missiles now only target land-based vehicles and no longer lock onto air vehicles
+- Changed: Roaming island convoys and side mission convoys are now excluded from ATC radar targets
+- Changed: "Enemy units near your base" warning now uses the new stacked notification HUD instead of a vanilla hint
+- Changed: Increased the display duration of the Best Main Target Players leaderboard UI by 15 seconds (10s to 25s)
+- Added: Hostile air and ground vehicles on the ATC radar map can now be directly left-clicked to assign them as targets (INTERCEPT for aircraft, CAS for ground vehicles), restricted to selected player aircraft equipped with rockets, missiles, bombs, or an autocannon (excluding unarmed/door-MG-only transport aircraft)
+- Added: Friendly players are now notified when an operator goes active on or leaves the ATC Flight Radar
+- Added: Danish translations for all entries in stringtable.xml
+- Added: Mission parameter d_atcradar_show_sm in description.ext to optionally hide side mission vehicles from the ATC radar on servers that disallow CAS on side missions
+- Added: Once all barracks, the vehicle MHQ, and all camps at a Main Target are cleared, intelligence notifies players after 60 seconds and marks the remaining enemy soldiers live on the map
+- Fixed: Drones no longer show up as helicopters in the ATC radar
+- Fixed: ATC radar runway and approach/departure corridors now validate d_runwaymarker against engine CfgWorlds airport ILS data and automatically align to the real runway if the marker is missing, misplaced, resized, or rotated
+- Fixed: ATC radar operator seat is now immediately and reliably released if the operator dies or goes unconscious while the radar dialog is open
+
 4.76
 
 - Added: German, Czech, Italian, Polish, Hungarian and all missing translations (thanks to AI)

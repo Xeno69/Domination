@@ -48,10 +48,31 @@ private _fnc_isMHQ = {
 	|| {_dvec >= 0 && {_dvec < 100 || {_dvec > 999 && {_dvec < 1100}}}}
 };
 
-private _fnc_isLiftingMHQ = {
+private _fnc_isGroundedLandVeh = {
 	params ["_veh"];
-	!isNull (_veh getVariable ["d_mhq_lift_obj", objNull])
-	|| {(ropeAttachedObjects _veh) findIf {[_x] call _fnc_isMHQ} > -1}
+	!isNull _veh
+	&& {alive _veh
+	&& {_veh isKindOf "LandVehicle"
+	&& {!(_veh isKindOf "Air")
+	&& {!(_veh isKindOf "Ship")
+	&& {!(_veh isKindOf "StaticWeapon")
+	&& {isNull (attachedTo _veh)
+	&& {isNull (ropeAttachedTo _veh)
+	&& {isNull (isVehicleCargo _veh)
+	&& {((getPosATL _veh) # 2) < 5}}}}}}}}}
+};
+
+private _fnc_getPlayerAir = {
+	private _res = [];
+	{
+		if (alive _x && {!(_x isKindOf "VirtualMan_F")}) then {
+			private _v = objectParent _x;
+			if (!isNull _v && {alive _v && {_v isKindOf "Air" && {!(_v isKindOf "ParachuteBase")}}}) then {
+				_res pushBackUnique _v;
+			};
+		};
+	} forEach (allPlayers - entities "HeadlessClient_F");
+	_res
 };
 
 private _fnc_getAliveMHQs = {
@@ -67,6 +88,7 @@ private _fnc_getAliveMHQs = {
 
 private _speed = 300; // m/s, low enough to give players a chance to react or shoot it down
 private _mhqSafeRadius = 120; // well outside ammo_Missile_Cruise_01 indirectHit blast radius
+private _airSafeRadius = 150; // keep player helicopters/planes well clear of blast and flight path
 
 // First check after 2-5 minutes
 sleep (120 + random 180);
@@ -85,22 +107,21 @@ while {true} do {
 	};
 
 	private _mhqs = call _fnc_getAliveMHQs;
+	private _plAir = call _fnc_getPlayerAir;
 
-	// Collect real player land vehicles (no infantry on foot, no air/naval vehicles, no VirtualMan_F, no MHQs, nothing near an MHQ) near the main target
+	// Collect grounded player land vehicles (no infantry on foot, no air/naval/static, no lifted/ViV cargo, no MHQs, none near MHQs or player aircraft) near the main target
 	private _cands = [];
 	{
 		if (alive _x && {!(_x isKindOf "VirtualMan_F")}) then {
 			private _v = vehicle _x;
 			if (
-				alive _v
-				&& {_v != _x
-				&& {_v isKindOf "LandVehicle"
-				&& {!(_v isKindOf "Air")
+				_v != _x
+				&& {[_v] call _fnc_isGroundedLandVeh
 				&& {!(_v in _cands)
 				&& {_v distance2D _tgt_pos < (_tgt_rad + 300)
 				&& {!([_v] call _fnc_isMHQ)
-				&& {!([_v] call _fnc_isLiftingMHQ)
-				&& {_mhqs findIf {_v distance2D _x < _mhqSafeRadius} == -1}}}}}}}}
+				&& {_mhqs findIf {_v distance2D _x < _mhqSafeRadius} == -1
+				&& {_plAir findIf {_v distance _x < _airSafeRadius} == -1}}}}}}
 			) then {
 				_cands pushBack _v;
 			};
@@ -129,13 +150,14 @@ while {true} do {
 
 	private _eta = round ((_start distance _target) / _speed);
 
-	// Warn living, conscious players at the Main Target (and crew of the targeted vehicle)
+	// Warn living, conscious ground players at the Main Target (and crew of the targeted land vehicle)
 	private _mtPlayers = (allPlayers - entities "HeadlessClient_F") select {
 		alive _x
 		&& {!(_x isKindOf "VirtualMan_F")
 		&& {!(_x getVariable ["xr_pluncon", false])
 		&& {!(_x getVariable ["ace_isunconscious", false])
-		&& {_x distance2D _tgt_pos <= (_tgt_rad + 450) || {objectParent _x == _target}}}}}
+		&& {!((vehicle _x) isKindOf "Air")
+		&& {_x distance2D _tgt_pos <= (_tgt_rad + 450) || {objectParent _x == _target}}}}}}
 	};
 	if (_mtPlayers isNotEqualTo []) then {
 		[d_cur_tgt_name, _eta, _target] remoteExecCall ["d_fnc_cruisestrike_warn", _mtPlayers];
@@ -143,38 +165,49 @@ while {true} do {
 
 	sleep 2;
 
-	// Re-check radio tower, land vehicle type & MHQ safety right before launch
+	// Re-check radio tower, grounded land vehicle type, MHQ & player aircraft safety right before launch
 	_mhqs = call _fnc_getAliveMHQs;
+	_plAir = call _fnc_getPlayerAir;
 	if (
-		alive _target
-		&& {_target isKindOf "LandVehicle"
-		&& {!(_target isKindOf "Air")
+		[_target] call _fnc_isGroundedLandVeh
 		&& {call _fnc_radioTowerAlive
 		&& {!([_target] call _fnc_isMHQ)
-		&& {!([_target] call _fnc_isLiftingMHQ)
-		&& {_mhqs findIf {_target distance2D _x < _mhqSafeRadius} == -1}}}}}}
+		&& {_mhqs findIf {_target distance2D _x < _mhqSafeRadius} == -1
+		&& {_plAir findIf {_target distance _x < _airSafeRadius} == -1}}}}
 	) then {
 		// _destroyTarget = false: the missile destroys the vehicle with its own warhead (indirectHit 2000) instead of setDamage on the target
 		private _missileHandle = [_start, "ammo_Missile_Cruise_01", _target, _speed, false] spawn BIS_fnc_EXP_camp_guidedProjectile;
-		diag_log ["DOM cruisestrike: missile launched at vehicle", typeOf _target, "from", _start];
+		diag_log ["DOM cruisestrike: missile launched at land vehicle", typeOf _target, getText (configOf _target >> "displayName"), "crew:", (crew _target) apply {name _x}, "from", _start];
 
-		// In-flight safeguard: abort harmlessly if the missile approaches any player MHQ (e.g. target drove next to an MHQ)
-		[_missileHandle, _mhqs, _mhqSafeRadius + 10] spawn {
-			scriptName "spawn_cruisestrike_mhqguard";
-			params ["_handle", "_mhqs", "_abortDist"];
+		// In-flight safeguard: abort harmlessly if the missile approaches any player MHQ or player aircraft, or if the target is lifted into the air
+		[_missileHandle, _target, _mhqs, _mhqSafeRadius + 10, _fnc_getPlayerAir, _fnc_isGroundedLandVeh] spawn {
+			scriptName "spawn_cruisestrike_guard";
+			params ["_handle", "_tgt", "_mhqs", "_abortDist", "_fnc_air", "_fnc_isLand"];
 			while {!scriptDone _handle} do {
 				private _aborted = false;
+
+				// Abort if target vehicle gets lifted (slingload / heli-lift / ViV) mid-flight
+				if (alive _tgt && {!([_tgt] call _fnc_isLand)}) then {
+					private _nearTgt = _tgt nearObjects ["ammo_Missile_Cruise_01", 6000];
+					terminate _handle;
+					{deleteVehicle _x} forEach _nearTgt;
+					diag_log ["DOM cruisestrike: missile aborted because target became airborne", typeOf _tgt];
+					_aborted = true;
+				};
+				if (_aborted) exitWith {};
+
+				private _protectList = _mhqs + (call _fnc_air);
 				{
 					if (alive _x) then {
 						private _nearMissiles = _x nearObjects ["ammo_Missile_Cruise_01", _abortDist];
 						if (_nearMissiles isNotEqualTo []) exitWith {
 							terminate _handle;
 							{deleteVehicle _x} forEach _nearMissiles;
-							diag_log ["DOM cruisestrike: missile aborted near MHQ", typeOf _x];
+							diag_log ["DOM cruisestrike: missile aborted near protected MHQ/Air", typeOf _x];
 							_aborted = true;
 						};
 					};
-				} forEach _mhqs;
+				} forEach _protectList;
 				if (_aborted) exitWith {};
 				sleep 0.15;
 			};

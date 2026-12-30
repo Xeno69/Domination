@@ -14,6 +14,8 @@ if (xr_carryAction != -3333) then {
 	xr_carryAction = -3333;
 };
 if (isNull _dragee) exitWith {};
+player setVariable ["xr_pisinaction", true];
+_dragee setVariable ["xr_dragged", true, true];
 detach _dragee;
 sleep 1.5;
 player setVariable ["xr_pisinaction", true];

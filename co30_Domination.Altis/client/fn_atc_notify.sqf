@@ -7,6 +7,9 @@ if (!alive player || {player getVariable ["xr_pluncon", false] || {player getVar
 
 params [["_mode", "", [""]]];
 
+// Respect player's ATC Radar opt-out setting (still allow PING if the player is actively operating ATC Radar themselves)
+if (_mode != "PING" && {missionNamespace getVariable ["d_atc_optout", false]}) exitWith {};
+
 // ================= ATC OPERATOR ONLINE / OFFLINE STATUS =================
 if (_mode == "STATUS") exitWith {
 	params ["", "", ["_isOnline", false], ["_opName", ""]];

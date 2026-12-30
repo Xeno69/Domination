@@ -6,8 +6,9 @@ if (!isServer) exitWith {};
 
 params ["_trg_center", "_radius"];
 
-// Wait briefly so camps, barracks, MHQ, and radiotower finish spawning before distance checks
-sleep 8;
+// Wait until camps, barracks, MHQ, and radiotower + defense perimeter finish spawning (max 25s)
+private _waitUntilT = time + 25;
+waitUntil {sleep 1; d_mt_done || {!d_mt_is_fortified} || {missionNamespace getVariable ["d_main_target_ready", false]} || {time > _waitUntilT}};
 if (d_mt_done || {!d_mt_is_fortified}) exitWith {};
 
 if (isNil "d_mines_created") then {
@@ -77,6 +78,7 @@ private _fnc_isClear = {
 	params ["_pos", ["_minDist", 30]];
 	if (surfaceIsWater _pos) exitWith { false };
 	if (_avoidPos findIf { _x distance2D _pos < _minDist } != -1) exitWith { false };
+	if ((missionNamespace getVariable ["d_mt_used_zones", []]) findIf { (_pos distance2D (_x # 0)) < ((_x # 1) + (_minDist * 0.5)) } != -1) exitWith { false };
 	true
 };
 

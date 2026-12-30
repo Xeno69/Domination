@@ -382,3 +382,25 @@ for "_i" from 1 to 20 do {
 };
 (_disp displayCtrl 3302) lbSetCurSel d_earplugs_userakey;
 (_disp displayCtrl 3402) lbSetCurSel d_3dmarker_userakey;
+
+if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
+	(_disp displayCtrl 3423) cbSetChecked (missionNamespace getVariable ["d_atc_optout", false]);
+	(_disp displayCtrl 3423) ctrlAddEventHandler ["CheckedChanged", {
+		d_atc_optout = (_this # 1) == 1;
+		profileNamespace setVariable ["dom_atc_optout", d_atc_optout];
+		player setVariable ["d_atc_optout", d_atc_optout, true];
+		if (d_atc_optout) then {
+			deleteMarkerLocal "d_atc_order_marker";
+			private _pv = objectParent player;
+			if (!isNull _pv && {_pv isKindOf "Air"}) then {
+				["OPTOUT_SYNC", player] remoteExecCall ["d_fnc_atcradarserver", 2];
+			};
+			systemChat (localize "STR_DOM_MISSIONSTRING_2238");
+		} else {
+			systemChat (localize "STR_DOM_MISSIONSTRING_2239");
+		};
+	}];
+} else {
+	(_disp displayCtrl 3422) ctrlShow false;
+	(_disp displayCtrl 3423) ctrlShow false;
+};

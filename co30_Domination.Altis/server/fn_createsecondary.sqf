@@ -28,8 +28,17 @@ private _dobigtower = call {
 	true;
 };
 
+private _fnc_isMtZoneClear = {
+	params ["_p", ["_zoneMargin", 14], ["_objRad", 14]];
+	if (_p isEqualTo [] || {surfaceIsWater _p}) exitWith {false};
+	if ((missionNamespace getVariable ["d_mt_used_zones", []]) findIf {(_p distance2D (_x # 0)) < ((_x # 1) + _zoneMargin)} != -1) exitWith {false};
+	if (d_delvecsmt findIf {!isNull _x && {_p distance2D _x < _objRad}} != -1) exitWith {false};
+	if (d_mtmissionobjs findIf {!isNull _x && {_p distance2D _x < _objRad}} != -1) exitWith {false};
+	true
+};
+
 private _get_possfortower = {
-	params ["_mdist", "_slope"];
+	params ["_mdist", "_slope", ["_zoneMargin", 36]];
 	__TRACE_1("_get_possfortower","_this")
 	private _npos = [_trg_center, _mtradius, _mdist, _slope, 0, false, true] call d_fnc_GetRanPointCircleBig;
 	private _iccount = 0;
@@ -38,7 +47,7 @@ private _get_possfortower = {
 	};
 	__TRACE_1("_get_possfortower 1","_npos")
 	
-	if (_npos isEqualTo _trg_center) then {
+	if (_npos isEqualTo _trg_center || {!([_npos, _zoneMargin, 18] call _fnc_isMtZoneClear)}) then {
 		_npos = [];
 	};
 
@@ -49,11 +58,11 @@ private _get_possfortower = {
 			_npos = [_npos] call d_fnc_tanoafix;
 		};
 		__TRACE_1("_get_possfortower 2","_npos")
-		if (_iccount >= 50) exitWith {
-			__TRACE_1("_get_possfortower ExitWith","_npos")
+		if (_npos isEqualTo _trg_center || {!([_npos, _zoneMargin, 18] call _fnc_isMtZoneClear)}) then {
 			_npos = [];
 		};
-		if (_npos isEqualTo _trg_center) then {
+		if (_iccount >= 60) exitWith {
+			__TRACE_1("_get_possfortower ExitWith","_npos")
 			_npos = [];
 		};
 		sleep 0.01;
@@ -61,7 +70,7 @@ private _get_possfortower = {
 	_npos
 };
 
-private _poss = [_mindists, _mslope] call _get_possfortower;
+private _poss = [_mindists, _mslope, [30, 38] select _dobigtower] call _get_possfortower;
 if !(d_preemptive_special_event_startpos_opfor isEqualTo []) then {
 	// special location for radiotower when pre-emptive event is running
 	_poss = [[[d_preemptive_special_event_startpos_opfor, 50]],["water"]] call BIS_fnc_randomPos;
@@ -72,14 +81,24 @@ if (_trg_center isEqualTo _poss) then {
 	_poss = [];
 };
 if (_poss isEqualTo []) then {
-	_poss = [5, 0.3] call _get_possfortower;
+	_poss = [5, 0.3, 28] call _get_possfortower;
 	__TRACE_1("2","_poss")
+	_dobigtower = false;
+};
+if (_poss isEqualTo []) then {
+	_poss = [5, 0.3, 18] call _get_possfortower;
 	_dobigtower = false;
 };
 __TRACE_1("1","_dobigtower")
 
 if (isNil "_poss" || {_poss isEqualTo []}) then {
-	_poss = [_trg_center, _mtradius] call d_fnc_getranpointcircle;
+	for "_rt" from 1 to 40 do {
+		private _cand = [_trg_center, _mtradius] call d_fnc_getranpointcircle;
+		if ([_cand, 16, 14] call _fnc_isMtZoneClear) exitWith {_poss = _cand};
+	};
+	if (isNil "_poss" || {_poss isEqualTo []}) then {
+		_poss = [_trg_center, _mtradius] call d_fnc_getranpointcircle;
+	};
 	_dobigtower = false;
 };
 _poss set [2, 0];
@@ -100,6 +119,8 @@ publicVariable "d_mt_tower_orb_pos";
 d_mt_radio_down = false;
 publicVariable "d_mt_radio_down";
 [_vec, _poss, _dobigtower, _trg_center, _mtradius] call d_fnc_radiotowerdefense;
+if (isNil "d_mt_used_zones") then {d_mt_used_zones = []};
+d_mt_used_zones pushBack [getPosATL _vec, [30, 38] select _dobigtower];
 if (d_ao_markers == 1) then {
 	["d_m_t_rt", _poss, "ICON","ColorBlack", [0.5,0.5], localize "STR_DOM_MISSIONSTRING_521", 0, "mil_dot"] call d_fnc_CreateMarkerGlobal;
 	["d_m_t_rt", "STR_DOM_MISSIONSTRING_521"] remoteExecCall ["d_fnc_setmatxtloc", [0, -2] select isDedicated];
@@ -166,7 +187,7 @@ if (d_ao_check_for_ai in [0, 1]) then {
 		private _wf = objNull;
 		private _poss =+ _trg_center;
 
-		if (d_camp_center == 1 && {_isFirstCamp}) then {
+		if (d_camp_center == 1 && {_isFirstCamp && {[_poss, 12, 12] call _fnc_isMtZoneClear}}) then {
 			//try to place the first camp very close (10m) to the center of the target
 			_poss set [2, 0];
 			_wf = createVehicle [d_wcamp, _poss, [], 10, "NONE"];
@@ -181,33 +202,46 @@ if (d_ao_check_for_ai in [0, 1]) then {
 			_poss = getPosASL _wf;
 			_isFirstCamp = false;
 		} else {
-			private _idx = floor random (count _parray);
-			_poss = _parray # _idx;
-			if (d_tanoa) then {
-				_poss = [_poss] call d_fnc_tanoafix;
-				private _tcounter = 0;
-				while {_poss isEqualTo []} do {
-					_idx = floor random (count _parray);
-					_poss = _parray # _idx;
-					_poss = [_poss] call d_fnc_tanoafix;
-					if (_tcounter >= 70 && {_poss isNotEqualTo []}) exitWith {};
-					_tcounter = _tcounter + 1;
-				};
-			};
-			__TRACE_1("1","_poss")
+			_isFirstCamp = false;
+			private _idx = -1;
+			if (_parray isNotEqualTo []) then {
+				private _candIdxs = [];
+				for "_ci" from 0 to (count _parray - 1) do {_candIdxs pushBack _ci};
+				_candIdxs = _candIdxs call BIS_fnc_arrayShuffle;
 
-			if (d_currentcamps isNotEqualTo []) then {
-				private _fidx = d_currentcamps findIf {_x distance2D _poss < 130};
-				if (_fidx != -1) then {
-					private _icounter = 0;
-					while {_icounter < 50 && {_fidx != -1}} do {
-						_idx = floor random (count _parray);
-						_poss = _parray # _idx;
-						_fidx = d_currentcamps findIf {_x distance2D _poss < 130};
-						_icounter = _icounter + 1;
+				// Pass 1: >= 130m from other camps AND strictly clear of all barracks/MHQ/tower/bunkers
+				{
+					private _cp = _parray # _x;
+					if (d_tanoa) then {_cp = [_cp] call d_fnc_tanoafix};
+					if (_cp isNotEqualTo [] && {[_cp, 14, 14] call _fnc_isMtZoneClear} && {d_currentcamps findIf {_x distance2D _cp < 130} == -1}) exitWith {
+						_idx = _x;
+						_poss = _cp;
+					};
+				} forEach _candIdxs;
+
+				// Pass 2: relax inter-camp spacing to 45m, still strictly clear of all spawned structures
+				if (_idx == -1) then {
+					{
+						private _cp = _parray # _x;
+						if (d_tanoa) then {_cp = [_cp] call d_fnc_tanoafix};
+						if (_cp isNotEqualTo [] && {[_cp, 14, 14] call _fnc_isMtZoneClear} && {d_currentcamps findIf {_x distance2D _cp < 45} == -1}) exitWith {
+							_idx = _x;
+							_poss = _cp;
+						};
+					} forEach _candIdxs;
+				};
+
+				// Last resort: any point from _parray clear of barracks/tower
+				if (_idx == -1) then {
+					_idx = _candIdxs # 0;
+					_poss = _parray # _idx;
+					if (d_tanoa) then {
+						private _tp = [_poss] call d_fnc_tanoafix;
+						if (_tp isNotEqualTo []) then {_poss = _tp};
 					};
 				};
 			};
+			__TRACE_1("1","_poss")
 
 			_poss set [2, 0];
 			_wf = createVehicle [d_wcamp, _poss, [], 0, "NONE"];
@@ -218,8 +252,12 @@ if (d_ao_check_for_ai in [0, 1]) then {
 			sleep 0.3;
 			__TRACE_1("1111","_wf")
 
-			_parray deleteAt _idx;
+			if (_idx >= 0 && {_idx < count _parray}) then {
+				_parray deleteAt _idx;
+			};
 		};
+		if (isNil "d_mt_used_zones") then {d_mt_used_zones = []};
+		d_mt_used_zones pushBack [getPosATL _wf, 20];
 
 		__TRACE_1("5","_poss")
 		if (d_with_ranked || {d_database_found}) then {

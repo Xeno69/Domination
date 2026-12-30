@@ -14,7 +14,8 @@ _this addEventHandler ["hit", {call d_fnc_smhiteh2}];
 if (!d_with_ace) then {
 	_this addEventHandler ["handleDamage", {
 		private _inst = _this # 6;
-		if (!isNull _inst && {(_this # 5) <= 0 && {isPlayer [_inst]}}) then {
+		if (isNull _inst) then {_inst = _this # 3};
+		if (!isNull _inst && {_inst != (_this # 0) && {isPlayer [_inst] || {side (group _inst) getFriend d_side_player >= 0.6}}}) then {
 			(_this # 0) setVariable ["d_last_damager", _inst];
 		};
 	}];

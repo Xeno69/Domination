@@ -81,15 +81,18 @@ if (_cmd == "CYCLE_HOSTILE_MODE") exitWith {
 if (_cmd == "SELECT_LB") exitWith {
 	if (missionNamespace getVariable ["d_atc_ui_refreshing", false]) exitWith {};
 	params ["", ["_idx", -1]];
-	private _list = missionNamespace getVariable ["d_atc_ui_aircraft", []];
+	private _list = missionNamespace getVariable ["d_atc_ui_selectable", []];
 	if (_idx >= 0 && {_idx < count _list}) then {
-		d_atc_ui_selected = _list # _idx;
+		private _cand = _list # _idx;
+		if !([_cand] call (missionNamespace getVariable ["d_atc_fnc_isOptOut", {false}])) then {
+			d_atc_ui_selected = _cand;
+		};
 	};
 };
 
 if (_cmd == "TOGGLE_TARGET_MODE") exitWith {
 	private _sel = missionNamespace getVariable ["d_atc_ui_selected", objNull];
-	if (isNull _sel || {!alive _sel}) exitWith {};
+	if (isNull _sel || {!alive _sel || {[_sel] call (missionNamespace getVariable ["d_atc_fnc_isOptOut", {false}])}}) exitWith {};
 	d_atc_ui_targetMode = !(missionNamespace getVariable ["d_atc_ui_targetMode", false]);
 	(_disp displayCtrl 7806) ctrlShow d_atc_ui_targetMode;
 	playSound "ReadoutClick";
@@ -98,7 +101,7 @@ if (_cmd == "TOGGLE_TARGET_MODE") exitWith {
 if (_cmd == "SEND_ORDER") exitWith {
 	params ["", ["_orderType", ""]];
 	private _sel = missionNamespace getVariable ["d_atc_ui_selected", objNull];
-	if (isNull _sel || {!alive _sel}) exitWith {};
+	if (isNull _sel || {!alive _sel || {[_sel] call (missionNamespace getVariable ["d_atc_fnc_isOptOut", {false}])}}) exitWith {};
 
 	d_atc_ui_targetMode = false;
 	(_disp displayCtrl 7806) ctrlShow false;

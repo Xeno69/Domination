@@ -34,7 +34,7 @@ class D_StatusDialog {
 		};
 		class MidDivider: D_RscDivider {
 			x = "0.326 * safezoneW + safezoneX";
-			y = "0.625 * safezoneH + safezoneY";
+			y = "0.654 * safezoneH + safezoneY";
 			w = "0.324 * safezoneW";
 			h = "0.002 * safezoneH";
 		};
@@ -502,21 +502,34 @@ class D_StatusDialog {
 			y = "0.594 * safezoneH + safezoneY";
 			onLBSelChanged = "[_this, 1] call d_fnc_userkeyselchanged"; 
 		};
+		class ATCOptOutCaption: ViewDistanceCaption {
+			idc = 3422;
+			y = "0.624 * safezoneH + safezoneY";
+			w = "0.215 * safezoneW";
+			text = "$STR_DOM_MISSIONSTRING_2237";
+		};
+		class ATCOptOutCheckBox: RscCheckBox {
+			idc = 3423;
+			x = "0.55 * safezoneW + safezoneX";
+			y = "0.624 * safezoneH + safezoneY";
+			w = "0.01875 * safezoneH";
+			h = "0.025 * safezoneH";
+		};
 		class PointsCaption: D_RscSectionHeader {
 			idc = 3403;
-			y = "0.631 * safezoneH + safezoneY";
+			y = "0.659 * safezoneH + safezoneY";
 			x = "0.33 * safezoneW + safezoneX";
 			w = "0.315 * safezoneW";
-			h = "0.026 * safezoneH";
+			h = "0.024 * safezoneH";
 			sizeEx = "0.022 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1294";
 		};
 		class PointsCaption2: D_RscLabel {
 			idc = 3404;
 			x = "0.33 * safezoneW + safezoneX";
-			y = "0.659 * safezoneH + safezoneY";
+			y = "0.684 * safezoneH + safezoneY";
 			w = "0.315 * safezoneW";
-			h = "0.024 * safezoneH";
+			h = "0.022 * safezoneH";
 			sizeEx = "0.020 * safezoneH";
 			text = "$STR_DOM_MISSIONSTRING_1295";
 		};
@@ -524,9 +537,9 @@ class D_StatusDialog {
 			idc = 3405;
 			style = "48 + 0x800";
 			x = "0.33 * safezoneW + safezoneX";
-			y = "0.687 * safezoneH + safezoneY";
-			w = "0.0195 * safezoneH";
-			h = "0.025 * safezoneH";
+			y = "0.710 * safezoneH + safezoneY";
+			w = "0.0185 * safezoneH";
+			h = "0.024 * safezoneH";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"1">>"texture"));
 			sizeEx = 256;
 			colorText[] = {1, 1, 1, 1};
@@ -536,9 +549,9 @@ class D_StatusDialog {
 			font = "PuristaMedium";
 			shadow = 0;
 			x = "0.33 * safezoneW + safezoneX + 0.026 * safezoneH";
-			y = "0.687 * safezoneH + safezoneY";
+			y = "0.710 * safezoneH + safezoneY";
 			w = "0.14 * safezoneW";
-			h = "0.025 * safezoneH";
+			h = "0.024 * safezoneH";
 			sizeEx = "0.021 * safezoneH";
 			colorBackground[] = {0, 0, 0, 0};
 			colorText[] = __D_TXT_MAIN;
@@ -554,92 +567,92 @@ class D_StatusDialog {
 		};
 		class SergeantPic: CorporalPic {
 			idc = 3407;
-			y = "0.717 * safezoneH + safezoneY";
+			y = "0.738 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"2">>"texture"));
 		};
 		class SergeantString: CorporalString {
 			idc = 3408;
-			y = "0.717 * safezoneH + safezoneY";
+			y = "0.738 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"2">>"displayName"));
 		};
 		class SergeantPoints: CorporalPoints {
 			idc = 2002;
-			y = "0.717 * safezoneH + safezoneY";
+			y = "0.738 * safezoneH + safezoneY";
 			text = "";
 		};
 		class LieutenantPic: CorporalPic {
 			idc = 3409;
-			y = "0.747 * safezoneH + safezoneY";
+			y = "0.766 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"3">>"texture"));
 		};
 		class LieutenantString: CorporalString {
 			idc = 3410;
-			y = "0.747 * safezoneH + safezoneY";
+			y = "0.766 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"3">>"displayName"));
 		};
 		class LieutenantPoints: CorporalPoints {
 			idc = 2003;
-			y = "0.747 * safezoneH + safezoneY";
+			y = "0.766 * safezoneH + safezoneY";
 			text = "";
 		};
 		class CaptainPic: CorporalPic {
 			idc = 3411;
-			y = "0.777 * safezoneH + safezoneY";
+			y = "0.794 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"4">>"texture"));
 		};
 		class CaptainString: CorporalString {
 			idc = 3412;
-			y = "0.777 * safezoneH + safezoneY";
+			y = "0.794 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"4">>"displayName"));
 		};
 		class CaptainPoints: CorporalPoints {
 			idc = 2004;
-			y = "0.777 * safezoneH + safezoneY";
+			y = "0.794 * safezoneH + safezoneY";
 			text = "";
 		};
 		class MajorPic: CorporalPic {
 			idc = 3413;
-			y = "0.807 * safezoneH + safezoneY";
+			y = "0.822 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"5">>"texture"));
 		};
 		class MajorString: CorporalString {
 			idc = 3414;
-			y = "0.807 * safezoneH + safezoneY";
+			y = "0.822 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"5">>"displayName"));
 		};
 		class MajorPoints: CorporalPoints {
 			idc = 2005;
-			y = "0.807 * safezoneH + safezoneY";
+			y = "0.822 * safezoneH + safezoneY";
 			text = "";
 		};
 		class ColonelPic: CorporalPic {
 			idc = 3415;
-			y = "0.837 * safezoneH + safezoneY";
+			y = "0.850 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"6">>"texture"));
 		};
 		class ColonelString: CorporalString {
 			idc = 3416;
-			y = "0.837 * safezoneH + safezoneY";
+			y = "0.850 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"6">>"displayName"));
 		};
 		class ColonelPoints: CorporalPoints {
 			idc = 2006;
-			y = "0.837 * safezoneH + safezoneY";
+			y = "0.850 * safezoneH + safezoneY";
 			text = "";
 		};
 		class GeneralPic: CorporalPic {
 			idc = 3417;
-			y = "0.867 * safezoneH + safezoneY";
+			y = "0.878 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"7">>"texture"));
 		};
 		class GeneralString: CorporalString {
 			idc = 3418;
-			y = "0.867 * safezoneH + safezoneY";
+			y = "0.878 * safezoneH + safezoneY";
 			text = __EVAL(getText(configfile>>"CfgRanks">>"7">>"displayName"));
 		};
 		class GeneralPoints: CorporalPoints {
 			idc = 2007;
-			y = "0.867 * safezoneH + safezoneY";
+			y = "0.878 * safezoneH + safezoneY";
 			text = "";
 		};
 		class DistTraveled: D_RscSectionHeader {

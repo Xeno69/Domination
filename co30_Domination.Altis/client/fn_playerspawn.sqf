@@ -168,6 +168,9 @@ if (_rtype == 0) then { // player died
 		_clattachedobj attachTo [player, [0, -0.03, 0.07], "LeftShoulder"];
 	};
 	if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
+		if (missionNamespace getVariable ["d_atc_optout", false]) then {
+			player setVariable ["d_atc_optout", true, true];
+		};
 		if (isNil "d_atc_client_sidekey") then {
 			d_atc_client_sidekey = call {
 				if (d_player_side == blufor) exitWith {"W"};
@@ -183,7 +186,7 @@ if (_rtype == 0) then { // player died
 				playSound "ReadoutClick";
 			},
 			nil, 1.5, false, true, "",
-			"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {(isTouchingGround (vehicle player) || {((getPosATL (vehicle player)) # 2) < 5}) && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}"
+			"!(missionNamespace getVariable ['d_atc_optout', false]) && {vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {(isTouchingGround (vehicle player) || {((getPosATL (vehicle player)) # 2) < 5}) && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}}"
 		];
 		player addAction [
 			format ["<t color='#4de6ff'>%1</t>", localize "STR_DOM_MISSIONSTRING_2204"],
@@ -193,7 +196,7 @@ if (_rtype == 0) then { // player died
 				playSound "ReadoutClick";
 			},
 			nil, 1.5, false, true, "",
-			"vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {!(isTouchingGround (vehicle player)) && {((getPosATL (vehicle player)) # 2) >= 5 && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}}"
+			"!(missionNamespace getVariable ['d_atc_optout', false]) && {vehicle player != player && {vehicle player isKindOf 'Air' && {!(vehicle player isKindOf 'ParachuteBase') && {!(isTouchingGround (vehicle player)) && {((getPosATL (vehicle player)) # 2) >= 5 && {!isNull (((missionNamespace getVariable ['d_atc_operators', createHashMap]) getOrDefault [d_atc_client_sidekey, [objNull, '']]) # 0)}}}}}}"
 		];
 		player addAction [
 			format ["<t color='#ffd24d'>%1</t>", localize "STR_DOM_MISSIONSTRING_2205"],
@@ -203,7 +206,7 @@ if (_rtype == 0) then { // player died
 				playSound "ReadoutClick";
 			},
 			nil, 1.4, false, true, "",
-			"vehicle player != player && {vehicle player isKindOf 'Air' && {((vehicle player) getVariable ['d_atc_order', []]) isNotEqualTo []}}"
+			"!(missionNamespace getVariable ['d_atc_optout', false]) && {vehicle player != player && {vehicle player isKindOf 'Air' && {((vehicle player) getVariable ['d_atc_order', []]) isNotEqualTo []}}}"
 		];
 	};
 

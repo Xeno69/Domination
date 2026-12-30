@@ -561,7 +561,7 @@ _allHeliH spawn {
 	}, 5.12] call d_fnc_eachframeadd;
 };
 
-diag_log "Internal D Version: 4.77";
+diag_log "Internal D Version: 4.78";
 
 if (!d_no_ai) then {
 	if (d_with_ai) then {
@@ -1014,6 +1014,9 @@ private _fnc_artvec = {
 #endif
 
 if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
+	if (missionNamespace getVariable ["d_atc_optout", false]) then {
+		player setVariable ["d_atc_optout", true, true];
+	};
 	player addAction [
 		format ["<t color='#52ff88'>%1</t>", localize "STR_DOM_MISSIONSTRING_2203"],
 		{
@@ -1022,7 +1025,7 @@ if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
 			playSound "ReadoutClick";
 		},
 		nil, 1.5, false, true, "",
-		"private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {(isTouchingGround _v || {((getPosATL _v) # 2) < 5}) && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}"
+		"!(missionNamespace getVariable ['d_atc_optout', false]) && {private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {(isTouchingGround _v || {((getPosATL _v) # 2) < 5}) && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}}"
 	];
 	player addAction [
 		format ["<t color='#4de6ff'>%1</t>", localize "STR_DOM_MISSIONSTRING_2204"],
@@ -1032,7 +1035,7 @@ if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
 			playSound "ReadoutClick";
 		},
 		nil, 1.5, false, true, "",
-		"private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {!(isTouchingGround _v) && {((getPosATL _v) # 2) >= 5 && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}}"
+		"!(missionNamespace getVariable ['d_atc_optout', false]) && {private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {!(isTouchingGround _v) && {((getPosATL _v) # 2) >= 5 && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}}}"
 	];
 	player addAction [
 		format ["<t color='#ffd24d'>%1</t>", localize "STR_DOM_MISSIONSTRING_2205"],
@@ -1042,7 +1045,7 @@ if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
 			playSound "ReadoutClick";
 		},
 		nil, 1.4, false, true, "",
-		"private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {(_v getVariable ['d_atc_order', []]) isNotEqualTo []}}"
+		"!(missionNamespace getVariable ['d_atc_optout', false]) && {private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {(_v getVariable ['d_atc_order', []]) isNotEqualTo []}}}"
 	];
 };
 

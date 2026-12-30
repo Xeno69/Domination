@@ -21,14 +21,17 @@ if (alive player && {xr_uncon_units isNotEqualTo []}) then {
 				_alpha = linearConversion [200, 400, _dist, 1.0, 0.72, true];
 				_icoSize = (linearConversion [15, 400, _dist, 1.12, 0.85, true]) * _pulse;
 				_txtSize = linearConversion [15, 400, _dist, 0.041, 0.034, true];
-				private _isDragged = _x getVariable ["xr_dragged", false];
-				_col = if (_isDragged) then {
+				private _carrier = attachedTo _x;
+				private _isMoving = (_x getVariable ["xr_dragged", false]) || {!isNull _carrier && {_carrier isKindOf "Man"}};
+				_col = if (_isMoving) then {
 					[1.0, 0.80, 0.08, _alpha]
 				} else {
 					[1.0, 0.18, 0.16, _alpha]
 				};
-				_pos = (getPosATLVisual _x) vectorAdd [0, 0, 1.05 + (_dist * 0.035)];
-				_subTxt = if (_isDragged) then {
+				private _hSel = _x selectionPosition "pilot";
+				if (_hSel isEqualTo [0, 0, 0]) then {_hSel = _x selectionPosition "head"};
+				_pos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.78 + (_dist * 0.038)];
+				_subTxt = if (_isMoving) then {
 					format ["%1 [MOVING] (%2m)", _uname, round _dist]
 				} else {
 					format ["%1 [SOS] (%2m)", _uname, round _dist]

@@ -184,6 +184,7 @@ d_atc_ui_rwyMarker = _rwyMarker;
 d_atc_ui_hasRunway = _hasRunway;
 d_atc_ui_selected = objNull;
 d_atc_ui_aircraft = [];
+d_atc_ui_selectable = [];
 d_atc_ui_hostiles = [];
 d_atc_ui_hostileGround = [];
 d_atc_ui_hostileMode = "BOTH";
@@ -203,6 +204,17 @@ private _map = _disp displayCtrl 7805;
 private _initScale = (10000 / (worldSize max 8192)) min 0.45 max 0.06;
 _map ctrlMapAnimAdd [0, _initScale, d_atc_ui_basePos];
 ctrlMapAnimCommit _map;
+
+// Helper: returns true if an aircraft's pilot (or all player crew) opted out of ATC Radar
+d_atc_fnc_isOptOut = {
+	params [["_veh", objNull]];
+	if (isNull _veh || {!alive _veh}) exitWith {true};
+	private _pilot = currentPilot _veh;
+	if (!isNull _pilot && {alive _pilot && {isPlayer _pilot && {_pilot getVariable ["d_atc_optout", false]}}}) exitWith {true};
+	private _plCrew = (crew _veh) select {alive _x && {isPlayer _x}};
+	if (_plCrew isEqualTo []) exitWith {false};
+	(_plCrew findIf {!(_x getVariable ["d_atc_optout", false])}) == -1
+};
 
 // Helper: returns true only if aircraft is equipped with rockets, missiles, bombs, or a real autocannon (not side/door MGs)
 d_atc_fnc_canAttack = {
@@ -333,6 +345,8 @@ while {!isNull _disp} do {
 
 	private _vehList = _airList apply {_x # 2};
 	d_atc_ui_aircraft = _vehList;
+	private _selList = _vehList select {!([_x] call d_atc_fnc_isOptOut)};
+	d_atc_ui_selectable = _selList;
 
 	// Scan hostile air (>= 30m AGL) and mobile hostile ground/naval vehicles (no StaticWeapon, no ignored convoys/SMs) at 2.5 Hz
 	private _hideSmTargets = (missionNamespace getVariable ["d_atcradar_show_sm", 1]) == 0;
@@ -413,7 +427,7 @@ while {!isNull _disp} do {
 	d_atc_ui_lastZoomTxt = _zTxt;
 	(_disp displayCtrl 7807) ctrlSetText _zTxt;
 
-	// Refresh listbox (IDC 7810) while preserving current selection
+	// Refresh listbox (IDC 7810) with selectable aircraft only (opted-out aircraft stay visible on radar, not selectable)
 	d_atc_ui_refreshing = true;
 	private _lb = _disp displayCtrl 7810;
 	private _prevSel = d_atc_ui_selected;
@@ -461,11 +475,11 @@ while {!isNull _disp} do {
 		private _idx = _lb lbAdd format ["%1 | %2 (%3m)%4", _pName, _vName, _alt, _tag];
 		_lb lbSetColor [_idx, _col];
 		if (_v == _prevSel) then {_selIdx = _idx};
-	} forEach _vehList;
+	} forEach _selList;
 
-	if (_selIdx == -1 && {count _vehList > 0}) then {
+	if (_selIdx == -1 && {count _selList > 0}) then {
 		_selIdx = 0;
-		d_atc_ui_selected = _vehList # 0;
+		d_atc_ui_selected = _selList # 0;
 	};
 	if (_selIdx >= 0) then {
 		_lb lbSetCurSel _selIdx;

@@ -18,12 +18,15 @@ private _gLead = leader _gpl;
 			_targetPos = (_x modelToWorldVisual _hSel) vectorAdd [0, 0, 0.55 + (_distu * 0.052)];
 			true
 		} else {
+			private _drv = driver _vu;
 			private _showCrew = call {
-				if (count crew _vu isEqualTo 1) exitWith {true};
-				if (_x == commander _vu) exitWith {true};
-				if (_x == gunner _vu && {!(isPlayer (commander _vu))}) exitWith {true};
-				if (_x == driver _vu && {!(isPlayer (commander _vu)) && {!(isPlayer (gunner _vu))}}) exitWith {true};
-				false
+				if (alive _drv && {isPlayer _drv}) exitWith {_x == _drv};
+				private _cmd = commander _vu;
+				if (alive _cmd && {isPlayer _cmd}) exitWith {_x == _cmd};
+				private _gnr = gunner _vu;
+				if (alive _gnr && {isPlayer _gnr}) exitWith {_x == _gnr};
+				private _plCrew = (crew _vu) select {alive _x && {isPlayer _x}};
+				_plCrew isNotEqualTo [] && {_x == (_plCrew # 0)}
 			};
 			if (_showCrew) then {
 				private _topZ = (((boundingBoxReal _vu) # 1 # 2) max 1.8) + 0.45 + (_distu * 0.014);

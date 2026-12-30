@@ -1,16 +1,13 @@
-4.77
+4.78
 
-- Changed: Enemy AI air contacts in the ATC radar now display their role (CAS, TRANSPORT, UAV, or UAV CAS)
-- Changed: The ATC radar now also displays enemy land-based targets that can be assigned to pilots, with a toggle between AIR+LAND, AIR ONLY, and LAND ONLY
-- Changed: Enemy cruise missiles now only target land-based vehicles and no longer lock onto air vehicles
-- Changed: Roaming island convoys and side mission convoys are now excluded from ATC radar targets
-- Changed: "Enemy units near your base" warning now uses the new stacked notification HUD instead of a vanilla hint
-- Changed: Increased the display duration of the Best Main Target Players leaderboard UI by 15 seconds (10s to 25s)
-- Added: Hostile air and ground vehicles on the ATC radar map can now be directly left-clicked to assign them as targets (INTERCEPT for aircraft, CAS for ground vehicles), restricted to selected player aircraft equipped with rockets, missiles, bombs, or an autocannon (excluding unarmed/door-MG-only transport aircraft)
-- Added: Friendly players are now notified when an operator goes active on or leaves the ATC Flight Radar
-- Added: Danish translations for all entries in stringtable.xml
-- Added: Mission parameter d_atcradar_show_sm in description.ext to optionally hide side mission vehicles from the ATC radar on servers that disallow CAS on side missions
-- Added: Once all barracks, the vehicle MHQ, and all camps at a Main Target are cleared, intelligence notifies players after 60 seconds and marks the remaining enemy soldiers live on the map
-- Fixed: Drones no longer show up as helicopters in the ATC radar
-- Fixed: ATC radar runway and approach/departure corridors now validate d_runwaymarker against engine CfgWorlds airport ILS data and automatically align to the real runway if the marker is missing, misplaced, resized, or rotated
-- Fixed: ATC radar operator seat is now immediately and reliably released if the operator dies or goes unconscious while the radar dialog is open
+- Added: Player setting in the Status Dialog (Dashboard) to opt out of ATC Flight Radar (suppresses all ATC messages, target assignments, 3D markers, and takeoff/landing action menu requests; aircraft remains visible on the ATC radar tagged [NO ATC] but cannot be selected by the ATC operator)
+- Fixed: ATC Radar attack-ordnance check now excludes helicopter door miniguns with splash ammo (e.g. UH-80 Ghost Hawk / CH-67 Huron)
+- Changed: Localized ATC Radar attack-ordnance warning message in stringtable.xml
+- Changed: 3D vehicle labels (e.g. MHQ) are now hidden whenever a player is inside the vehicle, and vehicle 3D nametags prioritize showing the driver's name only
+- Fixed: Hardened Cruise Missile strikes against hitting player helicopters/planes (excludes slingloaded/lifted/ViV land vehicles and ground targets near player aircraft, aborts mid-flight if the missile approaches any player aircraft or the target becomes airborne, and no longer sends cruise missile alerts to airborne pilots)
+- Fixed: Main Target barracks, Mobile Forces HQ, Radio Tower (including its bunkers & generator), camps, guard compositions, secondary objectives, and fortified checkpoints now share exclusion zones so spawned MT structures can no longer overlap or spawn inside each other
+- Fixed: Unconscious players being carried or dragged now reliably show [MOVING] above their head in both Domination Revive (fixed drag-to-carry race condition clearing xr_dragged) and ACE Medical 3D indicators
+- Changed: Revive and Drag action menu entries now use a larger font size (1.2), and Drag is colored green (#52FF88) to clearly distinguish it from the red Revive action
+- Fixed: Side Missions could be marked as Failed (and skip reward/notification) even when accomplished in chat whenever no bonus vehicle string was sent or the weighted bonus pool exhausted non-zero weights; also hardened kill attribution on normal SM targets and prevented task ID collisions after SM reshuffles
+- Changed: Recruited AI 3D nametags (d_with_ai) now use the same updated visual style as players (rank icon, RobotoCondensedBold font, head height offset, HP/Medic/group color palette, and distance display within 75m)
+

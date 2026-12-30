@@ -10,7 +10,7 @@ d_current_sm_bonus_vec = _this # 1;
 __TRACE("Starting")
 
 if (d_MissionType == 2 || {d_bonus_vec_type in [1, 3]}) exitWith {
-	[d_sm_winner, ""] remoteExecCall ["d_fnc_sm_res_client", [0, -2] select isDedicated];
+	[d_sm_winner, "FAKE_VEC"] remoteExecCall ["d_fnc_sm_res_client", [0, -2] select isDedicated];
 #ifndef __TT__
 	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MissionAccomplished",d_kbtel_chan];
 #else
@@ -48,6 +48,11 @@ switch (d_sm_winner) do {
 private _vec_type = "";
 if (d_current_sm_bonus_vec isEqualTo "") then {
 	_vec_type = selectRandomWeighted d_sm_bonus_vehicle_array_cur;
+	if (isNil "_vec_type" || {_vec_type isEqualTo ""}) then {
+		d_sm_bonus_vehicle_array_cur =+ d_sm_bonus_vehicle_array;
+		_vec_type = selectRandomWeighted d_sm_bonus_vehicle_array_cur;
+	};
+	if (isNil "_vec_type") then {_vec_type = ""};
 	private _idxx = d_sm_bonus_vehicle_array_cur find _vec_type;
 	if (_idxx != -1) then {
 		d_sm_bonus_vehicle_array_cur deleteAt (_idxx + 1);
@@ -59,6 +64,12 @@ if (d_current_sm_bonus_vec isEqualTo "") then {
 } else {
 	_vec_type = d_current_sm_bonus_vec;
 	d_current_sm_bonus_vec = "";
+};
+if (_vec_type isEqualTo "" || {!isClass (configFile >> "CfgVehicles" >> _vec_type)}) exitWith {
+	[d_sm_winner, "FAKE_VEC"] remoteExecCall ["d_fnc_sm_res_client", [0, -2] select isDedicated];
+	d_kb_logic1 kbTell [d_kb_logic2,d_kb_topic_side,"MissionAccomplished",d_kbtel_chan];
+	if !(isServer && {!isDedicated}) then {d_sm_winner = 0};
+	d_sm_bonus_wait = nil;
 };
 
 __TRACE_1("","_vec_type")

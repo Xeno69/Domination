@@ -4,7 +4,7 @@
 
 if (!hasInterface) exitWith {};
 
-params ["_d_sm_winner", "_bonus_vecn"];
+params ["_d_sm_winner", ["_bonus_vecn", "", [""]]];
 
 __TRACE_1("","_this")
 
@@ -35,7 +35,7 @@ if (!isNil "d_sm_ew_pp_ar") then {
 
 d_cur_sm_txt = localize "STR_DOM_MISSIONSTRING_712";
 
-if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
+if (_d_sm_winner > 0) then {
 	if (d_with_ranked || {d_database_found}) then {
 		private _get_points = false;
 #ifdef __TT__
@@ -64,7 +64,7 @@ if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 
 	if (d_MissionType != 2) then {
 		private _bonus_string = "";
-		if (_bonus_vecn != "FAKE_VEC") then {
+		if (_bonus_vecn isNotEqualTo "" && {_bonus_vecn != "FAKE_VEC"}) then {
 			_bonus_string = format [localize "STR_DOM_MISSIONSTRING_714", [_bonus_vecn, "CfgVehicles"] call d_fnc_GetDisplayName];
 		};
 #ifdef __TT__
@@ -110,7 +110,7 @@ if (_d_sm_winner != 0 && {_bonus_vecn isNotEqualTo ""}) then {
 };
 
 if (!isNil "d_cur_sm_task_id" && {d_cur_sm_task_id isNotEqualTo ""}) then {
-	private _sm_task_state = if (_d_sm_winner > 0 && {_bonus_vecn isNotEqualTo ""}) then {
+	private _sm_task_state = if (_d_sm_winner > 0) then {
 #ifdef __TT__
 		if ((_d_sm_winner == 1 && {d_player_side == opfor}) || {_d_sm_winner == 2 && {d_player_side == blufor}} || {_d_sm_winner == 123}) then {
 			"Succeeded"

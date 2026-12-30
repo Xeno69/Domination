@@ -386,11 +386,13 @@ if (_showHostileAir) then {
 
 // ================= 6. FRIENDLY AIRCRAFT & ASSIGNED ORDER VECTORS =================
 private _friendlyAir = missionNamespace getVariable ["d_atc_ui_aircraft", []];
+private _fnc_isOptOut = missionNamespace getVariable ["d_atc_fnc_isOptOut", {false}];
 private _pulse = 0.55 + (0.45 * sin (_t * 360));
 
 {
 	if (!isNull _x && {alive _x}) then {
 		private _v = _x;
+		private _isOptOut = [_v] call _fnc_isOptOut;
 		private _pos = getPosATLVisual _v;
 		private _vel = velocity _v;
 		private _vx = _vel # 0;
@@ -401,14 +403,19 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 		} else {
 			getDirVisual _v
 		};
-		private _isSel = (_v == _selVeh);
-		private _ord = _v getVariable ["d_atc_order", []];
-		private _req = _v getVariable ["d_atc_req", []];
+		private _isSel = (!_isOptOut && {_v == _selVeh});
+		private _ord = if (_isOptOut) then {[]} else {_v getVariable ["d_atc_order", []]};
+		private _req = if (_isOptOut) then {[]} else {_v getVariable ["d_atc_req", []]};
 
 		// Predicted 30s flight vector (aligned with icon track direction)
 		if (_spd2D >= 2.5) then {
 			private _pred = _pos getPos [_spd2D * 30, _dir];
-			_map drawLine [_pos, _pred, [0.30, 1.0, 0.65, [0.55, 0.90] select _isSel]];
+			private _vecCol = if (_isOptOut) then {
+				[0.58, 0.64, 0.70, 0.36]
+			} else {
+				[0.30, 1.0, 0.65, [0.55, 0.90] select _isSel]
+			};
+			_map drawLine [_pos, _pred, _vecCol];
 		};
 
 		// Assigned target / landing vector line & destination marker
@@ -453,10 +460,14 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 		([_v, false] call _fnc_getAirIcon) params ["_ico", "_rotates"];
 		private _icoDir = [0, _dir] select _rotates;
 
-		private _col = if (_req isNotEqualTo []) then {
-			[1.0, 0.85, 0.25, 1]
+		private _col = if (_isOptOut) then {
+			[0.58, 0.64, 0.70, 0.78]
 		} else {
-			if (_isSel) then {[0.45, 1.0, 0.65, 1]} else {[0.25, 0.92, 0.85, 0.95]}
+			if (_req isNotEqualTo []) then {
+				[1.0, 0.85, 0.25, 1]
+			} else {
+				if (_isSel) then {[0.45, 1.0, 0.65, 1]} else {[0.25, 0.92, 0.85, 0.95]}
+			}
 		};
 
 		private _tag = "";
@@ -468,11 +479,15 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 			private _hdg = round _dir;
 			private _hdgStr = format ["%1%2%3", ["", "0"] select (_hdg < 100), ["", "0"] select (_hdg < 10), _hdg];
 			private _st = "";
-			if (_req isNotEqualTo []) then {
-				_st = if ((_req # 0) == "REQ_TAKEOFF") then {" [REQ T/O]"} else {" [REQ LND]"};
+			if (_isOptOut) then {
+				_st = " [NO ATC]";
 			} else {
-				if (_ord isNotEqualTo []) then {
-					_st = format [" [%1]", _ord # 0];
+				if (_req isNotEqualTo []) then {
+					_st = if ((_req # 0) == "REQ_TAKEOFF") then {" [REQ T/O]"} else {" [REQ LND]"};
+				} else {
+					if (_ord isNotEqualTo []) then {
+						_st = format [" [%1]", _ord # 0];
+					};
 				};
 			};
 			_tag = format ["%1 | %2m %3kmh %4°%5", _pName, _alt, _spd, _hdgStr, _st];

@@ -6,7 +6,7 @@ __TRACE_1("","_this")
 
 params ["_dvec", "_directKiller", "_killer"];
 
-if (isNull _killer) then {
+if (isNull _killer || {_killer == _dvec}) then {
 	if (!isNull _directKiller && {_directKiller != _dvec}) then {
 		_killer = _directKiller;
 	} else {
@@ -28,7 +28,7 @@ if (d_sm_resolved || {d_cur_sm_idx == -1}) exitWith {
 };
 #ifndef __TT__
 if (!isNull _killer && {_killer != _dvec}) then {
-	d_sm_winner = [-1, 2] select (side (group _killer) getFriend d_side_player >= 0.6);
+	d_sm_winner = [-1, 2] select (isPlayer _killer || {side (group _killer) getFriend d_side_player >= 0.6});
 } else {
 	d_sm_winner = -1;
 };

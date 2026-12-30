@@ -122,9 +122,11 @@ while {xr_drag} do {
 	sleep 0.1;
 };
 
-player setVariable ["xr_pisinaction", false];
 player setVariable ["xr_is_dragging", false];
-_dragee setVariable ["xr_dragged", nil, true];
+if !(missionNamespace getVariable ["xr_carry", false]) then {
+	player setVariable ["xr_pisinaction", false];
+	_dragee setVariable ["xr_dragged", nil, true];
+};
 
 (findDisplay 46) displayRemoveEventHandler ["KeyDown", xr_drag_keyDownEHId];
 

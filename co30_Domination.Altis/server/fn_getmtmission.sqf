@@ -4,11 +4,21 @@
 
 params ["_wp_array", "_mtradius", "_trg_center"];
 
+private _fnc_isMtZoneClear = {
+	params ["_p", ["_margin", 12]];
+	if (_p isEqualTo [] || {surfaceIsWater _p}) exitWith {false};
+	if ((missionNamespace getVariable ["d_mt_used_zones", []]) findIf {(_p distance2D (_x # 0)) < ((_x # 1) + _margin)} != -1) exitWith {false};
+	if (d_delvecsmt findIf {!isNull _x && {_p distance2D _x < 14}} != -1) exitWith {false};
+	if (d_mtmissionobjs findIf {!isNull _x && {_p distance2D _x < 14}} != -1) exitWith {false};
+	true
+};
+
 #define __getPos \
 _poss = [d_cur_tgt_pos, d_cur_target_radius, 3, 0.3, 0, false, true] call d_fnc_GetRanPointCircleBig;\
 if (d_tanoa) then {\
 	_poss = [_poss] call d_fnc_tanoafix;\
 };\
+if (_poss isNotEqualTo [] && {!([_poss, 12] call _fnc_isMtZoneClear)}) then {_poss = []};\
 private _iccount = 0;\
 while {_poss isEqualTo []} do {\
 	_iccount = _iccount + 1;\
@@ -16,7 +26,8 @@ while {_poss isEqualTo []} do {\
 	if (d_tanoa) then {\
 		_poss = [_poss] call d_fnc_tanoafix;\
 	};\
-	if (_iccount >= 50 && {_poss isNotEqualTo []}) exitWith {};\
+	if (_poss isNotEqualTo [] && {!([_poss, 12] call _fnc_isMtZoneClear)}) then {_poss = []};\
+	if (_iccount >= 60) exitWith {};\
 };\
 if (isNil "_poss" || {_poss isEqualTo []}) then {\
 	_poss = [d_cur_tgt_pos, d_cur_target_radius] call d_fnc_getranpointcircle;\
@@ -49,13 +60,17 @@ sleep 1.120;
 private _poss = _wp_array select ((count _wp_array) call d_fnc_RandomFloor);
 if (d_tanoa) then {
 	_poss = [_poss] call d_fnc_tanoafix;
-	private _tcounter = 0;
-	while {_poss isEqualTo []} do {
-		_poss = _wp_array select ((count _wp_array) call d_fnc_RandomFloor);
+};
+private _tcounter = 0;
+while {_tcounter < 70 && {_poss isEqualTo [] || {!([_poss, 12] call _fnc_isMtZoneClear)}}} do {
+	_poss = _wp_array select ((count _wp_array) call d_fnc_RandomFloor);
+	if (d_tanoa) then {
 		_poss = [_poss] call d_fnc_tanoafix;
-		if (_tcounter >= 70 && {_poss isNotEqualTo []}) exitWith {};
-		_tcounter = _tcounter + 1;
 	};
+	_tcounter = _tcounter + 1;
+};
+if (_poss isEqualTo []) then {
+	_poss = _wp_array select ((count _wp_array) call d_fnc_RandomFloor);
 };
 
 private _sec_kind = call {
@@ -417,6 +432,11 @@ switch (_sec_kind) do {
 #ifdef __DEBUG__
 [str d_fixor_var, d_fixor_var, "ICON", "ColorBlack", [0.5, 0.5], "Main target mission", 0, "mil_dot"] call d_fnc_CreateMarkerLocal;
 #endif
+
+if (!isNull d_fixor_var) then {
+	if (isNil "d_mt_used_zones") then {d_mt_used_zones = []};
+	d_mt_used_zones pushBack [getPosATL d_fixor_var, 20];
+};
 
 d_sec_kind = _sec_kind; publicVariable "d_sec_kind";
 private _s = "";

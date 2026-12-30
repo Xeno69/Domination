@@ -28,7 +28,7 @@ private _iaar = [_pos_cam, 250, 250, 0, false];
 		private _remSec = round ((_obj getVariable ["d_curreptime", -1]) - serverTime) max 0;
 		drawIcon3D [_tex, [1.0, 0.80, 0.08, _alpha], _drawPos, _icoSize, _icoSize, 0, format [_d3d_locs4a, _remSec], 1, _txtSize, "RobotoCondensedBold"];
 	};
-} forEach (_d_3draw_ar select {alive (_x # 0) && {(_x # 0) inArea _iaar}});
+} forEach (_d_3draw_ar select {alive (_x # 0) && {(_x # 0) inArea _iaar && {((crew (_x # 0)) findIf {alive _x && {isPlayer _x}}) == -1}}});
 
 // 2. Ammo Boxes
 private _d_all_p_a_boxes = d_all_p_a_boxes;
@@ -96,7 +96,7 @@ _iaar = [_pos_cam, 200, 200, 0, false];
 		format ["%1 (%2m)", _mhqName, round _distp]
 	};
 	drawIcon3D [_ico, _col, _drawPos, _icoSize, _icoSize, 0, _mhqLbl, 1, _txtSize, "RobotoCondensedBold"];
-} forEach (_d_mhq_3ddraw select {alive _x && {_x inArea _iaar}});
+} forEach (_d_mhq_3ddraw select {alive _x && {_x inArea _iaar && {((crew _x) findIf {alive _x && {isPlayer _x}}) == -1}}});
 
 // 5. Main Target Camps
 if (d_cur_tgt_pos isNotEqualTo [] && {d_currentcamps isNotEqualTo []}) then {
@@ -192,12 +192,13 @@ if (!isNil "_rp_pos" && {_streamOk}) then {
 private _pVeh = vehicle player;
 if (
 	alive player
+	&& {!(missionNamespace getVariable ["d_atc_optout", false])
 	&& {!(player getVariable ["xr_pluncon", false])
 	&& {!(player getVariable ["ace_isunconscious", false])
 	&& {_pVeh != player
 	&& {alive _pVeh
 	&& {_pVeh isKindOf "Air"
-	&& {_streamOk}}}}}}
+	&& {_streamOk}}}}}}}
 ) then {
 	private _atcOrd = _pVeh getVariable ["d_atc_order", []];
 	if (_atcOrd isNotEqualTo []) then {

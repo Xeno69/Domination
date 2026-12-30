@@ -35,5 +35,6 @@ if (_do_hint) then {
 	};
 };
 
-d_cur_sm_task_id = format ["d_sm_task_%1", d_cur_sm_idx];
+d_sm_task_seq = (missionNamespace getVariable ["d_sm_task_seq", 0]) + 1;
+d_cur_sm_task_id = format ["d_sm_task_%1_%2", d_cur_sm_idx, d_sm_task_seq];
 [true, d_cur_sm_task_id, [d_cur_sm_txt, format ["Side Mission #%1", d_cur_sm_idx], format ["d_XMISSIONM%1", d_cur_sm_idx + 1]], d_x_sm_pos # 0, false, 1, true, "Attack", false] call d_fnc_taskcreate;

@@ -26608,6 +26608,60 @@
 <Korean>[ATC] %1에는 목표를 교전할 로켓, 기관포 또는 폭탄이 없습니다.</Korean>
 <Original>[ATC] %1 has no rockets, autocannon, or bombs to engage targets.</Original>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2237">
+<English>Ignore ATC Radar (no orders/requests):</English>
+<German>ATC-Radar ignorieren (keine Befehle/Anfragen):</German>
+<Danish>Ignorer ATC-radar (ingen ordrer/anmodninger):</Danish>
+<Spanish>Ignorar radar ATC (sin órdenes/solicitudes):</Spanish>
+<Portuguese>Ignorar radar ATC (sem ordens/pedidos):</Portuguese>
+<French>Ignorer le radar ATC (sans ordres/demandes) :</French>
+<Russian>Игнорировать радар УВД (без приказов/запросов):</Russian>
+<Italian>Ignora radar ATC (nessun ordine/richiesta):</Italian>
+<Czech>Ignorovat ATC radar (žádné rozkazy/požadavky):</Czech>
+<Polish>Ignoruj radar ATC (brak rozkazów/próśb):</Polish>
+<Hungarian>ATC radar mellőzése (nincs parancs/kérés):</Hungarian>
+<Chinesesimp>忽略 ATC 雷达（不接收指令/请求）：</Chinesesimp>
+<Chinese>忽略 ATC 雷達（不接收指令/請求）：</Chinese>
+<Japanese>ATCレーダーを無視（指示・要請なし）：</Japanese>
+<Korean>ATC 레이더 무시 (지시/요청 없음):</Korean>
+<Original>Ignore ATC Radar (no orders/requests):</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2238">
+<English>ATC Radar ignored (no ATC messages, targets, or clearance requests).</English>
+<German>ATC-Radar wird ignoriert (keine ATC-Nachrichten, Ziele oder Anfragen).</German>
+<Danish>ATC-radar ignoreret (ingen ATC-beskeder, mål eller tilladelsesanmodninger).</Danish>
+<Spanish>Radar ATC ignorado (sin mensajes, objetivos ni solicitudes de autorización del ATC).</Spanish>
+<Portuguese>Radar ATC ignorado (sem mensagens, alvos ou pedidos de autorização do ATC).</Portuguese>
+<French>Radar ATC ignoré (aucun message, cible ou demande d'autorisation ATC).</French>
+<Russian>Радар УВД игнорируется (нет сообщений, целей и запросов УВД).</Russian>
+<Italian>Radar ATC ignorato (nessun messaggio, bersaglio o richiesta di autorizzazione ATC).</Italian>
+<Czech>ATC radar ignorován (žádné zprávy, cíle ani požadavky na povolení ATC).</Czech>
+<Polish>Radar ATC ignorowany (brak wiadomości, celów i próśb o zgodę ATC).</Polish>
+<Hungarian>ATC radar mellőzve (nincsenek ATC üzenetek, célpontok vagy engedélykérések).</Hungarian>
+<Chinesesimp>已忽略 ATC 雷达（不再接收 ATC 消息、目标或起降请求）。</Chinesesimp>
+<Chinese>已忽略 ATC 雷達（不再接收 ATC 訊息、目標或起降請求）。</Chinese>
+<Japanese>ATCレーダーを無視しています（ATCのメッセージ・目標指示・離着陸要請なし）。</Japanese>
+<Korean>ATC 레이더 무시됨 (ATC 메시지, 목표 및 이착륙 요청 비활성화).</Korean>
+<Original>ATC Radar ignored (no ATC messages, targets, or clearance requests).</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2239">
+<English>ATC Radar active (receiving ATC messages, targets, and clearance requests).</English>
+<German>ATC-Radar aktiv (ATC-Nachrichten, Ziele und Anfragen aktiviert).</German>
+<Danish>ATC-radar aktiv (modtager ATC-beskeder, mål og tilladelsesanmodninger).</Danish>
+<Spanish>Radar ATC activo (recibiendo mensajes, objetivos y solicitudes de autorización del ATC).</Spanish>
+<Portuguese>Radar ATC ativo (recebendo mensagens, alvos e pedidos de autorização do ATC).</Portuguese>
+<French>Radar ATC actif (réception des messages, cibles et demandes d'autorisation ATC).</French>
+<Russian>Радар УВД активен (получение сообщений, целей и запросов УВД).</Russian>
+<Italian>Radar ATC attivo (ricezione di messaggi, bersagli e richieste di autorizzazione ATC).</Italian>
+<Czech>ATC radar aktivní (příjem zpráv, cílů a požadavků na povolení ATC).</Czech>
+<Polish>Radar ATC aktywny (odbieranie wiadomości, celów i próśb o zgodę ATC).</Polish>
+<Hungarian>ATC radar aktív (ATC üzenetek, célpontok és engedélykérések engedélyezve).</Hungarian>
+<Chinesesimp>ATC 雷达已启用（接收 ATC 消息、目标及起降请求）。</Chinesesimp>
+<Chinese>ATC 雷達已啟用（接收 ATC 訊息、目標及起降請求）。</Chinese>
+<Japanese>ATCレーダーが有効です（ATCのメッセージ・目標指示・離着陸要請を受信）。</Japanese>
+<Korean>ATC 레이더 활성화됨 (ATC 메시지, 목표 및 이착륙 요청 수신).</Korean>
+<Original>ATC Radar active (receiving ATC messages, targets, and clearance requests).</Original>
+</Key>
 </Container>
 </Package>
 </Project>

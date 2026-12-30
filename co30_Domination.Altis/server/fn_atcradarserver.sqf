@@ -30,11 +30,20 @@ private _fnc_isOpValid = {
 	&& {!(_op getVariable ["ace_isunconscious", false])}}}}}}
 };
 
+private _fnc_isVehOptOut = {
+	params ["_veh"];
+	private _pilot = currentPilot _veh;
+	if (!isNull _pilot && {alive _pilot && {isPlayer _pilot && {_pilot getVariable ["d_atc_optout", false]}}}) exitWith {true};
+	private _plCrew = (crew _veh) select {alive _x && {isPlayer _x}};
+	if (_plCrew isEqualTo []) exitWith {false};
+	(_plCrew findIf {!(_x getVariable ["d_atc_optout", false])}) == -1
+};
+
 private _fnc_notifySideStatus = {
 	params ["_sKey", "_isOnline", ["_opName", ""], ["_excludeUnit", objNull]];
 	private _owners = [];
 	{
-		if (alive _x && {isPlayer _x && {_x != _excludeUnit}}) then {
+		if (alive _x && {isPlayer _x && {_x != _excludeUnit && {!(_x getVariable ["d_atc_optout", false])}}}) then {
 			private _s = side (group _x);
 			private _k = if (_s == blufor) then {"W"} else {if (_s == opfor) then {"E"} else {"G"}};
 			if (_k == _sKey) then {
@@ -208,8 +217,9 @@ if (_action == "ORDER") exitWith {
 	if (isNull _veh || {!alive _veh || {!(_veh isKindOf "Air")}}) exitWith {};
 	if !(_orderType in ["TAKEOFF", "LANDING", "HOLD", "GOAROUND", "TARGET", "CLEAR"]) exitWith {};
 
-	// Verify target aircraft has friendly player crew
-	private _plCrew = (crew _veh) select {alive _x && {isPlayer _x && {[_x] call _fnc_sideKey == _sKey}}};
+	// Verify target aircraft has friendly player crew and has not opted out of ATC
+	if ([_veh] call _fnc_isVehOptOut) exitWith {};
+	private _plCrew = (crew _veh) select {alive _x && {isPlayer _x && {[_x] call _fnc_sideKey == _sKey && {!(_x getVariable ["d_atc_optout", false])}}}};
 	if (_plCrew isEqualTo []) exitWith {};
 
 	_subType = ((_subType splitString (toString [10, 13])) joinString " ") select [0, 32];
@@ -247,7 +257,7 @@ if (_action == "BROADCAST") exitWith {
 
 	private _owners = [];
 	{
-		if (alive _x && {isPlayer _x && {[_x] call _fnc_sideKey == _sKey}}) then {
+		if (alive _x && {isPlayer _x && {[_x] call _fnc_sideKey == _sKey && {!(_x getVariable ["d_atc_optout", false])}}}) then {
 			private _v = vehicle _x;
 			if (_v != _x && {_v isKindOf "Air" && {!(_v isKindOf "ParachuteBase")}}) then {
 				_owners pushBackUnique (owner _x);
@@ -272,6 +282,7 @@ if (_action == "PILOT_REQ") exitWith {
 	};
 
 	if !(_reqType in ["REQ_TAKEOFF", "REQ_LANDING"]) exitWith {};
+	if (_caller getVariable ["d_atc_optout", false]) exitWith {};
 
 	private _curMeta = d_atc_op_meta getOrDefault [_sKey, []];
 	if (_curMeta isEqualTo []) exitWith {};
@@ -288,4 +299,14 @@ if (_action == "PILOT_REQ") exitWith {
 
 	private _vehName = getText (configOf _veh >> "displayName");
 	["PING", _veh, _reqType, _callerName, _vehName] remoteExecCall ["d_fnc_atc_notify", owner _op];
+};
+
+// ================= PLAYER OPT-OUT SYNC (clear active order/request on opted-out aircraft) =================
+if (_action == "OPTOUT_SYNC") exitWith {
+	private _veh = vehicle _caller;
+	if (_veh == _caller || {!alive _veh || {!(_veh isKindOf "Air") || {_veh isKindOf "ParachuteBase"}}}) exitWith {};
+	if ([_veh] call _fnc_isVehOptOut) then {
+		_veh setVariable ["d_atc_order", nil, true];
+		_veh setVariable ["d_atc_req", nil, true];
+	};
 };
