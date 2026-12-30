@@ -91,12 +91,17 @@ if (_mode == "ORDER") exitWith {
 			private _hdgStr = format ["%1%2%3", ["", "0"] select (_hdg < 100), ["", "0"] select (_hdg < 10), _hdg];
 			_msg = format [localize "STR_DOM_MISSIONSTRING_2210", _atcName, _vName, _subType, _grid, _distKm, _hdgStr];
 			_colHex = "#ffaa33";
-			if (_pos isNotEqualTo [] && {isNull _targetObj}) then {
+			if (_pos isNotEqualTo [] && {isNull _targetObj || {!(_targetObj isKindOf "Air")}}) then {
 				deleteMarkerLocal "d_atc_order_marker";
 				private _m = createMarkerLocal ["d_atc_order_marker", _pos];
 				_m setMarkerTypeLocal "mil_destroy";
 				_m setMarkerColorLocal "ColorRed";
-				_m setMarkerTextLocal format ["ATC %1", _subType];
+				private _mLbl = if (!isNull _targetObj) then {
+					format ["ATC %1: %2", _subType, getText (configOf _targetObj >> "displayName")]
+				} else {
+					format ["ATC %1", _subType]
+				};
+				_m setMarkerTextLocal _mLbl;
 			} else {
 				deleteMarkerLocal "d_atc_order_marker";
 			};

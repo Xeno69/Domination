@@ -113,6 +113,7 @@ while {true} do {
 		__TRACE_1("","_vec_array")
 
 		_vec_array params ["_vec"];
+		_vec setVariable ["d_atc_role", ["CAS", "UAV CAS"] select (unitIsUAV _vec), true];
 		if (d_with_dynsim == 0) then {
 			_vec setVariable ["d_nodyn", true];
 		};

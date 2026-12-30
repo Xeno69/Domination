@@ -86,7 +86,7 @@ while {true} do {
 
 	private _mhqs = call _fnc_getAliveMHQs;
 
-	// Collect real player vehicles (no infantry on foot, no VirtualMan_F, no MHQs, no MHQ lifters, nothing near an MHQ) near the main target
+	// Collect real player land vehicles (no infantry on foot, no air/naval vehicles, no VirtualMan_F, no MHQs, nothing near an MHQ) near the main target
 	private _cands = [];
 	{
 		if (alive _x && {!(_x isKindOf "VirtualMan_F")}) then {
@@ -94,12 +94,13 @@ while {true} do {
 			if (
 				alive _v
 				&& {_v != _x
-				&& {!(_v isKindOf "Man")
+				&& {_v isKindOf "LandVehicle"
+				&& {!(_v isKindOf "Air")
 				&& {!(_v in _cands)
 				&& {_v distance2D _tgt_pos < (_tgt_rad + 300)
 				&& {!([_v] call _fnc_isMHQ)
 				&& {!([_v] call _fnc_isLiftingMHQ)
-				&& {_mhqs findIf {_v distance2D _x < _mhqSafeRadius} == -1}}}}}}}
+				&& {_mhqs findIf {_v distance2D _x < _mhqSafeRadius} == -1}}}}}}}}
 			) then {
 				_cands pushBack _v;
 			};
@@ -142,14 +143,16 @@ while {true} do {
 
 	sleep 2;
 
-	// Re-check radio tower & MHQ safety right before launch
+	// Re-check radio tower, land vehicle type & MHQ safety right before launch
 	_mhqs = call _fnc_getAliveMHQs;
 	if (
 		alive _target
+		&& {_target isKindOf "LandVehicle"
+		&& {!(_target isKindOf "Air")
 		&& {call _fnc_radioTowerAlive
 		&& {!([_target] call _fnc_isMHQ)
 		&& {!([_target] call _fnc_isLiftingMHQ)
-		&& {_mhqs findIf {_target distance2D _x < _mhqSafeRadius} == -1}}}}
+		&& {_mhqs findIf {_target distance2D _x < _mhqSafeRadius} == -1}}}}}}
 	) then {
 		// _destroyTarget = false: the missile destroys the vehicle with its own warhead (indirectHit 2000) instead of setDamage on the target
 		private _missileHandle = [_start, "ammo_Missile_Cruise_01", _target, _speed, false] spawn BIS_fnc_EXP_camp_guidedProjectile;

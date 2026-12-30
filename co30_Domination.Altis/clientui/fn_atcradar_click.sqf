@@ -32,29 +32,53 @@ if (missionNamespace getVariable ["d_atc_ui_targetMode", false]) exitWith {
 		(_disp displayCtrl 7806) ctrlShow false;
 	};
 
-	// Check if user clicked on a hostile air contact -> dynamic Air Intercept target lock!
+	// Check if user clicked on a visible hostile air or ground contact -> dynamic target lock!
+	private _hostileMode = missionNamespace getVariable ["d_atc_ui_hostileMode", "BOTH"];
 	private _bestHostile = objNull;
+	private _bestIsAir = false;
 	private _bestDist = _snapMeters * 1.4;
-	{
-		if (!isNull _x && {alive _x}) then {
-			private _d = _x distance2D _worldPos;
-			if (_d < _bestDist) then {
-				_bestDist = _d;
-				_bestHostile = _x;
+	if (_hostileMode in ["BOTH", "AIR"]) then {
+		{
+			if (!isNull _x && {alive _x}) then {
+				private _d = _x distance2D _worldPos;
+				if (_d < _bestDist) then {
+					_bestDist = _d;
+					_bestHostile = _x;
+					_bestIsAir = true;
+				};
 			};
-		};
-	} forEach (missionNamespace getVariable ["d_atc_ui_hostiles", []]);
+		} forEach (missionNamespace getVariable ["d_atc_ui_hostiles", []]);
+	};
+	if (_hostileMode in ["BOTH", "LAND"]) then {
+		{
+			if (!isNull _x && {alive _x}) then {
+				private _d = _x distance2D _worldPos;
+				if (_d < _bestDist) then {
+					_bestDist = _d;
+					_bestHostile = _x;
+					_bestIsAir = false;
+				};
+			};
+		} forEach (missionNamespace getVariable ["d_atc_ui_hostileGround", []]);
+	};
 
 	private _cbTgt = _disp displayCtrl 7840;
 	private _tIdx = (lbCurSel _cbTgt) max 0;
 	private _tTypes = missionNamespace getVariable ["d_atc_ui_targetTypes", [["CAS", "CAS"]]];
 	private _subType = (_tTypes # (_tIdx min (count _tTypes - 1))) # 0;
+	private _note = ctrlText (_disp displayCtrl 7841);
+
 	if (!isNull _bestHostile) then {
-		_subType = "INTERCEPT";
+		if (_bestIsAir) then {
+			_subType = "INTERCEPT";
+		} else {
+			if (_subType == "INTERCEPT") then {_subType = "CAS"};
+			if (_note isEqualTo "") then {
+				_note = getText (configOf _bestHostile >> "displayName");
+			};
+		};
 		_worldPos = [];
 	};
-
-	private _note = ctrlText (_disp displayCtrl 7841);
 
 	["ORDER", player, _selVeh, "TARGET", _worldPos, _bestHostile, _subType, _note] remoteExecCall ["d_fnc_atcradarserver", 2];
 

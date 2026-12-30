@@ -1,14 +1,6 @@
-4.76
+4.77
 
-- Added: German, Czech, Italian, Polish, Hungarian and all missing translations (thanks to AI)
-- Added: New sidemissions types (Altis Blufor only): boat raid, downed uav, sea rescue, ew jammer, uplink, blackbox, mortar pit, helipad raid, ied workshop
-- Added: Main target counterattack
-- Added: Sometimes a cruise missile attack may happen (main target only, as long as the radio tower is still up)
-- Added: ATC Radar (only in the Altis Blufor version, check the airport tower)
-- Added: Road blocks at main targets (does not happen all the time)
-- Added: Radio towers at main targets are now more fortified including a generator which can be turned off stealthy, if not...
-- Added: Team Hud (can be changed in the Dashboard dialog (off/group/all friendlies)
-- Changed: Side missions restart (random) once all are done
-- Changed: All dialogs reworked
-- Fixed: forceFollowRoad causes some issues on some third party maps
-- Fixed: Various issues and problems that I've never found the time to fix :)
+- Changed: Enemy AI air contacts in the ATC radar now display their role (CAS, TRANSPORT, UAV, or UAV CAS)
+- Changed: The ATC radar now also displays enemy land-based targets that can be assigned to pilots, with a toggle between AIR+LAND, AIR ONLY, and LAND ONLY
+- Changed: Enemy cruise missiles now only target land-based vehicles and no longer lock onto air vehicles
+- Fixed: Drones no longer show up as helicopters in the ATC radar

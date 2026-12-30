@@ -207,9 +207,16 @@ if (
 		if (!isNull _tObj && {alive _tObj}) then {
 			_dPos = getPosATLVisual _tObj;
 			_isObjTarget = true;
+			if (!(_tObj isKindOf "Air") && {markerPos "d_atc_order_marker" isNotEqualTo [0, 0, 0] && {(markerPos "d_atc_order_marker") distance2D _dPos > 25}}) then {
+				"d_atc_order_marker" setMarkerPosLocal _dPos;
+			};
 		} else {
 			if (_tPos isNotEqualTo []) then {
 				_dPos = _tPos;
+			} else {
+				if (markerPos "d_atc_order_marker" isNotEqualTo [0, 0, 0]) then {
+					deleteMarkerLocal "d_atc_order_marker";
+				};
 			};
 		};
 		if (_dPos isNotEqualTo [] && {_ot in ["TARGET", "LANDING"]}) then {

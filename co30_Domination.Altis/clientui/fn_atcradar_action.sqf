@@ -49,6 +49,35 @@ if (_cmd == "FILTER") exitWith {
 	d_atc_ui_filters set [_key, _val];
 };
 
+if (_cmd == "CYCLE_HOSTILE_MODE") exitWith {
+	private _cur = missionNamespace getVariable ["d_atc_ui_hostileMode", "BOTH"];
+	private _next = switch (_cur) do {
+		case "BOTH": {"AIR"};
+		case "AIR": {"LAND"};
+		default {"BOTH"};
+	};
+	d_atc_ui_hostileMode = _next;
+	private _btn = _disp displayCtrl 7860;
+	switch (_next) do {
+		case "AIR": {
+			_btn ctrlSetText "TGT: AIR ONLY";
+			_btn ctrlSetTextColor [1, 0.44, 0.42, 1];
+			_btn ctrlSetBackgroundColor [0.28, 0.07, 0.08, 0.94];
+		};
+		case "LAND": {
+			_btn ctrlSetText "TGT: LAND ONLY";
+			_btn ctrlSetTextColor [1, 0.68, 0.28, 1];
+			_btn ctrlSetBackgroundColor [0.24, 0.13, 0.05, 0.94];
+		};
+		default {
+			_btn ctrlSetText "TGT: AIR+LAND";
+			_btn ctrlSetTextColor [1, 0.82, 0.36, 1];
+			_btn ctrlSetBackgroundColor [0.22, 0.09, 0.08, 0.94];
+		};
+	};
+	playSound "ReadoutClick";
+};
+
 if (_cmd == "SELECT_LB") exitWith {
 	if (missionNamespace getVariable ["d_atc_ui_refreshing", false]) exitWith {};
 	params ["", ["_idx", -1]];

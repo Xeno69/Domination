@@ -392,6 +392,7 @@ while {_icounter < _number_vehicles} do {
 	private _heli_type = selectRandom d_transport_chopper;
 	private _spos = [_startpoint # 0, _startpoint # 1, 300];
 	([_spos, _spos getDir _attackpoint, _heli_type, _vgrp] call d_fnc_spawnVehicle) params ["_vec", "_crew"];
+	_vec setVariable ["d_atc_role", "TRANSPORT", true];
 	__TRACE_1("","_crew")
 	__TRACE_1("","_vec")
 	_crews_ar append _crew;

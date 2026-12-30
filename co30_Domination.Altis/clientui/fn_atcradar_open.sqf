@@ -94,10 +94,11 @@ d_atc_ui_hasRunway = _hasRunway;
 d_atc_ui_selected = objNull;
 d_atc_ui_aircraft = [];
 d_atc_ui_hostiles = [];
+d_atc_ui_hostileGround = [];
+d_atc_ui_hostileMode = "BOTH";
 d_atc_ui_targetMode = false;
 d_atc_ui_lastZoomTxt = "";
 d_atc_ui_filters = createHashMapFromArray [
-	["HOSTILE", true],
 	["GROUND", true],
 	["RUNWAY", true],
 	["TAGS", true]
@@ -190,13 +191,44 @@ while {!isNull _disp} do {
 	private _vehList = _airList apply {_x # 2};
 	d_atc_ui_aircraft = _vehList;
 
+	// Scan hostile air (>= 30m AGL) and hostile ground/naval combat vehicles at 2.5 Hz (fast onDraw)
+	private _hAir = [];
+	private _hGnd = [];
+	{
+		if (alive _x && {!(_x isKindOf "ParachuteBase")}) then {
+			private _isAir = _x isKindOf "Air";
+			if (_isAir || {_x isKindOf "LandVehicle" || {_x isKindOf "StaticWeapon" || {_x isKindOf "Ship"}}}) then {
+				private _eff = effectiveCommander _x;
+				private _vSide = if (!isNull _eff && {alive _eff}) then {
+					side (group _eff)
+				} else {
+					if (unitIsUAV _x) then {
+						[getNumber (configOf _x >> "side")] call BIS_fnc_sideType
+					} else {
+						sideUnknown
+					}
+				};
+				if (_vSide in [west, east, independent] && {_mySide getFriend _vSide < 0.6}) then {
+					if (_isAir) then {
+						if (((getPosATLVisual _x) # 2) >= 30) then {
+							_hAir pushBack _x;
+						};
+					} else {
+						_hGnd pushBack _x;
+					};
+				};
+			};
+		};
+	} forEach vehicles;
+	d_atc_ui_hostiles = _hAir;
+	d_atc_ui_hostileGround = _hGnd;
+
 	// Update clock & contact counter
 	private _dt = date;
 	private _hh = _dt # 3;
 	private _mm = _dt # 4;
 	private _timeStr = format ["%1%2:%3%4", ["", "0"] select (_hh < 10), _hh, ["", "0"] select (_mm < 10), _mm];
-	private _hostileCnt = count (missionNamespace getVariable ["d_atc_ui_hostiles", []]);
-	(_disp displayCtrl 7803) ctrlSetText format ["%1 | AIR: %2 | HOSTILE: %3", _timeStr, count _vehList, _hostileCnt];
+	(_disp displayCtrl 7803) ctrlSetText format ["%1 | FRD: %2 | H-AIR: %3 | H-GND: %4", _timeStr, count _vehList, count _hAir, count _hGnd];
 
 	// Backup refresh of top-bar zoom badge (IDC 7807) in case onDraw did not update yet
 	private _zScale = (ctrlMapScale _map) max 0.001;

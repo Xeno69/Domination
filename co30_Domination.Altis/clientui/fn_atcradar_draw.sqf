@@ -8,7 +8,9 @@ private _basePos = missionNamespace getVariable ["d_atc_ui_basePos", [0, 0, 0]];
 if (_basePos isEqualTo [0, 0, 0]) exitWith {};
 
 private _filters = missionNamespace getVariable ["d_atc_ui_filters", createHashMap];
-private _showHostile = _filters getOrDefault ["HOSTILE", true];
+private _hostileMode = missionNamespace getVariable ["d_atc_ui_hostileMode", "BOTH"];
+private _showHostileAir = _hostileMode in ["BOTH", "AIR"];
+private _showHostileLand = _hostileMode in ["BOTH", "LAND"];
 private _showGround = _filters getOrDefault ["GROUND", true];
 private _showRunway = _filters getOrDefault ["RUNWAY", true];
 private _showTags = _filters getOrDefault ["TAGS", true];
@@ -18,6 +20,198 @@ private _hasRunway = missionNamespace getVariable ["d_atc_ui_hasRunway", false];
 
 private _mySide = side (group player);
 private _t = diag_tickTime;
+
+if (isNil "d_atc_ui_iconCache") then {d_atc_ui_iconCache = createHashMap};
+private _fnc_getAirIcon = {
+	params ["_veh", ["_isHostile", false]];
+	private _isUav = unitIsUAV _veh;
+	private _key = format ["%1_%2", typeOf _veh, [0, 1] select _isHostile];
+	private _cached = d_atc_ui_iconCache get _key;
+	if (!isNil "_cached") exitWith {_cached};
+
+	private _res = if (_isUav) then {
+		private _raw = getText (configOf _veh >> "icon");
+		private _tex = "";
+		if (_raw isNotEqualTo "") then {
+			private _mapped = getText (configFile >> "CfgVehicleIcons" >> _raw);
+			_tex = if (_mapped isNotEqualTo "") then {_mapped} else {_raw};
+		};
+		private _texL = toLowerANSI _tex;
+		if (_tex isEqualTo "" || {_texL find "iconhelicopter" != -1 || {_texL find "iconplane" != -1}}) then {
+			[["\A3\ui_f\data\map\markers\nato\b_uav.paa", "\A3\ui_f\data\map\markers\nato\o_uav.paa"] select _isHostile, false]
+		} else {
+			[_tex, true]
+		}
+	} else {
+		if (_veh isKindOf "Plane") then {
+			["\A3\ui_f\data\map\vehicleicons\iconplane_ca.paa", true]
+		} else {
+			["\A3\ui_f\data\map\vehicleicons\iconhelicopter_ca.paa", true]
+		}
+	};
+
+	d_atc_ui_iconCache set [_key, _res];
+	_res
+};
+
+if (isNil "d_atc_ui_roleCache") then {d_atc_ui_roleCache = createHashMap};
+private _fnc_getHostileRole = {
+	params ["_veh"];
+	private _explicit = _veh getVariable ["d_atc_role", ""];
+	if (_explicit isNotEqualTo "") exitWith {_explicit};
+
+	private _vType = typeOf _veh;
+	private _cached = d_atc_ui_roleCache get _vType;
+	if (!isNil "_cached") exitWith {_cached};
+
+	private _cfg = configOf _veh;
+	private _typeL = toLowerANSI _vType;
+	private _nameL = toLowerANSI (getText (_cfg >> "displayName"));
+	private _hasPylons = isClass (_cfg >> "Components" >> "TransportPylonsComponent");
+
+	private _allWpns = weapons _veh;
+	{
+		_allWpns append (_veh weaponsTurret _x);
+	} forEach (allTurrets _veh);
+	private _combatWpns = _allWpns select {
+		private _wl = toLowerANSI _x;
+		_wl find "cmflare" == -1
+		&& {_wl find "smokelauncher" == -1
+		&& {_wl find "laserdesignator" == -1
+		&& {_wl find "horn" == -1
+		&& {_wl find "fakeweapon" == -1}}}}
+	};
+
+	private _role = if (unitIsUAV _veh) then {
+		if (_combatWpns isNotEqualTo [] || {_hasPylons || {_typeL find "_cas_" != -1}}) then {
+			"UAV CAS"
+		} else {
+			"UAV"
+		}
+	} else {
+		call {
+			if (
+				(_typeL find "_attack_" != -1)
+				|| {_typeL find "_cas_" != -1}
+				|| {_typeL find "_fighter_" != -1}
+				|| {_typeL find "_gunship" != -1}
+				|| {_nameL find "kajman" != -1}
+				|| {_nameL find "blackfoot" != -1}
+				|| {_nameL find "neophron" != -1}
+				|| {_nameL find "wipeout" != -1}
+				|| {_nameL find "shikra" != -1}
+				|| {_nameL find "gryphon" != -1}
+				|| {_nameL find "buzzard" != -1}
+				|| {_typeL find "mi24" != -1}
+				|| {_typeL find "mi28" != -1}
+				|| {_typeL find "ka52" != -1}
+				|| {_typeL find "ka50" != -1}
+				|| {_typeL find "ah64" != -1}
+				|| {_typeL find "ah1" != -1}
+				|| {_typeL find "su25" != -1}
+				|| {_typeL find "mig" != -1}
+				|| {_typeL find "a10" != -1}
+				|| {_typeL find "f22" != -1}
+				|| {_typeL find "fw190" != -1}
+				|| {_typeL find "ju87" != -1}
+			) exitWith {"CAS"};
+
+			if (
+				(_typeL find "_transport_" != -1)
+				|| {_typeL find "_infantry_" != -1}
+				|| {_typeL find "_vehicle_" != -1}
+				|| {_typeL find "_cargo_" != -1}
+				|| {_typeL find "_medevac_" != -1}
+				|| {_typeL find "_unarmed_" != -1}
+				|| {_nameL find "taru" != -1}
+				|| {_nameL find "huron" != -1}
+				|| {_nameL find "mohawk" != -1}
+				|| {_nameL find "blackfish" != -1}
+				|| {_nameL find "xi'an" != -1}
+				|| {_typeL find "l410" != -1}
+				|| {_typeL find "c130" != -1}
+			) exitWith {"TRANSPORT"};
+
+			private _seats = getNumber (_cfg >> "transportSoldier");
+			if (_seats >= 6 && {!_hasPylons && {count _combatWpns <= 1}}) exitWith {"TRANSPORT"};
+			if (_combatWpns isNotEqualTo [] || {_hasPylons}) exitWith {"CAS"};
+			"TRANSPORT"
+		}
+	};
+
+	d_atc_ui_roleCache set [_vType, _role];
+	_role
+};
+
+if (isNil "d_atc_ui_gndCache") then {d_atc_ui_gndCache = createHashMap};
+private _fnc_getGroundInfo = {
+	params ["_veh"];
+	private _vType = typeOf _veh;
+	private _cached = d_atc_ui_gndCache get _vType;
+	if (!isNil "_cached") exitWith {_cached};
+
+	private _cfg = configOf _veh;
+	private _typeL = toLowerANSI _vType;
+	private _nameL = toLowerANSI (getText (_cfg >> "displayName"));
+
+	// Resolve real vehicle map icon from config
+	private _raw = getText (_cfg >> "icon");
+	private _tex = "";
+	if (_raw isNotEqualTo "") then {
+		private _mapped = getText (configFile >> "CfgVehicleIcons" >> _raw);
+		_tex = if (_mapped isNotEqualTo "") then {_mapped} else {_raw};
+	};
+	if (_tex isEqualTo "") then {
+		_tex = if (_veh isKindOf "Tank") then {
+			"\A3\ui_f\data\map\vehicleicons\icontank_ca.paa"
+		} else {
+			if (_veh isKindOf "StaticWeapon") then {
+				"\A3\ui_f\data\map\vehicleicons\iconstaticaa_ca.paa"
+			} else {
+				if (_veh isKindOf "Ship") then {
+					"\A3\ui_f\data\map\vehicleicons\iconship_ca.paa"
+				} else {
+					"\A3\ui_f\data\map\vehicleicons\iconcar_ca.paa"
+				}
+			}
+		};
+	};
+
+	private _threat = getArray (_cfg >> "threat");
+	private _aaThreat = if (count _threat >= 3) then {_threat # 2} else {0};
+	private _isArty = (_veh isKindOf "StaticMortar") || {getNumber (_cfg >> "artilleryScanner") > 0} || {_typeL find "_mbt_02_arty" != -1} || {_typeL find "arty" != -1};
+	private _isSamOrRadar = (_typeL find "sam_system" != -1) || {_typeL find "radar_system" != -1} || {_typeL find "sa2" != -1} || {_typeL find "rsna75" != -1};
+	private _isAA = _isSamOrRadar || {_typeL find "_aa_" != -1} || {_nameL find "tigris" != -1} || {_nameL find "cheetah" != -1} || {_nameL find "shilka" != -1} || {_nameL find "tunguska" != -1} || {_aaThreat >= 0.7};
+
+	private _info = call {
+		if (_isSamOrRadar) exitWith {
+			private _lbl = if (_typeL find "radar" != -1 || {_typeL find "rsna75" != -1}) then {"RADAR"} else {"SAM"};
+			[_tex, _lbl, [1.0, 0.18, 0.62, 0.98], true]
+		};
+		if (_isAA) exitWith {
+			[_tex, "AA", [1.0, 0.22, 0.56, 0.96], true]
+		};
+		if (_isArty) exitWith {
+			[_tex, "ARTY", [1.0, 0.44, 0.16, 0.96], true]
+		};
+		if (_veh isKindOf "StaticWeapon") exitWith {
+			[_tex, "STATIC", [1.0, 0.68, 0.28, 0.90], false]
+		};
+		if (_veh isKindOf "Ship") exitWith {
+			[_tex, "BOAT", [1.0, 0.48, 0.36, 0.94], false]
+		};
+		if (_typeL find "apc_" != -1 || {_veh isKindOf "Wheeled_APC_F"}) exitWith {
+			[_tex, "APC", [1.0, 0.60, 0.20, 0.95], false]
+		};
+		if (_veh isKindOf "Tank") exitWith {
+			[_tex, "TANK", [1.0, 0.54, 0.16, 0.96], false]
+		};
+		[_tex, "VEH", [0.98, 0.72, 0.26, 0.90], false]
+	};
+
+	d_atc_ui_gndCache set [_vType, _info];
+	_info
+};
 
 // ================= 1. CONCENTRIC RANGE RINGS & COMPASS ROSE =================
 {
@@ -115,47 +309,79 @@ if (_showGround) then {
 	} forEach (missionNamespace getVariable ["d_mhq_3ddraw", []]);
 };
 
-// ================= 5. HOSTILE AIR CONTACTS (AGL >= 30m radar floor) =================
-private _hostiles = [];
-if (_showHostile) then {
+// ================= 5A. HOSTILE GROUND & NAVAL TARGETS =================
+if (_showHostileLand) then {
+	private _gndScale = ctrlMapScale _map;
+	private _showAllGndTags = _showTags && {_gndScale < 0.26};
 	{
-		if (alive _x && {_x isKindOf "Air" && {!(_x isKindOf "ParachuteBase")}}) then {
+		if (!isNull _x && {alive _x}) then {
+			private _pos = getPosATLVisual _x;
+			private _vel = velocity _x;
+			private _vx = _vel # 0;
+			private _vy = _vel # 1;
+			private _spd2D = sqrt (_vx * _vx + _vy * _vy);
+			private _gDir = getDirVisual _x;
+
+			([_x] call _fnc_getGroundInfo) params ["_gIco", "_gLbl", "_gCol", "_isHighPrio"];
+
+			if (_spd2D >= 2.0) then {
+				private _moveDir = ((_vx atan2 _vy) + 360) % 360;
+				_map drawLine [_pos, _pos getPos [_spd2D * 15, _moveDir], [_gCol # 0, _gCol # 1, _gCol # 2, 0.60]];
+			};
+
+			private _gTag = if (_showTags && {_isHighPrio || {_showAllGndTags}}) then {_gLbl} else {""};
+			private _gSz = [17, 20] select _isHighPrio;
+			_map drawIcon [_gIco, _gCol, _pos, _gSz, _gSz, _gDir, _gTag, 1, 0.028, "RobotoCondensedBold", "right"];
+			if (_isHighPrio) then {
+				_map drawIcon ["\A3\ui_f\data\map\markers\military\box_CA.paa", [_gCol # 0, _gCol # 1, _gCol # 2, 0.78], _pos, 24, 24, 45, "", 0];
+			};
+		};
+	} forEach (missionNamespace getVariable ["d_atc_ui_hostileGround", []]);
+};
+
+// ================= 5B. HOSTILE AIR CONTACTS (AGL >= 30m radar floor) =================
+if (_showHostileAir) then {
+	{
+		if (!isNull _x && {alive _x}) then {
 			private _pos = getPosATLVisual _x;
 			if ((_pos # 2) >= 30) then {
-				private _vSide = side (group (effectiveCommander _x));
-				if (_vSide in [west, east, independent] && {_mySide getFriend _vSide < 0.6}) then {
-					_hostiles pushBack _x;
-					private _vel = velocity _x;
-					private _vx = _vel # 0;
-					private _vy = _vel # 1;
-					private _spd2D = sqrt (_vx * _vx + _vy * _vy);
-					private _drawDir = if (_spd2D >= 2.5) then {
-						((_vx atan2 _vy) + 360) % 360
-					} else {
-						getDirVisual _x
-					};
-					if (_spd2D >= 2.5) then {
-						private _pred = _pos getPos [_spd2D * 30, _drawDir];
-						_map drawLine [_pos, _pred, [1.0, 0.22, 0.22, 0.75]];
-					};
+				private _vel = velocity _x;
+				private _vx = _vel # 0;
+				private _vy = _vel # 1;
+				private _spd2D = sqrt (_vx * _vx + _vy * _vy);
+				private _drawDir = if (_spd2D >= 2.5) then {
+					((_vx atan2 _vy) + 360) % 360
+				} else {
+					getDirVisual _x
+				};
+				if (_spd2D >= 2.5) then {
+					private _pred = _pos getPos [_spd2D * 30, _drawDir];
+					_map drawLine [_pos, _pred, [1.0, 0.22, 0.22, 0.75]];
+				};
 
-					private _ico = if (_x isKindOf "Plane") then {
-						"\A3\ui_f\data\map\vehicleicons\iconplane_ca.paa"
-					} else {
-						"\A3\ui_f\data\map\vehicleicons\iconhelicopter_ca.paa"
-					};
-					private _hTag = "";
-					if (_showTags) then {
-						_hTag = format ["HOSTILE | %1m | %2kmh", round (_pos # 2), round (_spd2D * 3.6)];
-					};
-					_map drawIcon [_ico, [1.0, 0.24, 0.22, 0.96], _pos, 22, 22, _drawDir, _hTag, 1, 0.032, "RobotoCondensedBold", "right"];
-					_map drawIcon ["\A3\ui_f\data\map\markers\military\triangle_CA.paa", [1.0, 0.24, 0.22, 0.75], _pos, 28, 28, 0, "", 0];
+				private _isUav = unitIsUAV _x;
+				private _hRole = [_x] call _fnc_getHostileRole;
+				([_x, true] call _fnc_getAirIcon) params ["_ico", "_rotates"];
+				private _icoDir = [0, _drawDir] select _rotates;
+				private _hTag = "";
+				if (_showTags) then {
+					_hTag = format ["HOSTILE %1 | %2m | %3kmh", _hRole, round (_pos # 2), round (_spd2D * 3.6)];
+				};
+				private _hCol = if (_hRole == "TRANSPORT") then {
+					[1.0, 0.54, 0.18, 0.96]
+				} else {
+					[1.0, 0.24, 0.22, 0.96]
+				};
+				private _icoSz = [22, 20] select _isUav;
+				_map drawIcon [_ico, _hCol, _pos, _icoSz, _icoSz, _icoDir, _hTag, 1, 0.032, "RobotoCondensedBold", "right"];
+				if (_rotates) then {
+					private _ringSz = [28, 25] select _isUav;
+					_map drawIcon ["\A3\ui_f\data\map\markers\military\triangle_CA.paa", [_hCol # 0, _hCol # 1, _hCol # 2, 0.75], _pos, _ringSz, _ringSz, 0, "", 0];
 				};
 			};
 		};
-	} forEach vehicles;
+	} forEach (missionNamespace getVariable ["d_atc_ui_hostiles", []]);
 };
-d_atc_ui_hostiles = _hostiles;
 
 // ================= 6. FRIENDLY AIRCRAFT & ASSIGNED ORDER VECTORS =================
 private _friendlyAir = missionNamespace getVariable ["d_atc_ui_aircraft", []];
@@ -222,11 +448,9 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 		};
 
 		// Friendly aircraft icon & flight data block
-		private _ico = if (_v isKindOf "Plane") then {
-			"\A3\ui_f\data\map\vehicleicons\iconplane_ca.paa"
-		} else {
-			"\A3\ui_f\data\map\vehicleicons\iconhelicopter_ca.paa"
-		};
+		private _isUav = unitIsUAV _v;
+		([_v, false] call _fnc_getAirIcon) params ["_ico", "_rotates"];
+		private _icoDir = [0, _dir] select _rotates;
 
 		private _col = if (_req isNotEqualTo []) then {
 			[1.0, 0.85, 0.25, 1]
@@ -237,7 +461,7 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 		private _tag = "";
 		if (_showTags) then {
 			private _pilot = currentPilot _v;
-			private _pName = if (!isNull _pilot) then {name _pilot} else {"AIR"};
+			private _pName = if (_isUav) then {"UAV"} else {if (!isNull _pilot) then {name _pilot} else {"AIR"}};
 			private _alt = round (_pos # 2);
 			private _spd = round (_spd2D * 3.6);
 			private _hdg = round _dir;
@@ -253,7 +477,7 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 			_tag = format ["%1 | %2m %3kmh %4°%5", _pName, _alt, _spd, _hdgStr, _st];
 		};
 
-		_map drawIcon [_ico, _col, _pos, 24, 24, _dir, _tag, 1, 0.032, "RobotoCondensedBold", "right"];
+		_map drawIcon [_ico, _col, _pos, 24, 24, _icoDir, _tag, 1, 0.032, "RobotoCondensedBold", "right"];
 	};
 } forEach _friendlyAir;
 

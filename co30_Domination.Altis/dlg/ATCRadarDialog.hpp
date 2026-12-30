@@ -287,55 +287,56 @@ class D_ATCRadarDialog {
 			action = "['CENTER_SEL'] call d_fnc_atcradar_action";
 		};
 
-		class FltHostileCB: RscCheckBox {
+		class FltHostileModeBtn: D_ATCButton {
 			idc = 7860;
-			x = ATC_MAP_X + ATC_MAP_W * 0.520;
+			x = ATC_MAP_X + ATC_MAP_W * 0.510;
+			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.009);
+			w = ATC_MAP_W * 0.145;
+			h = safeZoneH * 0.038;
+			colorText[] = {1, 0.82, 0.36, 1};
+			colorBackground[] = {0.22, 0.09, 0.08, 0.94};
+			colorFocused[] = {0.30, 0.12, 0.10, 0.96};
+			colorBackgroundActive[] = {0.38, 0.15, 0.12, 0.98};
+			text = "TGT: AIR+LAND";
+			action = "['CYCLE_HOSTILE_MODE'] call d_fnc_atcradar_action";
+		};
+		class FltGroundCB: RscCheckBox {
+			idc = 7861;
+			x = ATC_MAP_X + ATC_MAP_W * 0.662;
 			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.013);
 			w = safeZoneH * 0.022;
 			h = safeZoneH * 0.028;
 			checked = 1;
-			onCheckedChanged = "['FILTER', 'HOSTILE', (_this # 1) == 1] call d_fnc_atcradar_action";
-		};
-		class FltHostileTxt: D_RscLabel {
-			idc = -1;
-			x = ATC_MAP_X + ATC_MAP_W * 0.545;
-			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.010);
-			w = ATC_MAP_W * 0.10;
-			h = safeZoneH * 0.034;
-			sizeEx = ATC_FONT_S;
-			colorText[] = {1, 0.48, 0.46, 1};
-			text = "$STR_DOM_MISSIONSTRING_2196";
-		};
-		class FltGroundCB: FltHostileCB {
-			idc = 7861;
-			x = ATC_MAP_X + ATC_MAP_W * 0.648;
 			onCheckedChanged = "['FILTER', 'GROUND', (_this # 1) == 1] call d_fnc_atcradar_action";
 		};
-		class FltGroundTxt: FltHostileTxt {
-			x = ATC_MAP_X + ATC_MAP_W * 0.673;
+		class FltGroundTxt: D_RscLabel {
+			idc = -1;
+			x = ATC_MAP_X + ATC_MAP_W * 0.686;
+			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.010);
+			w = ATC_MAP_W * 0.095;
+			h = safeZoneH * 0.034;
+			sizeEx = ATC_FONT_S;
 			colorText[] = __D_TXT_MAIN;
 			text = "$STR_DOM_MISSIONSTRING_2197";
 		};
-		class FltRunwayCB: FltHostileCB {
+		class FltRunwayCB: FltGroundCB {
 			idc = 7862;
-			x = ATC_MAP_X + ATC_MAP_W * 0.775;
+			x = ATC_MAP_X + ATC_MAP_W * 0.784;
 			onCheckedChanged = "['FILTER', 'RUNWAY', (_this # 1) == 1] call d_fnc_atcradar_action";
 		};
-		class FltRunwayTxt: FltHostileTxt {
-			x = ATC_MAP_X + ATC_MAP_W * 0.800;
-			w = ATC_MAP_W * 0.085;
-			colorText[] = __D_TXT_MAIN;
+		class FltRunwayTxt: FltGroundTxt {
+			x = ATC_MAP_X + ATC_MAP_W * 0.808;
+			w = ATC_MAP_W * 0.080;
 			text = "$STR_DOM_MISSIONSTRING_2198";
 		};
-		class FltTagsCB: FltHostileCB {
+		class FltTagsCB: FltGroundCB {
 			idc = 7863;
-			x = ATC_MAP_X + ATC_MAP_W * 0.888;
+			x = ATC_MAP_X + ATC_MAP_W * 0.892;
 			onCheckedChanged = "['FILTER', 'TAGS', (_this # 1) == 1] call d_fnc_atcradar_action";
 		};
-		class FltTagsTxt: FltHostileTxt {
-			x = ATC_MAP_X + ATC_MAP_W * 0.913;
-			w = ATC_MAP_W * 0.087;
-			colorText[] = __D_TXT_MAIN;
+		class FltTagsTxt: FltGroundTxt {
+			x = ATC_MAP_X + ATC_MAP_W * 0.916;
+			w = ATC_MAP_W * 0.084;
 			text = "$STR_DOM_MISSIONSTRING_2199";
 		};
 

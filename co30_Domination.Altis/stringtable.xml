@@ -24536,21 +24536,21 @@
 <Original>RWY: OCCUPIED!</Original>
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_2202">
-<English>TARGET MODE: Click radar position or hostile air contact...</English>
-<German>ZIELMODUS: Position oder roten Luftkontakt auf Radar anklicken...</German>
-<Spanish>MODO OBJETIVO: Haz clic en una posición o contacto aéreo hostil...</Spanish>
-<Portuguese>MODO ALVO: Clique em uma posição ou contato aéreo hostil...</Portuguese>
-<French>MODE CIBLE : Cliquez sur une position ou un contact aérien hostile...</French>
-<Russian>РЕЖИМ ЦЕЛИ: Нажмите на точку или вражескую воздушную цель...</Russian>
-<Italian>MODALITÀ BERSAGLIO: Clicca una posizione o un contatto aereo ostile...</Italian>
-<Czech>REŽIM CÍLE: Klikněte na pozici nebo nepřátelský vzdušný kontakt...</Czech>
-<Polish>TRYB CELU: Kliknij pozycję lub wrogi kontakt powietrzny...</Polish>
-<Hungarian>CÉL MÓD: Kattints egy pontra vagy ellenséges légi célra...</Hungarian>
-<Chinesesimp>目标模式：在雷达上点击位置或敌方空中目标...</Chinesesimp>
-<Chinese>目標模式：在雷達上點擊位置或敵方空中目標...</Chinese>
-<Japanese>目標指定モード：レーダー上の位置または敵航空機をクリック...</Japanese>
-<Korean>목표 모드: 레이더의 위치 또는 적 항공기를 클릭하세요...</Korean>
-<Original>TARGET MODE: Click radar position or hostile air contact...</Original>
+<English>TARGET MODE: Click radar position or hostile air/ground contact...</English>
+<German>ZIELMODUS: Position oder feindliches Luft-/Bodenziel auf Radar anklicken...</German>
+<Spanish>MODO OBJETIVO: Haz clic en una posición o contacto aéreo/terrestre hostil...</Spanish>
+<Portuguese>MODO ALVO: Clique em uma posição ou contato aéreo/terrestre hostil...</Portuguese>
+<French>MODE CIBLE : Cliquez sur une position ou un contact aérien/terrestre hostile...</French>
+<Russian>РЕЖИМ ЦЕЛИ: Нажмите на точку или вражескую воздушную/наземную цель...</Russian>
+<Italian>MODALITÀ BERSAGLIO: Clicca una posizione o un contatto aereo/terrestre ostile...</Italian>
+<Czech>REŽIM CÍLE: Klikněte na pozici nebo nepřátelský vzdušný/pozemní kontakt...</Czech>
+<Polish>TRYB CELU: Kliknij pozycję lub wrogi kontakt powietrzny/naziemny...</Polish>
+<Hungarian>CÉL MÓD: Kattints egy pontra vagy ellenséges légi/földi célra...</Hungarian>
+<Chinesesimp>目标模式：在雷达上点击位置或敌方空中/地面目标...</Chinesesimp>
+<Chinese>目標模式：在雷達上點擊位置或敵方空中/地面目標...</Chinese>
+<Japanese>目標指定モード：レーダー上の位置または敵航空機/地上目標をクリック...</Japanese>
+<Korean>목표 모드: 레이더의 위치 또는 적 공중/지상 목표를 클릭하세요...</Korean>
+<Original>TARGET MODE: Click radar position or hostile air/ground contact...</Original>
 </Key>
 <Key ID="STR_DOM_MISSIONSTRING_2203">
 <English>ATC: Request Takeoff Clearance</English>
