@@ -14,6 +14,14 @@ if (!isNil "d_meh_markercreated") then {
 playSound "d_fanfare";
 
 #ifndef __TT__
+if (!isNil "d_mt_grid_handle" && {!scriptDone d_mt_grid_handle}) then {
+	terminate d_mt_grid_handle;
+};
+d_mt_grid_handle = scriptNull;
+if (!isNil "d_mt_grid_markers") then {
+	{deleteMarkerLocal _x} forEach d_mt_grid_markers;
+	d_mt_grid_markers = [];
+};
 {
 	private _mname = _x getVariable "d_trigmarker";
 	if (!isNil "_mname") then {

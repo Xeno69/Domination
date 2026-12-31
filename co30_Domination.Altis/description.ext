@@ -1892,6 +1892,13 @@ class Params {
 		default = 0;
 		texts[] = {"$STR_DOM_MISSIONSTRING_922","$STR_DOM_MISSIONSTRING_1007","$STR_DOM_MISSIONSTRING_400_EXTRA"};
 	};
+
+	class d_IsleDefForceFollowRoad {
+		title = "$STR_DOM_MISSIONSTRING_2240";
+		values[] = {0,1};
+		default = 0;
+		texts[] = {"$STR_DOM_MISSIONSTRING_922","$STR_DOM_MISSIONSTRING_1007"};
+	};
 	
 	class d_without_sm_bonus {
 		title = "$STR_DOM_MISSIONSTRING_1951";

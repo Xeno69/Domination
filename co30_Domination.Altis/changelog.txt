@@ -1,13 +1,9 @@
-4.78
+4.79
 
-- Added: Player setting in the Status Dialog (Dashboard) to opt out of ATC Flight Radar (suppresses all ATC messages, target assignments, 3D markers, and takeoff/landing action menu requests; aircraft remains visible on the ATC radar tagged [NO ATC] but cannot be selected by the ATC operator)
-- Fixed: ATC Radar attack-ordnance check now excludes helicopter door miniguns with splash ammo (e.g. UH-80 Ghost Hawk / CH-67 Huron)
-- Changed: Localized ATC Radar attack-ordnance warning message in stringtable.xml
-- Changed: 3D vehicle labels (e.g. MHQ) are now hidden whenever a player is inside the vehicle, and vehicle 3D nametags prioritize showing the driver's name only
-- Fixed: Hardened Cruise Missile strikes against hitting player helicopters/planes (excludes slingloaded/lifted/ViV land vehicles and ground targets near player aircraft, aborts mid-flight if the missile approaches any player aircraft or the target becomes airborne, and no longer sends cruise missile alerts to airborne pilots)
-- Fixed: Main Target barracks, Mobile Forces HQ, Radio Tower (including its bunkers & generator), camps, guard compositions, secondary objectives, and fortified checkpoints now share exclusion zones so spawned MT structures can no longer overlap or spawn inside each other
-- Fixed: Unconscious players being carried or dragged now reliably show [MOVING] above their head in both Domination Revive (fixed drag-to-carry race condition clearing xr_dragged) and ACE Medical 3D indicators
-- Changed: Revive and Drag action menu entries now use a larger font size (1.2), and Drag is colored green (#52FF88) to clearly distinguish it from the red Revive action
-- Fixed: Side Missions could be marked as Failed (and skip reward/notification) even when accomplished in chat whenever no bonus vehicle string was sent or the weighted bonus pool exhausted non-zero weights; also hardened kill attribution on normal SM targets and prevented task ID collisions after SM reshuffles
-- Changed: Recruited AI 3D nametags (d_with_ai) now use the same updated visual style as players (rank icon, RobotoCondensedBold font, head height offset, HP/Medic/group color palette, and distance display within 75m)
+- Changed: Added matching colored icons to the Revive, Drag, Carry, and Drop action menu entries
+- Changed: Upgraded client Main Target enemy-presence map grid from 7x7 (37 triggers) to a rounder 11x11 circle-clipped grid (97 cells + round outer border ring) with intensity shading (Green = cleared, Orange = 1-2 enemies, Red = 3+ enemies), powered by a single trigger-free scanner loop that ignores airborne aircraft
+- Improved: Overhauled night Main Target battlefield illumination flares so they burn smoothly all the way down to ground/roof contact (~55-70s descent + sputtering burnout), feature warm incandescent magnesium lighting with natural flicker, altitude-balanced brightness, pendulum parachute sway, wind drift, glowing smoke trails and sparks, and staggered 6-sector coverage across the target area
+- Improved: Overhauled roaming isle-defense enemy convoys with road-aligned 3-vehicle spawning, native convoy separation, mounted escort infantry that dismount to flank on contact and remount after combat, night combat illumination flares, tactical road-ring patrol routes around the wider Main Target area with automatic re-routing on target change, and a fast stuck-recovery watchdog
+- Added: Lobby parameter "Isle defense convoys force follow roads" (`d_IsleDefForceFollowRoad`, default Yes) to toggle `forceFollowRoad` for 3rd-party map compatibility
+- Fixed: Hardened the ATC Radar console object against being moved, carried/dragged (ACE3/Zeus/physics), or destroyed, with an automatic server-side position and damage lock
 

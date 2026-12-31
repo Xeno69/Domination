@@ -106,9 +106,11 @@ class FSM
                 {
                         name = "Init";
                         itemno = 2;
-                        init = /*%FSM<STATEINIT""">*/"private [""_timenow"",""_rantime"" ];" \n
-                         "params [""_trg_center"", ""_radius""];" \n
-                         "_trg_center params [""_center_x"", ""_center_y""];"/*%FSM</STATEINIT""">*/;
+                        init = /*%FSM<STATEINIT""">*/"private [""_timenow"", ""_rantime""];" \n
+                         "params [""_trg_center"", ""_radius"", [""_slot"", 0]];" \n
+                         "_trg_center params [""_center_x"", ""_center_y""];" \n
+                         "private _sectorAngle = if (_slot > 0) then {(_slot - 1) * 60} else {random 360};" \n
+                         "private _readyTime = 0;"/*%FSM</STATEINIT""">*/;
                         precondition = /*%FSM<STATEPRECONDITION""">*/""/*%FSM</STATEPRECONDITION""">*/;
                         class Links
                         {
@@ -177,7 +179,7 @@ class FSM
                                         to="loop";
                                         precondition = /*%FSM<CONDPRECONDITION""">*/""/*%FSM</CONDPRECONDITION""">*/;
                                         condition=/*%FSM<CONDITION""">*/""/*%FSM</CONDITION""">*/;
-                                        action=/*%FSM<ACTION""">*/""/*%FSM</ACTION""">*/;
+                                        action=/*%FSM<ACTION""">*/"_readyTime = time + (if (_slot > 1) then {(_slot - 1) * 9 + random 3} else {0});"/*%FSM</ACTION""">*/;
                                 };
                                 /*%FSM</LINK>*/
                         };
@@ -245,7 +247,7 @@ class FSM
                                         priority = 1.000000;
                                         to="Create_Flare";
                                         precondition = /*%FSM<CONDPRECONDITION""">*/""/*%FSM</CONDPRECONDITION""">*/;
-                                        condition=/*%FSM<CONDITION""">*/"sunOrMoon < 1"/*%FSM</CONDITION""">*/;
+                                        condition=/*%FSM<CONDITION""">*/"sunOrMoon < 1 && {time >= _readyTime}"/*%FSM</CONDITION""">*/;
                                         action=/*%FSM<ACTION""">*/""/*%FSM</ACTION""">*/;
                                 };
                                 /*%FSM</LINK>*/
@@ -291,32 +293,34 @@ class FSM
                 {
                         name = "Create_Flare";
                         itemno = 17;
-                        init = /*%FSM<STATEINIT""">*/"private _spawnpos = _trg_center getPos [random _radius, random 360];" \n
-                         "private _height = 250 + ((random 20) * selectRandom [1, -1]);" \n
-                         "_spawnpos set [2, _height];" \n
-                         "" \n
-                         "private ""_lightp"";" \n
+                        init = /*%FSM<STATEINIT""">*/"_sectorAngle = (_sectorAngle + 25 + random 35) % 360;" \n
+                         "private _dist = (0.18 + 0.78 * sqrt (random 1)) * _radius;" \n
+                         "private _spawnpos = _trg_center getPos [_dist, _sectorAngle];" \n
+                         "private _height = 175 + random 35;" \n
                          "" \n
                          "if (!d_vn) then {" \n
-                         "	_flare = createVehicle [""F_40mm_White"", _spawnpos, [], 0, ""NONE""];" \n
+                         "	private _spawnGroundASL = (getTerrainHeightASL _spawnpos) max 0;" \n
+                         "	private _spawnPosASL = [_spawnpos # 0, _spawnpos # 1, _spawnGroundASL + _height];" \n
+                         "	private _fallSpeed = 2.9 + random 0.7;" \n
+                         "	private _w = wind;" \n
+                         "	private _driftX = ((_w # 0) * 0.35) max -2.0 min 2.0;" \n
+                         "	private _driftY = ((_w # 1) * 0.35) max -2.0 min 2.0;" \n
+                         "	private _estTime = _height / _fallSpeed;" \n
+                         "	private _landPos = [(_spawnpos # 0) + _driftX * _estTime, (_spawnpos # 1) + _driftY * _estTime];" \n
+                         "	private _landGroundASL = (getTerrainHeightASL _landPos) max 0;" \n
+                         "	private _actualDrop = ((_spawnPosASL # 2) - _landGroundASL) max 30;" \n
+                         "	private _burnTime = (_actualDrop / _fallSpeed) + 3.5;" \n
                          "" \n
-                         "	_lightp = ""#lightpoint"" createVehicle (getPosASL _flare);" \n
-                         "	_lightp attachTo [_flare, [0, 0, 0]];" \n
+                         "	[_spawnPosASL, _fallSpeed, [_driftX, _driftY], random 360] remoteExecCall [""d_fnc_flare40"", [0, -2] select isDedicated];" \n
                          "" \n
-                         "	_lightp remoteExecCall [""d_fnc_flare40"", [0, -2] select isDedicated];" \n
-                         "" \n
-                         "	_timenow = time + (16 + random 5);" \n
+                         "	_timenow = time + _burnTime + 4 + random 6;" \n
                          "} else {" \n
-                         "	_spawnpos set [2, 220];" \n
+                         "	_spawnpos set [2, 200];" \n
                          "	_flare = createVehicle [""vn_flare_plane_med_w_ammo"", _spawnpos, [], 0, ""NONE""];" \n
+                         "	_flare setVelocity [0, 0, -0.1];" \n
                          "" \n
-                         "	_timenow = time + (12 + random 5);" \n
-                         "};" \n
-                         "" \n
-                         "_flare setVelocity [0, 0, -0.1];" \n
-                         "" \n
-                         "" \n
-                         ""/*%FSM</STATEINIT""">*/;
+                         "	_timenow = time + 90;" \n
+                         "};"/*%FSM</STATEINIT""">*/;
                         precondition = /*%FSM<STATEPRECONDITION""">*/""/*%FSM</STATEPRECONDITION""">*/;
                         class Links
                         {
@@ -338,7 +342,7 @@ class FSM
                                         priority = 0.000000;
                                         to="Delete_flare";
                                         precondition = /*%FSM<CONDPRECONDITION""">*/""/*%FSM</CONDPRECONDITION""">*/;
-                                        condition=/*%FSM<CONDITION""">*/"time > _timenow || {d_mt_done}"/*%FSM</CONDITION""">*/;
+                                        condition=/*%FSM<CONDITION""">*/"time > _timenow || {d_mt_done} || {d_vn && {isNull _flare || {((getPosATL _flare) # 2) <= 1.5}}}"/*%FSM</CONDITION""">*/;
                                         action=/*%FSM<ACTION""">*/""/*%FSM</ACTION""">*/;
                                 };
                                 /*%FSM</LINK>*/
@@ -350,11 +354,10 @@ class FSM
                 {
                         name = "Delete_flare";
                         itemno = 19;
-                        init = /*%FSM<STATEINIT""">*/"if (!d_vn) then {" \n
-                         "	deleteVehicle _lightp;" \n
-                         "};" \n
-                         "deleteVehicle _flare;" \n
-                         ""/*%FSM</STATEINIT""">*/;
+                        init = /*%FSM<STATEINIT""">*/"if (!isNull _flare) then {" \n
+                         "	deleteVehicle _flare;" \n
+                         "	_flare = objNull;" \n
+                         "};"/*%FSM</STATEINIT""">*/;
                         precondition = /*%FSM<STATEPRECONDITION""">*/""/*%FSM</STATEPRECONDITION""">*/;
                         class Links
                         {
@@ -377,7 +380,12 @@ class FSM
                 {
                         name = "Delay_2";
                         itemno = 24;
-                        init = /*%FSM<STATEINIT""">*/"_timenow = time + 5 + random 2;"/*%FSM</STATEINIT""">*/;
+                        init = /*%FSM<STATEINIT""">*/"if (sunOrMoon >= 1) then {" \n
+                         "	_readyTime = time + (if (_slot > 1) then {(_slot - 1) * 9 + random 3} else {0});" \n
+                         "	_timenow = time + 5 + random 2;" \n
+                         "} else {" \n
+                         "	_timenow = time + 1.5 + random 0.5;" \n
+                         "};"/*%FSM</STATEINIT""">*/;
                         precondition = /*%FSM<STATEPRECONDITION""">*/""/*%FSM</STATEPRECONDITION""">*/;
                         class Links
                         {

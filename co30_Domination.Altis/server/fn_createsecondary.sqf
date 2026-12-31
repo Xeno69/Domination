@@ -365,7 +365,7 @@ if (d_IllumMainTarget == 0) then {
 			params ["_trg_center", "_mtradius"];
 			scriptName "spawn_illum createsecondary";
 			for "_i" from 1 to 6 do {
-				[_trg_center, _mtradius] execFSM "fsms\fn_Illum.fsm";
+				[_trg_center, _mtradius, _i] execFSM "fsms\fn_Illum.fsm";
 				sleep (1 + selectRandom [1, 2, 3, 4]);
 			};
 		};

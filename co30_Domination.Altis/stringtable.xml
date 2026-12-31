@@ -26662,6 +26662,24 @@
 <Korean>ATC 레이더 활성화됨 (ATC 메시지, 목표 및 이착륙 요청 수신).</Korean>
 <Original>ATC Radar active (receiving ATC messages, targets, and clearance requests).</Original>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2240">
+<English>Isle defense convoys force follow roads:</English>
+<German>Insel-Konvois zwingen Straßen zu folgen:</German>
+<Danish>Ø-forsvarskonvojer tvinges til at følge veje:</Danish>
+<Spanish>Los convoyes de defensa insular siguen carreteras obligatoriamente:</Spanish>
+<Portuguese>Comboios de defesa da ilha forçados a seguir estradas:</Portuguese>
+<French>Les convois de défense insulaire doivent suivre les routes :</French>
+<Russian>Конвои обороны острова обязаны двигаться по дорогам:</Russian>
+<Italian>I convogli di difesa dell'isola seguono obbligatoriamente le strade:</Italian>
+<Czech>Konvoje obrany ostrova musí sledovat silnice:</Czech>
+<Polish>Konwoje obrony wyspy muszą poruszać się po drogach:</Polish>
+<Hungarian>A szigetvédelmi konvojok kizárólag utakon haladnak:</Hungarian>
+<Chinesesimp>岛屿防御车队强制沿道路行驶：</Chinesesimp>
+<Chinese>島嶼防禦車隊強制沿道路行駛：</Chinese>
+<Japanese>島嶼防衛コンボイの道路追従を強制：</Japanese>
+<Korean>섬 방어 호송대 도로 주행 강제:</Korean>
+<Original>Isle defense convoys force follow roads:</Original>
+</Key>
 </Container>
 </Package>
 </Project>

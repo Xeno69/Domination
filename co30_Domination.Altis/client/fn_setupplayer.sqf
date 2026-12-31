@@ -531,6 +531,13 @@ _allHeliH spawn {
 				};
 				if (!isNull _termObj && {isNil {_termObj getVariable "d_atc_act_id"}}) then {
 					_termObj allowDamage false;
+					_termObj addEventHandler ["HandleDamage", {0}];
+					if (!isNil "ace_dragging_fnc_setDraggable") then {
+						[_termObj, false] call ace_dragging_fnc_setDraggable;
+					};
+					if (!isNil "ace_dragging_fnc_setCarryable") then {
+						[_termObj, false] call ace_dragging_fnc_setCarryable;
+					};
 					private _aid = _termObj addAction [
 						format ["<t color='#52ff88' size='1.15'>%1</t>", localize "STR_DOM_MISSIONSTRING_2180"],
 						{createDialog "D_ATCRadarDialog"},

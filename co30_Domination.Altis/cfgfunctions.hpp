@@ -650,6 +650,8 @@ class cfgFunctions {
 			addc(mtsmtargetkilled);
 			addc(isledefmarkermove);
 			addc(make_isle_grp);
+			addc(isle_patrolroute);
+			addc(isle_convoycombat);
 			addc(createmaintarget);
 			addc(docreatenexttarget);
 			addc(minefield);
