@@ -3899,7 +3899,7 @@ if (hasInterface) then {
 	];
 
 #ifdef __CUP__
-	(d_remove_from_arsenal # 4) append [{_this find "CUP_V_B_LHDVest" == 0}];
+	(d_remove_from_arsenal # 4) append [{_this find "cup_v_b_lhdvest" == 0}];
 #endif
 #ifdef __GMCWG__
 	(d_remove_from_arsenal # 1) pushBack "gm_p2a1_launcher_blk";
@@ -3913,7 +3913,7 @@ if (hasInterface) then {
 	};
 #endif
 #ifdef __PRACS__
-	(d_remove_from_arsenal # 3) append [{"_Dress_" in _this}];
+	(d_remove_from_arsenal # 3) append [{"_dress_" in _this}];
 #endif
 
 	// add here the class names of the weapons which you want to add to Virtual Arsenal

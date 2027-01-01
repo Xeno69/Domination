@@ -168,15 +168,15 @@ if (isServer) then {
 	d_serv_test_obj allowDamage false;
 	d_serv_test_obj enableDynamicSimulation false;
 	d_serv_test_obj enableSimulationGlobal false;
-	private _all_farp_flags = (allMissionObjects "FlagCarrierCore") select {(str _x) find "d_flag_bb" == 0};
+	private _all_farp_flags = (allMissionObjects "FlagCarrierCore") select {(toLowerANSI (str _x)) find "d_flag_bb" == 0};
 	
 	// marker position of the player ammobox at base and other player ammoboxes (marker always needs to start with d_player_ammobox_pos)
 	// note, in the TT version add the side to the array too
 	private _allMarkers = allMapMarkers;
-	private _allMapMarkers = _allMarkers select {_x find "d_player_ammobox_pos" == 0};
+	private _allMapMarkers = _allMarkers select {(toLowerANSI _x) find "d_player_ammobox_pos" == 0};
 
 #ifndef __TT__
-	private _farpmarkers = _allMarkers select {_x find "d_farp_marker" == 0};
+	private _farpmarkers = _allMarkers select {(toLowerANSI _x) find "d_farp_marker" == 0};
 
 	d_player_ammoboxes = [];
 	private _smmcounter = 1243;
@@ -229,7 +229,7 @@ if (isServer) then {
 #else
 	d_player_ammoboxes = [[], []];
 	{
-		(d_player_ammoboxes # ([0, 1] select (_x find "d_player_ammobox_pos_e" == 0))) pushBack ([_x] call d_fnc_aboxcreate);
+		(d_player_ammoboxes # ([0, 1] select ((toLowerANSI _x) find "d_player_ammobox_pos_e" == 0))) pushBack ([_x] call d_fnc_aboxcreate);
 	} forEach _allMapMarkers;
 #endif
 	publicVariable "d_player_ammoboxes";
@@ -537,7 +537,7 @@ if (isServer) then {
 	private _boats = [];
 	private _specialv = [];
 	{
-		private _vstr = str _x;
+		private _vstr = toLowerANSI (str _x);
 		call {
 			if (_vstr find "d_vec_wreck_" == 0) exitWith {
 				_vecsar pushBack [_x, 500 + _wreckIdx];
@@ -631,7 +631,7 @@ if (isServer) then {
 	
 	{
 		[_x, 300, false] spawn d_fnc_vehirespawn;
-	} forEach (vehicles select {(str _x) find "d_boat_" == 0});
+	} forEach (vehicles select {(toLowerANSI (str _x)) find "d_boat_" == 0});
 #endif
 	0 spawn d_fnc_initrepwreck;
 
@@ -665,7 +665,7 @@ if (hasInterface) then {
 	if (d_dis_servicep == 1) then {
 		{
 			[format ["d_wreck_service%1", _forEachIndex], _x,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_0",0,"n_service"] call d_fnc_CreateMarkerLocal;
-		} forEach (_allHeliH select {(str _x) find "d_wreck_rep" == 0});
+		} forEach (_allHeliH select {(toLowerANSI (str _x)) find "d_wreck_rep" == 0});
 		if (!isNil "d_jet_trigger") then {
 			["d_aircraft_service", d_jet_trigger,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_2",0,"n_service"] call d_fnc_CreateMarkerLocal;
 		};
@@ -686,13 +686,13 @@ if (hasInterface) then {
 	};
 	{
 		[format ["d_Ammobox_Reload%1", _forEachIndex],_x,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_5",0,"hd_dot"] call d_fnc_CreateMarkerLocal;
-	} forEach (_allHeliH select {(str _x) find "D_AMMOLOAD" == 0});
+	} forEach (_allHeliH select {(toLowerANSI (str _x)) find "d_ammoload" == 0});
 	["d_teleporter", d_FLAG_BASE,"ICON","ColorYellow",[1,1],localize "STR_DOM_MISSIONSTRING_6",0,"mil_flag"] call d_fnc_CreateMarkerLocal;
 	
 	if (d_without_sm_bonus == 0) then {
 		{
 			deleteMarkerLocal _x;
-		} forEach (allMapMarkers select {_x find "bonus_" != -1});
+		} forEach (allMapMarkers select {(toLowerANSI _x) find "bonus_" != -1});
 	};
 #else
 	if (d_dis_servicep == 1) then {
@@ -737,7 +737,7 @@ if (hasInterface) then {
 	private _bbFlags = [];
 	private _rpFlags = [];
 	{
-		private _fstr = str _x;
+		private _fstr = toLowerANSI (str _x);
 		if (_fstr find "d_flag_bb" == 0) then {
 #ifndef __TT__
 			if (!isNil {_x getVariable "d_farptaken"}) then {

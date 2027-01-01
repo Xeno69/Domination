@@ -12,12 +12,12 @@ d_non_check_items append (bis_fnc_arsenal_data # 12);
 d_non_check_items append (bis_fnc_arsenal_data # 13);
 d_non_check_items append (bis_fnc_arsenal_data # 14);
 d_non_check_items append (bis_fnc_arsenal_data # 24);
-d_non_check_items apply {toLowerANSI _x};
+d_non_check_items = d_non_check_items apply {toLowerANSI _x};
 
 
 private _radiosb = [];
 if (isClass (configFile>>"CfgPatches">>"task_force_radio")) then {
-	_radiosb = ((bis_fnc_arsenal_data # 5) select {_x find "TF_" == 0}) apply {toLowerANSI _x};
+	_radiosb = ((bis_fnc_arsenal_data # 5) select {private _l = toLowerANSI _x; _l find "tf_" == 0 || {_l find "tfar_" == 0}}) apply {toLowerANSI _x};
 };
 
 {

@@ -96,7 +96,7 @@ if (_vec isKindOf "Air") then {
 					/* 12 priority */					-1,
 					/* 13 remove on completion */		false,
 					/* 14 show unconscious */			false
-				] call bis_fnc_sssssssssssholdActionAdd
+				] call bis_fnc_holdActionAdd
 			];
 
 			if (d_with_ai) then {

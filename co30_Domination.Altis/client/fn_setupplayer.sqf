@@ -423,9 +423,9 @@ player setVariable ["d_isinaction", false];
 
 private _allHeliH = allMissionObjects "HeliH";
 #ifndef __TT__
-d_all_ammoloads = _allHeliH select {(str _x) find "d_AMMOLOAD" == 0};
+d_all_ammoloads = _allHeliH select {(toLowerANSI (str _x)) find "d_ammoload" == 0};
 #else
-d_all_ammoloads = _allHeliH select {(str _x) find "d_AMMOLOAD" == 0 && {_x distance2D d_FLAG_BASE < 1500 || {_x getVariable ["d_side", sideEnemy] == d_player_side}}};
+d_all_ammoloads = _allHeliH select {(toLowerANSI (str _x)) find "d_ammoload" == 0 && {_x distance2D d_FLAG_BASE < 1500 || {_x getVariable ["d_side", sideEnemy] == d_player_side}}};
 #endif
 
 d_atc_client_sidekey = call {
@@ -462,7 +462,7 @@ _allHeliH spawn {
 			[d_chopper_trigger, localize "STR_DOM_MISSIONSTRING_528", 5, 1, 0] call d_fnc_addto3drawar;
 		};
 		{
-			private _s = str _x;
+			private _s = toLowerANSI (str _x);
 			if (_s find "d_wreck_rep" == 0) then {
 				[_x, localize "STR_DOM_MISSIONSTRING_0", 5, 1, 1] call d_fnc_addto3drawar;
 			} else {

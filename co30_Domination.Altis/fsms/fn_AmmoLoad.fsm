@@ -117,10 +117,15 @@ class FSM
                 {
                         name = "Loop";
                         itemno = 2;
-                        init = /*%FSM<STATEINIT""">*/"private _nobjs = _ammoload nearEntities [d_check_ammo_load_vecs, 9];" \n
-                         "if (_nobjs isEqualTo []) then { " \n
-                         "	_nobjs = (_ammoload nearEntities [[""Air"", ""Car"", ""Motorcycle"", ""Tank""], 9]) select {!isNil {_vec getVariable ""d_canloadbox""}};" \n
-                         "};"/*%FSM</STATEINIT""">*/;
+                        init = /*%FSM<STATEINIT""">*/"private _pvec = vehicle player;" \n
+                         "private _nobjs = if (" \n
+                         "	_pvec != player" \n
+                         "	&& {alive _pvec" \n
+                         "	&& {(player == currentPilot _pvec || {player == driver _pvec})" \n
+                         "	&& {_pvec distance2D _ammoload <= 12" \n
+                         "	&& {((getPosATLVisual _pvec) # 2) < 5" \n
+                         "	&& {_pvec getVariable [""d_canloadbox"", false] || {toLowerANSI (typeOf _pvec) in d_check_ammo_load_vecs}}}}}}" \n
+                         ") then {[_pvec]} else {[]};"/*%FSM</STATEINIT""">*/;
                         precondition = /*%FSM<STATEPRECONDITION""">*/""/*%FSM</STATEPRECONDITION""">*/;
                         class Links
                         {
@@ -269,7 +274,7 @@ class FSM
                                         priority = 1.000000;
                                         to="__2";
                                         precondition = /*%FSM<CONDPRECONDITION""">*/""/*%FSM</CONDPRECONDITION""">*/;
-                                        condition=/*%FSM<CONDITION""">*/"player == currentPilot _vec"/*%FSM</CONDITION""">*/;
+                                        condition=/*%FSM<CONDITION""">*/"player == currentPilot _vec || {player == driver _vec}"/*%FSM</CONDITION""">*/;
                                         action=/*%FSM<ACTION""">*/""/*%FSM</ACTION""">*/;
                                 };
                                 /*%FSM</LINK>*/

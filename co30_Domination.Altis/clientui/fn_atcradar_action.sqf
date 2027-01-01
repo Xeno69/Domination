@@ -208,7 +208,7 @@ if (_cmd == "SEND_ORDER") exitWith {
 			private _landPos = [];
 
 			// 1. Prefer a free existing helipad near the Base Flag (excluding ammo-load pads)
-			private _pads = (nearestObjects [_flagPos, ["HeliH"], 220]) select {((str _x) find "d_AMMOLOAD") != 0};
+			private _pads = (nearestObjects [_flagPos, ["HeliH"], 220]) select {((toLowerANSI (str _x)) find "d_ammoload") != 0};
 			{
 				private _pp = getPosATL _x;
 				_pp set [2, 0];
