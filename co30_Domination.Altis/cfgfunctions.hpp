@@ -316,6 +316,7 @@ class cfgFunctions {
 			addc(atcradar_draw);
 			addc(atcradar_click);
 			addc(atcradar_action);
+			addc(anniversary20);
 		};
 		class Dom_Common {
 			file = "common";

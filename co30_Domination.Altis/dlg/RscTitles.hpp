@@ -1437,3 +1437,154 @@ class d_notify_hud {
 	onUnload = "uiNamespace setVariable ['d_notify_hud', nil];";
 	class controls {};
 };
+
+class d_anniversary20_rsc {
+	idd = -1;
+	movingEnable = 0;
+	duration = 12;
+	fadein = 0;
+	fadeout = 0;
+	name = "d_anniversary20_rsc";
+	onLoad = "uiNamespace setVariable ['d_anniversary20_rsc', _this select 0];";
+	onUnLoad = "uiNamespace setVariable ['d_anniversary20_rsc', nil];";
+	class controlsBackground {
+		class BandEdgeTop: RscText {
+			idc = 101;
+			x = SafeZoneXAbs;
+			y = "safeZoneY + (0.358 * safeZoneH)";
+			w = SafeZoneWAbs;
+			h = "0.018 * safeZoneH";
+			colorBackground[] = {0.020, 0.032, 0.052, 0.22};
+			text = "";
+			shadow = 0;
+		};
+		class BandMidTop: RscText {
+			idc = 102;
+			x = SafeZoneXAbs;
+			y = "safeZoneY + (0.376 * safeZoneH)";
+			w = SafeZoneWAbs;
+			h = "0.022 * safeZoneH";
+			colorBackground[] = {0.020, 0.032, 0.052, 0.56};
+			text = "";
+			shadow = 0;
+		};
+		class BandCore: RscText {
+			idc = 103;
+			x = SafeZoneXAbs;
+			y = "safeZoneY + (0.398 * safeZoneH)";
+			w = SafeZoneWAbs;
+			h = "0.164 * safeZoneH";
+			colorBackground[] = {0.020, 0.032, 0.052, 0.82};
+			text = "";
+			shadow = 0;
+		};
+		class BandMidBot: RscText {
+			idc = 104;
+			x = SafeZoneXAbs;
+			y = "safeZoneY + (0.562 * safeZoneH)";
+			w = SafeZoneWAbs;
+			h = "0.022 * safeZoneH";
+			colorBackground[] = {0.020, 0.032, 0.052, 0.56};
+			text = "";
+			shadow = 0;
+		};
+		class BandEdgeBot: RscText {
+			idc = 105;
+			x = SafeZoneXAbs;
+			y = "safeZoneY + (0.584 * safeZoneH)";
+			w = SafeZoneWAbs;
+			h = "0.018 * safeZoneH";
+			colorBackground[] = {0.020, 0.032, 0.052, 0.22};
+			text = "";
+			shadow = 0;
+		};
+		class TopHairline: RscText {
+			idc = 106;
+			x = "safeZoneX + (0.15 * safeZoneW)";
+			y = "safeZoneY + (0.398 * safeZoneH)";
+			w = "0.70 * safeZoneW";
+			h = "0.0018 * safeZoneH";
+			colorBackground[] = {0.96, 0.76, 0.23, 0.32};
+			text = "";
+			shadow = 0;
+		};
+		class BotHairline: RscText {
+			idc = 107;
+			x = "safeZoneX + (0.15 * safeZoneW)";
+			y = "safeZoneY + (0.5602 * safeZoneH)";
+			w = "0.70 * safeZoneW";
+			h = "0.0018 * safeZoneH";
+			colorBackground[] = {0.96, 0.76, 0.23, 0.32};
+			text = "";
+			shadow = 0;
+		};
+		class Watermark20: RscText {
+			idc = 108;
+			style = ST_CENTER;
+			font = "PuristaBold";
+			x = SafeZoneX;
+			y = "safeZoneY + (0.368 * safeZoneH)";
+			w = SafeZoneW;
+			h = "0.224 * safeZoneH";
+			sizeEx = "0.220 * safeZoneH";
+			colorText[] = {0.96, 0.76, 0.23, 0.14};
+			colorBackground[] = {0, 0, 0, 0};
+			text = "20";
+			shadow = 0;
+		};
+	};
+	class controls {
+		class Title: RscText {
+			idc = 110;
+			style = ST_CENTER;
+			font = "PuristaBold";
+			x = SafeZoneX;
+			y = "safeZoneY + (0.415 * safeZoneH)";
+			w = SafeZoneW;
+			h = "0.052 * safeZoneH";
+			sizeEx = "0.048 * safeZoneH";
+			colorText[] = {0.97, 0.98, 0.99, 1};
+			colorBackground[] = {0, 0, 0, 0};
+			text = "20 YEARS OF DOMINATION!";
+			shadow = 2;
+		};
+		class GoldRule: RscText {
+			idc = 111;
+			x = "safeZoneX + (0.38 * safeZoneW)";
+			y = "safeZoneY + (0.474 * safeZoneH)";
+			w = "0.24 * safeZoneW";
+			h = "0.0026 * safeZoneH";
+			colorBackground[] = {0.96, 0.76, 0.23, 0.95};
+			text = "";
+			shadow = 0;
+		};
+		class Years: RscText {
+			idc = 112;
+			style = ST_CENTER;
+			font = "PuristaBold";
+			x = SafeZoneX;
+			y = "safeZoneY + (0.484 * safeZoneH)";
+			w = SafeZoneW;
+			h = "0.036 * safeZoneH";
+			sizeEx = "0.033 * safeZoneH";
+			colorText[] = {0.96, 0.76, 0.23, 1};
+			colorBackground[] = {0, 0, 0, 0};
+			text = "2007  -  2027";
+			shadow = 2;
+		};
+		class Meta: RscText {
+			idc = 113;
+			style = ST_CENTER;
+			font = "PuristaMedium";
+			x = SafeZoneX;
+			y = "safeZoneY + (0.523 * safeZoneH)";
+			w = SafeZoneW;
+			h = "0.026 * safeZoneH";
+			sizeEx = "0.022 * safeZoneH";
+			colorText[] = {0.78, 0.84, 0.90, 0.88};
+			colorBackground[] = {0, 0, 0, 0};
+			text = "BY XENO   |   VERSION 4.80";
+			shadow = 1;
+		};
+	};
+};

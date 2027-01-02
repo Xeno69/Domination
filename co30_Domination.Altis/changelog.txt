@@ -9,4 +9,5 @@
 - Improved: Enemy Main Target paratrooper/assault transport aircraft now reliably deploy multiple defensive countermeasure flare salvos throughout the drop zone and LZ approach/egress whenever equipped with flares (fixed turret/mode detection in `fn_vfireflares.sqf` and moved flare deployment to trigger during the drop instead of after)
 - Fixed: Respawn/Teleport map custom position selection edge cases around MHQs (moved `Map` control from `controlsBackground` into `controls` in `TeleportDialog.hpp`, kept `MapSingleClick` handler alive when toggling the Revive Respawn map off/on and cleaned it up reliably on dialog unload, and stopped Revive MHQ respawn from overriding clicked positions within 25 m back to behind the vehicle)
 - Changed: Increased the Best Main Target Players UI display duration by 5 seconds (`25s` -> `30s`)
+- Added: Cinematic 20th Anniversary splash banner ("20 YEARS OF DOMINATION! / 2007 - 2027 / BY XENO | VERSION 4.80") integrated into the Multiplayer mission start intro sequence and updated internal/intro version strings from `4.79` to `4.80`
 

@@ -573,7 +573,7 @@ _allHeliH spawn {
 	}, 5.12] call d_fnc_eachframeadd;
 };
 
-diag_log "Internal D Version: 4.79";
+diag_log "Internal D Version: 4.80";
 
 if (!d_no_ai) then {
 	if (d_with_ai) then {
