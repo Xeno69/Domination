@@ -13,13 +13,15 @@ private _showHostileAir = _hostileMode in ["BOTH", "AIR"];
 private _showHostileLand = _hostileMode in ["BOTH", "LAND"];
 private _showGround = _filters getOrDefault ["GROUND", true];
 private _showRunway = _filters getOrDefault ["RUNWAY", true];
+private _showThreat = _filters getOrDefault ["THREAT", true];
 private _showTags = _filters getOrDefault ["TAGS", true];
 private _selVeh = missionNamespace getVariable ["d_atc_ui_selected", objNull];
 private _rwyMarker = missionNamespace getVariable ["d_atc_ui_rwyMarker", "d_runwaymarker"];
 private _hasRunway = missionNamespace getVariable ["d_atc_ui_hasRunway", false];
 
-private _mySide = side (group player);
 private _t = diag_tickTime;
+private _pulse = 0.55 + (0.45 * sin (_t * 360));
+private _mapScale = (ctrlMapScale _map) max 0.001;
 
 if (isNil "d_atc_ui_iconCache") then {d_atc_ui_iconCache = createHashMap};
 private _fnc_getAirIcon = {
@@ -186,27 +188,27 @@ private _fnc_getGroundInfo = {
 	private _info = call {
 		if (_isSamOrRadar) exitWith {
 			private _lbl = if (_typeL find "radar" != -1 || {_typeL find "rsna75" != -1}) then {"RADAR"} else {"SAM"};
-			[_tex, _lbl, [1.0, 0.18, 0.62, 0.98], true]
+			[_tex, _lbl, [1.0, 0.18, 0.62, 0.98], true, 4000]
 		};
 		if (_isAA) exitWith {
-			[_tex, "AA", [1.0, 0.22, 0.56, 0.96], true]
+			[_tex, "AA", [1.0, 0.22, 0.56, 0.96], true, 2200]
 		};
 		if (_isArty) exitWith {
-			[_tex, "ARTY", [1.0, 0.44, 0.16, 0.96], true]
+			[_tex, "ARTY", [1.0, 0.44, 0.16, 0.96], true, 0]
 		};
 		if (_veh isKindOf "StaticWeapon") exitWith {
-			[_tex, "STATIC", [1.0, 0.68, 0.28, 0.90], false]
+			[_tex, "STATIC", [1.0, 0.68, 0.28, 0.90], false, 0]
 		};
 		if (_veh isKindOf "Ship") exitWith {
-			[_tex, "BOAT", [1.0, 0.48, 0.36, 0.94], false]
+			[_tex, "BOAT", [1.0, 0.48, 0.36, 0.94], false, 0]
 		};
 		if (_typeL find "apc_" != -1 || {_veh isKindOf "Wheeled_APC_F"}) exitWith {
-			[_tex, "APC", [1.0, 0.60, 0.20, 0.95], false]
+			[_tex, "APC", [1.0, 0.60, 0.20, 0.95], false, 0]
 		};
 		if (_veh isKindOf "Tank") exitWith {
-			[_tex, "TANK", [1.0, 0.54, 0.16, 0.96], false]
+			[_tex, "TANK", [1.0, 0.54, 0.16, 0.96], false, 0]
 		};
-		[_tex, "VEH", [0.98, 0.72, 0.26, 0.90], false]
+		[_tex, "VEH", [0.98, 0.72, 0.26, 0.90], false, 0]
 	};
 
 	d_atc_ui_gndCache set [_vType, _info];
@@ -277,7 +279,7 @@ if (_showRunway && {_hasRunway && {_rwyGeom isNotEqualTo []}}) then {
 	_map drawIcon ["#(argb,8,8,3)color(0,0,0,0)", _rwyCol, _endB getPos [450, _rDir], 0, 0, 0, format ["RWY %1", _strB], 1, 0.032, "RobotoCondensedBold", "center"];
 };
 
-// ================= 4. GROUND / MISSION REFERENCE OVERLAY =================
+// ================= 4. GROUND / MISSION & BASE SERVICE OVERLAY =================
 if (_showGround) then {
 	private _mtPos = missionNamespace getVariable ["d_cur_tgt_pos", []];
 	private _mtRad = missionNamespace getVariable ["d_cur_target_radius", 300];
@@ -308,12 +310,22 @@ if (_showGround) then {
 			_map drawIcon ["\A3\ui_f\data\map\markers\nato\b_hq.paa", [0.35, 0.85, 1.0, 0.75], getPosATLVisual _x, 18, 18, 0, _mTxt, 0, 0.030, "RobotoCondensed", "right"];
 		};
 	} forEach (missionNamespace getVariable ["d_mhq_3ddraw", []]);
+
+	// Base Service Pad status (when zoomed in around base)
+	if (_mapScale < 0.25) then {
+		{
+			_x params ["_pPos", "_pLbl", "_pBusy"];
+			private _pCol = if (_pBusy) then {[1.0, 0.76, 0.22, 0.92]} else {[0.32, 0.92, 0.56, 0.82]};
+			private _pTxt = if (_showTags) then {format ["%1 [%2]", _pLbl, ["FREE", "BUSY"] select _pBusy]} else {""};
+			_map drawIcon ["\A3\ui_f\data\map\markers\nato\b_maint.paa", _pCol, _pPos, 16, 16, 0, _pTxt, 1, 0.026, "RobotoCondensed", "right"];
+		} forEach (missionNamespace getVariable ["d_atc_ui_servicePads", []]);
+	};
 };
 
-// ================= 5A. HOSTILE GROUND & NAVAL TARGETS =================
+// ================= 5A. HOSTILE GROUND & NAVAL TARGETS + AA/SAM THREAT RINGS =================
+private _hostileGround = missionNamespace getVariable ["d_atc_ui_hostileGround", []];
 if (_showHostileLand) then {
-	private _gndScale = ctrlMapScale _map;
-	private _showAllGndTags = _showTags && {_gndScale < 0.26};
+	private _showAllGndTags = _showTags && {_mapScale < 0.26};
 	{
 		if (!isNull _x && {alive _x}) then {
 			private _pos = getPosATLVisual _x;
@@ -323,7 +335,16 @@ if (_showHostileLand) then {
 			private _spd2D = sqrt (_vx * _vx + _vy * _vy);
 			private _gDir = getDirVisual _x;
 
-			([_x] call _fnc_getGroundInfo) params ["_gIco", "_gLbl", "_gCol", "_isHighPrio"];
+			([_x] call _fnc_getGroundInfo) params ["_gIco", "_gLbl", "_gCol", "_isHighPrio", ["_threatRad", 0]];
+
+			// AA / SAM threat ring
+			if (_showThreat && {_threatRad > 0}) then {
+				_map drawEllipse [
+					_pos, _threatRad, _threatRad, 0,
+					[_gCol # 0, _gCol # 1, _gCol # 2, 0.52],
+					"#(rgb,8,8,3)color(0.75,0.12,0.38,0.06)"
+				];
+			};
 
 			if (_spd2D >= 2.0) then {
 				private _moveDir = ((_vx atan2 _vy) + 360) % 360;
@@ -337,10 +358,12 @@ if (_showHostileLand) then {
 				_map drawIcon ["\A3\ui_f\data\map\markers\military\box_CA.paa", [_gCol # 0, _gCol # 1, _gCol # 2, 0.78], _pos, 24, 24, 45, "", 0];
 			};
 		};
-	} forEach (missionNamespace getVariable ["d_atc_ui_hostileGround", []]);
+	} forEach _hostileGround;
 };
 
-// ================= 5B. HOSTILE AIR CONTACTS (AGL >= 30m radar floor) =================
+// ================= 5B. HOSTILE AIR CONTACTS + RADAR TRAILS =================
+private _trails = missionNamespace getVariable ["d_atc_ui_trails", createHashMap];
+private _hostileAir = missionNamespace getVariable ["d_atc_ui_hostiles", []];
 if (_showHostileAir) then {
 	{
 		if (!isNull _x && {alive _x}) then {
@@ -355,23 +378,37 @@ if (_showHostileAir) then {
 				} else {
 					getDirVisual _x
 				};
-				if (_spd2D >= 2.5) then {
-					private _pred = _pos getPos [_spd2D * 30, _drawDir];
-					_map drawLine [_pos, _pred, [1.0, 0.22, 0.22, 0.75]];
-				};
 
 				private _isUav = unitIsUAV _x;
 				private _hRole = [_x] call _fnc_getHostileRole;
+				private _hCol = if (_hRole == "TRANSPORT") then {
+					[1.0, 0.54, 0.18, 0.96]
+				} else {
+					[1.0, 0.24, 0.22, 0.96]
+				};
+
+				// Breadcrumb trail dots
+				private _tk = netId _x;
+				if (_tk isEqualTo "") then {_tk = str _x};
+				private _tPts = _trails getOrDefault [_tk, []];
+				private _tCnt = count _tPts;
+				if (_tCnt > 0) then {
+					{
+						private _al = ((_forEachIndex + 1) / (_tCnt + 1)) * 0.65;
+						_map drawIcon ["\A3\ui_f\data\map\markers\military\dot_CA.paa", [_hCol # 0, _hCol # 1, _hCol # 2, _al], _x, 9, 9, 0, "", 0];
+					} forEach _tPts;
+				};
+
+				if (_spd2D >= 2.5) then {
+					private _pred = _pos getPos [_spd2D * 30, _drawDir];
+					_map drawLine [_pos, _pred, [_hCol # 0, _hCol # 1, _hCol # 2, 0.75]];
+				};
+
 				([_x, true] call _fnc_getAirIcon) params ["_ico", "_rotates"];
 				private _icoDir = [0, _drawDir] select _rotates;
 				private _hTag = "";
 				if (_showTags) then {
 					_hTag = format ["HOSTILE %1 | %2m | %3kmh", _hRole, round (_pos # 2), round (_spd2D * 3.6)];
-				};
-				private _hCol = if (_hRole == "TRANSPORT") then {
-					[1.0, 0.54, 0.18, 0.96]
-				} else {
-					[1.0, 0.24, 0.22, 0.96]
 				};
 				private _icoSz = [22, 20] select _isUav;
 				_map drawIcon [_ico, _hCol, _pos, _icoSz, _icoSz, _icoDir, _hTag, 1, 0.032, "RobotoCondensedBold", "right"];
@@ -381,13 +418,13 @@ if (_showHostileAir) then {
 				};
 			};
 		};
-	} forEach (missionNamespace getVariable ["d_atc_ui_hostiles", []]);
+	} forEach _hostileAir;
 };
 
-// ================= 6. FRIENDLY AIRCRAFT & ASSIGNED ORDER VECTORS =================
+// ================= 6. FRIENDLY AIRCRAFT, TRAILS, ORDERS & TCAS =================
 private _friendlyAir = missionNamespace getVariable ["d_atc_ui_aircraft", []];
 private _fnc_isOptOut = missionNamespace getVariable ["d_atc_fnc_isOptOut", {false}];
-private _pulse = 0.55 + (0.45 * sin (_t * 360));
+private _airborneFrd = [];
 
 {
 	if (!isNull _x && {alive _x}) then {
@@ -407,6 +444,23 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 		private _ord = if (_isOptOut) then {[]} else {_v getVariable ["d_atc_order", []]};
 		private _req = if (_isOptOut) then {[]} else {_v getVariable ["d_atc_req", []]};
 
+		if ((_pos # 2) >= 15 && {!(unitIsUAV _v)}) then {
+			_airborneFrd pushBack [_v, _pos, (getPosASLVisual _v) # 2];
+		};
+
+		// Breadcrumb trail dots
+		private _tk = netId _v;
+		if (_tk isEqualTo "") then {_tk = str _v};
+		private _tPts = _trails getOrDefault [_tk, []];
+		private _tCnt = count _tPts;
+		if (_tCnt > 0) then {
+			private _trCol = if (_isOptOut) then {[0.58, 0.64, 0.70]} else {[0.30, 0.96, 0.78]};
+			{
+				private _al = ((_forEachIndex + 1) / (_tCnt + 1)) * 0.62;
+				_map drawIcon ["\A3\ui_f\data\map\markers\military\dot_CA.paa", [_trCol # 0, _trCol # 1, _trCol # 2, _al], _x, 9, 9, 0, "", 0];
+			} forEach _tPts;
+		};
+
 		// Predicted 30s flight vector (aligned with icon track direction)
 		if (_spd2D >= 2.5) then {
 			private _pred = _pos getPos [_spd2D * 30, _dir];
@@ -418,7 +472,7 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 			_map drawLine [_pos, _pred, _vecCol];
 		};
 
-		// Assigned target / landing vector line & destination marker
+		// Assigned target / landing / hold vector line & destination marker
 		if (_ord isNotEqualTo []) then {
 			_ord params ["_ot", "_osub", "_tPos", "_tObj"];
 			private _dest = [];
@@ -436,12 +490,13 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 					default {[1.0, 0.62, 0.18, [0.55, 0.95] select _isSel]};
 				};
 				_map drawLine [_pos, _dest, _lCol];
-				private _dIcon = if (_ot == "LANDING") then {
-					"\A3\ui_f\data\map\markers\military\end_CA.paa"
-				} else {
-					"\A3\ui_f\data\map\markers\military\destroy_CA.paa"
+				private _dIcon = switch (_ot) do {
+					case "LANDING": {"\A3\ui_f\data\map\markers\military\end_CA.paa"};
+					case "HOLD": {"\A3\ui_f\data\map\markers\military\circle_CA.paa"};
+					default {"\A3\ui_f\data\map\markers\military\destroy_CA.paa"};
 				};
-				_map drawIcon [_dIcon, _lCol, _dest, 22, 22, 0, format ["%1 %2", _ot, _osub], 1, 0.032, "RobotoCondensedBold", "right"];
+				private _dispSub = (_osub splitString "|") param [0, _osub];
+				_map drawIcon [_dIcon, _lCol, _dest, 22, 22, 0, format ["%1 %2", _ot, _dispSub], 1, 0.032, "RobotoCondensedBold", "right"];
 			};
 		};
 
@@ -450,9 +505,14 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 			_map drawIcon ["\A3\ui_f\data\map\groupicons\selector_selectedMission_ca.paa", [0.35, 1.0, 0.55, 0.95], _pos, 34, 34, (_t * 40) % 360, "", 0];
 		};
 
-		// Pending pilot request pulsing amber ring
+		// Pending pilot request pulsing ring
 		if (_req isNotEqualTo []) then {
-			_map drawIcon ["\A3\ui_f\data\map\markers\military\circle_CA.paa", [1.0, 0.82, 0.15, _pulse], _pos, 32, 32, 0, "", 0];
+			private _rqRingCol = switch (_req # 0) do {
+				case "REQ_TARGET": {[1.0, 0.64, 0.18, _pulse]};
+				case "STATUS_RTB": {[0.78, 0.52, 1.0, _pulse]};
+				default {[1.0, 0.82, 0.15, _pulse]};
+			};
+			_map drawIcon ["\A3\ui_f\data\map\markers\military\circle_CA.paa", _rqRingCol, _pos, 32, 32, 0, "", 0];
 		};
 
 		// Friendly aircraft icon & flight data block
@@ -464,7 +524,11 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 			[0.58, 0.64, 0.70, 0.78]
 		} else {
 			if (_req isNotEqualTo []) then {
-				[1.0, 0.85, 0.25, 1]
+				switch (_req # 0) do {
+					case "REQ_TARGET": {[1.0, 0.70, 0.24, 1]};
+					case "STATUS_RTB": {[0.80, 0.58, 1.0, 1]};
+					default {[1.0, 0.85, 0.25, 1]};
+				}
 			} else {
 				if (_isSel) then {[0.45, 1.0, 0.65, 1]} else {[0.25, 0.92, 0.85, 0.95]}
 			}
@@ -483,7 +547,13 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 				_st = " [NO ATC]";
 			} else {
 				if (_req isNotEqualTo []) then {
-					_st = if ((_req # 0) == "REQ_TAKEOFF") then {" [REQ T/O]"} else {" [REQ LND]"};
+					_st = switch (_req # 0) do {
+						case "REQ_TAKEOFF": {" [REQ T/O]"};
+						case "REQ_LANDING": {" [REQ LND]"};
+						case "REQ_TARGET": {" [RDY TGT]"};
+						case "STATUS_RTB": {" [RTB]"};
+						default {" [REQ]"};
+					};
 				} else {
 					if (_ord isNotEqualTo []) then {
 						_st = format [" [%1]", _ord # 0];
@@ -497,12 +567,116 @@ private _pulse = 0.55 + (0.45 * sin (_t * 360));
 	};
 } forEach _friendlyAir;
 
-// ================= 7. LIVE ZOOM & RANGE BADGE (TOP BAR, IDC 7807) =================
+// TCAS Proximity Warning (friendly airborne aircraft within 350m 2D & 100m altitude)
+private _tcasAlert = false;
+private _nAirFrd = count _airborneFrd;
+if (_nAirFrd >= 2) then {
+	for "_i" from 0 to (_nAirFrd - 2) do {
+		(_airborneFrd # _i) params ["", "_pA", "_zA"];
+		for "_j" from (_i + 1) to (_nAirFrd - 1) do {
+			(_airborneFrd # _j) params ["", "_pB", "_zB"];
+			if ((_pA distance2D _pB) < 350 && {abs (_zA - _zB) < 100}) then {
+				_tcasAlert = true;
+				private _mid = [((_pA # 0) + (_pB # 0)) * 0.5, ((_pA # 1) + (_pB # 1)) * 0.5, 0];
+				_map drawLine [_pA, _pB, [1.0, 0.16, 0.16, _pulse]];
+				_map drawEllipse [_mid, 200, 200, 0, [1.0, 0.16, 0.16, _pulse], "#(rgb,8,8,3)color(1,0.1,0.1,0.10)"];
+				_map drawIcon ["\A3\ui_f\data\map\markers\military\warning_CA.paa", [1.0, 0.22, 0.20, _pulse], _mid, 24, 24, 0, "TCAS!", 1, 0.036, "RobotoCondensedBold", "center"];
+			};
+		};
+	};
+};
+if (_tcasAlert && {_t - (missionNamespace getVariable ["d_atc_ui_lastTcasBeep", -10]) >= 6}) then {
+	d_atc_ui_lastTcasBeep = _t;
+	playSound "FD_CP_Not_Clear_F";
+};
+
+// ================= 7. LIVE BRAA CURSOR LINE & READOUT (IDC 7808) =================
 private _disp = uiNamespace getVariable ["D_ATCRadarDialog", ctrlParent _map];
 if (!isNull _disp) then {
+	private _mMouse = missionNamespace getVariable ["d_atc_ui_mousePos", []];
+	private _braaTxt = "";
+	if (_mMouse isNotEqualTo []) then {
+		private _cWorld = _map ctrlMapScreenToWorld _mMouse;
+		_cWorld set [2, 0];
+		private _snapM = (_mapScale * worldSize * 0.025) max 85;
+
+		// Snap onto hovered visible hostile contact for exact BRAA
+		private _snapObj = objNull;
+		private _snapIsAir = false;
+		private _bestD = _snapM * 1.4;
+		if (_showHostileAir) then {
+			{
+				if (!isNull _x && {alive _x}) then {
+					private _d = _x distance2D _cWorld;
+					if (_d < _bestD) then {_bestD = _d; _snapObj = _x; _snapIsAir = true};
+				};
+			} forEach _hostileAir;
+		};
+		if (_showHostileLand) then {
+			{
+				if (!isNull _x && {alive _x}) then {
+					private _d = _x distance2D _cWorld;
+					if (_d < _bestD) then {_bestD = _d; _snapObj = _x; _snapIsAir = false};
+				};
+			} forEach _hostileGround;
+		};
+
+		private _dstPos = if (!isNull _snapObj) then {getPosATLVisual _snapObj} else {_cWorld};
+		if (!isNull _snapObj) then {
+			_map drawIcon ["\A3\ui_f\data\map\groupicons\selector_selectedEnemy_ca.paa", [1.0, 0.84, 0.25, 0.90], _dstPos, 28, 28, 0, "", 0];
+		};
+
+		if (!isNull _selVeh && {alive _selVeh}) then {
+			private _sPos = getPosATLVisual _selVeh;
+			private _lineCol = if (!isNull _snapObj) then {[1.0, 0.78, 0.24, 0.72]} else {[0.42, 0.88, 1.0, 0.48]};
+			_map drawLine [_sPos, _dstPos, _lineCol];
+
+			private _brg = round (_sPos getDir _dstPos);
+			private _brgStr = format ["%1%2%3", ["", "0"] select (_brg < 100), ["", "0"] select (_brg < 10), _brg];
+			private _distM = _sPos distance2D _dstPos;
+			private _rngStr = if (_distM >= 1000) then {format ["%1 km", (_distM / 1000) toFixed 1]} else {format ["%1 m", round _distM]};
+
+			private _sVel = velocity _selVeh;
+			private _sSpdMs = sqrt ((_sVel # 0) * (_sVel # 0) + (_sVel # 1) * (_sVel # 1));
+			private _est = false;
+			if (_sSpdMs < 6) then {
+				_sSpdMs = if (_selVeh isKindOf "Plane") then {150} else {65};
+				_est = true;
+			};
+			private _etaSec = round (_distM / (_sSpdMs max 1));
+			private _etaM = floor (_etaSec / 60);
+			private _etaS = _etaSec % 60;
+			private _etaStr = format ["%1%2:%3%4", ["", "~"] select _est, _etaM, ["", "0"] select (_etaS < 10), _etaS];
+
+			if (!isNull _snapObj) then {
+				private _sName = getText (configOf _snapObj >> "displayName");
+				if (_snapIsAir) then {
+					private _dAlt = round (((getPosASLVisual _snapObj) # 2) - ((getPosASLVisual _selVeh) # 2));
+					private _dAltStr = if (_dAlt >= 0) then {format ["+%1m", _dAlt]} else {format ["%1m", _dAlt]};
+					_braaTxt = format [" BRAA %1° | %2 | ETA %3 | ALT %4m (%5) | %6", _brgStr, _rngStr, _etaStr, round (_dstPos # 2), _dAltStr, _sName];
+				} else {
+					_braaTxt = format [" BRAA %1° | %2 | ETA %3 | GRID %4 | %5", _brgStr, _rngStr, _etaStr, mapGridPosition _dstPos, _sName];
+				};
+			} else {
+				_braaTxt = format [" BRAA %1° | %2 | ETA %3 | GRID %4", _brgStr, _rngStr, _etaStr, mapGridPosition _dstPos];
+			};
+		} else {
+			private _bBrg = round (_basePos getDir _dstPos);
+			private _bBrgStr = format ["%1%2%3", ["", "0"] select (_bBrg < 100), ["", "0"] select (_bBrg < 10), _bBrg];
+			private _bDist = ((_basePos distance2D _dstPos) / 1000) toFixed 1;
+			_braaTxt = format [" GRID %1 | BASE %2 km (BRG %3°)", mapGridPosition _dstPos, _bDist, _bBrgStr];
+		};
+	};
+	if (_braaTxt isNotEqualTo (missionNamespace getVariable ["d_atc_ui_lastBraaTxt", ""])) then {
+		d_atc_ui_lastBraaTxt = _braaTxt;
+		private _bCtrl = _disp displayCtrl 7808;
+		_bCtrl ctrlSetText _braaTxt;
+		_bCtrl ctrlShow (_braaTxt isNotEqualTo "");
+	};
+
+	// ================= 8. LIVE ZOOM & RANGE BADGE (TOP BAR, IDC 7807) =================
 	private _mPos = ctrlPosition _map;
-	private _scale = (ctrlMapScale _map) max 0.001;
-	private _zoomMult = 1 / _scale;
+	private _zoomMult = 1 / _mapScale;
 	private _zoomStr = if (_zoomMult >= 10) then {str (round _zoomMult)} else {_zoomMult toFixed 1};
 
 	private _spanM = if (count _mPos == 4 && {(_mPos # 2) > 0 && {(_mPos # 3) > 0}}) then {
@@ -510,9 +684,9 @@ if (!isNull _disp) then {
 		private _wRight = _map ctrlMapScreenToWorld [(_mPos # 0) + (_mPos # 2), (_mPos # 1) + ((_mPos # 3) * 0.5)];
 		_wLeft distance2D _wRight
 	} else {
-		worldSize * _scale
+		worldSize * _mapScale
 	};
-	if (_spanM <= 1) then {_spanM = worldSize * _scale};
+	if (_spanM <= 1) then {_spanM = worldSize * _mapScale};
 	private _spanStr = if (_spanM >= 1000) then {format ["%1 km", (_spanM / 1000) toFixed 1]} else {format ["%1 m", round _spanM]};
 	private _badgeTxt = format ["ZOOM %1x | %2", _zoomStr, _spanStr];
 	if (_badgeTxt isNotEqualTo (missionNamespace getVariable ["d_atc_ui_lastZoomTxt", ""])) then {

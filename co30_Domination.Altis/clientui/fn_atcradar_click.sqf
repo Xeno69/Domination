@@ -7,8 +7,11 @@ params ["_map", "_button", "_xPos", "_yPos"];
 private _disp = uiNamespace getVariable ["D_ATCRadarDialog", displayNull];
 if (isNull _disp) exitWith {};
 
-// Right-click cancels Target Assignment mode
+// Right-click cancels Target Assignment mode and disengages auto-track when panning the map
 if (_button == 1) exitWith {
+	if (missionNamespace getVariable ["d_atc_ui_trackMode", false]) then {
+		["SET_TRACK", false] call d_fnc_atcradar_action;
+	};
 	if (missionNamespace getVariable ["d_atc_ui_targetMode", false]) then {
 		d_atc_ui_targetMode = false;
 		(_disp displayCtrl 7806) ctrlShow false;

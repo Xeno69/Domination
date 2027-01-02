@@ -11,6 +11,7 @@
 #define ATC_MAP_H (ATC_H - ATC_HDR_H - (safeZoneH * 0.072))
 #define ATC_PAN_X (ATC_MAP_X + ATC_MAP_W + ATC_PAD_X)
 #define ATC_PAN_W (ATC_W - ATC_MAP_W - (ATC_PAD_X * 3))
+#define ATC_FONT_XS "(((((safezoneW / safezoneH) min 1.2) / 1.2) / 25) * 0.78)"
 #define ATC_FONT_S "(((((safezoneW / safezoneH) min 1.2) / 1.2) / 25) * 0.86)"
 #define ATC_FONT_M "(((((safezoneW / safezoneH) min 1.2) / 1.2) / 25) * 0.96)"
 #define ATC_FONT_L "(((((safezoneW / safezoneH) min 1.2) / 1.2) / 25) * 1.12)"
@@ -45,6 +46,7 @@ class D_ATCRadarMap: RscMapControl {
 	colorRoadsBorder[] = {0, 0, 0, 0};
 	colorMainRoadsBorder[] = {0, 0, 0, 0};
 	showCountourInterval = 0;
+	sizeExLabel = "(((((safezoneW / safezoneH) min 1.2) / 1.2) / 25) * 0.44)";
 	scaleMin = 0.01;
 	scaleMax = 1.0;
 	scaleDefault = 0.18;
@@ -229,6 +231,36 @@ class D_ATCRadarDialog {
 			h = ATC_MAP_H;
 			onDraw = "_this call d_fnc_atcradar_draw";
 			onMouseButtonDown = "_this call d_fnc_atcradar_click";
+			onMouseMoving = "d_atc_ui_mousePos = [_this # 1, _this # 2];";
+			onMouseExit = "d_atc_ui_mousePos = [];";
+		};
+		class BraaHudTxt: RscText {
+			idc = 7808;
+			x = ATC_MAP_X + (safeZoneW * 0.005);
+			y = ATC_MAP_Y + (safeZoneH * 0.006);
+			w = ATC_MAP_W * 0.50;
+			h = safeZoneH * 0.028;
+			style = ST_LEFT;
+			font = "PuristaSemibold";
+			sizeEx = ATC_FONT_XS;
+			shadow = 1;
+			colorText[] = {0.68, 0.95, 1.0, 0.96};
+			colorBackground[] = {0.020, 0.036, 0.058, 0.78};
+			text = "";
+		};
+		class AtisHudTxt: RscText {
+			idc = 7809;
+			x = ATC_MAP_X + ATC_MAP_W * 0.515;
+			y = ATC_MAP_Y + (safeZoneH * 0.006);
+			w = ATC_MAP_W * 0.48 - (safeZoneW * 0.005);
+			h = safeZoneH * 0.028;
+			style = ST_RIGHT;
+			font = "PuristaSemibold";
+			sizeEx = ATC_FONT_XS;
+			shadow = 1;
+			colorText[] = {0.82, 0.92, 0.98, 0.95};
+			colorBackground[] = {0.020, 0.036, 0.058, 0.78};
+			text = "";
 		};
 		class TargetModeBanner: RscText {
 			idc = 7806;
@@ -249,49 +281,50 @@ class D_ATCRadarDialog {
 			idc = 7850;
 			x = ATC_MAP_X;
 			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.009);
-			w = ATC_MAP_W * 0.075;
+			w = ATC_MAP_W * 0.062;
 			h = safeZoneH * 0.038;
 			text = "5 km";
 			action = "['RANGE', 5000] call d_fnc_atcradar_action";
 		};
 		class Rng10Btn: Rng5Btn {
 			idc = 7851;
-			x = ATC_MAP_X + ATC_MAP_W * 0.080;
+			x = ATC_MAP_X + ATC_MAP_W * 0.066;
 			text = "10 km";
 			action = "['RANGE', 10000] call d_fnc_atcradar_action";
 		};
 		class Rng20Btn: Rng5Btn {
 			idc = 7852;
-			x = ATC_MAP_X + ATC_MAP_W * 0.160;
+			x = ATC_MAP_X + ATC_MAP_W * 0.132;
 			text = "20 km";
 			action = "['RANGE', 20000] call d_fnc_atcradar_action";
 		};
 		class RngMapBtn: Rng5Btn {
 			idc = 7853;
-			x = ATC_MAP_X + ATC_MAP_W * 0.240;
+			x = ATC_MAP_X + ATC_MAP_W * 0.198;
+			w = ATC_MAP_W * 0.056;
 			text = "ALL";
 			action = "['RANGE', -1] call d_fnc_atcradar_action";
 		};
 		class CenterBaseBtn: Rng5Btn {
 			idc = 7854;
-			x = ATC_MAP_X + ATC_MAP_W * 0.328;
-			w = ATC_MAP_W * 0.085;
+			x = ATC_MAP_X + ATC_MAP_W * 0.260;
+			w = ATC_MAP_W * 0.070;
 			text = "BASE";
 			action = "['CENTER_BASE'] call d_fnc_atcradar_action";
 		};
 		class CenterSelBtn: Rng5Btn {
 			idc = 7855;
-			x = ATC_MAP_X + ATC_MAP_W * 0.418;
-			w = ATC_MAP_W * 0.085;
+			x = ATC_MAP_X + ATC_MAP_W * 0.334;
+			w = ATC_MAP_W * 0.092;
 			text = "TRACK";
 			action = "['CENTER_SEL'] call d_fnc_atcradar_action";
 		};
 
 		class FltHostileModeBtn: D_ATCButton {
 			idc = 7860;
-			x = ATC_MAP_X + ATC_MAP_W * 0.510;
+			x = ATC_MAP_X + ATC_MAP_W * 0.432;
 			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.009);
-			w = ATC_MAP_W * 0.145;
+			w = ATC_MAP_W * 0.146;
 			h = safeZoneH * 0.038;
 			colorText[] = {1, 0.82, 0.36, 1};
 			colorBackground[] = {0.22, 0.09, 0.08, 0.94};
@@ -302,7 +335,7 @@ class D_ATCRadarDialog {
 		};
 		class FltGroundCB: RscCheckBox {
 			idc = 7861;
-			x = ATC_MAP_X + ATC_MAP_W * 0.662;
+			x = ATC_MAP_X + ATC_MAP_W * 0.584;
 			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.013);
 			w = safeZoneH * 0.022;
 			h = safeZoneH * 0.028;
@@ -311,32 +344,42 @@ class D_ATCRadarDialog {
 		};
 		class FltGroundTxt: D_RscLabel {
 			idc = -1;
-			x = ATC_MAP_X + ATC_MAP_W * 0.686;
+			x = ATC_MAP_X + ATC_MAP_W * 0.606;
 			y = ATC_MAP_Y + ATC_MAP_H + (safeZoneH * 0.010);
-			w = ATC_MAP_W * 0.095;
+			w = ATC_MAP_W * 0.082;
 			h = safeZoneH * 0.034;
-			sizeEx = ATC_FONT_S;
+			sizeEx = ATC_FONT_XS;
 			colorText[] = __D_TXT_MAIN;
 			text = "$STR_DOM_MISSIONSTRING_2197";
 		};
 		class FltRunwayCB: FltGroundCB {
 			idc = 7862;
-			x = ATC_MAP_X + ATC_MAP_W * 0.784;
+			x = ATC_MAP_X + ATC_MAP_W * 0.690;
 			onCheckedChanged = "['FILTER', 'RUNWAY', (_this # 1) == 1] call d_fnc_atcradar_action";
 		};
 		class FltRunwayTxt: FltGroundTxt {
-			x = ATC_MAP_X + ATC_MAP_W * 0.808;
-			w = ATC_MAP_W * 0.080;
+			x = ATC_MAP_X + ATC_MAP_W * 0.712;
+			w = ATC_MAP_W * 0.076;
 			text = "$STR_DOM_MISSIONSTRING_2198";
+		};
+		class FltThreatCB: FltGroundCB {
+			idc = 7864;
+			x = ATC_MAP_X + ATC_MAP_W * 0.790;
+			onCheckedChanged = "['FILTER', 'THREAT', (_this # 1) == 1] call d_fnc_atcradar_action";
+		};
+		class FltThreatTxt: FltGroundTxt {
+			x = ATC_MAP_X + ATC_MAP_W * 0.812;
+			w = ATC_MAP_W * 0.084;
+			text = "$STR_DOM_MISSIONSTRING_2251";
 		};
 		class FltTagsCB: FltGroundCB {
 			idc = 7863;
-			x = ATC_MAP_X + ATC_MAP_W * 0.892;
+			x = ATC_MAP_X + ATC_MAP_W * 0.898;
 			onCheckedChanged = "['FILTER', 'TAGS', (_this # 1) == 1] call d_fnc_atcradar_action";
 		};
 		class FltTagsTxt: FltGroundTxt {
-			x = ATC_MAP_X + ATC_MAP_W * 0.916;
-			w = ATC_MAP_W * 0.084;
+			x = ATC_MAP_X + ATC_MAP_W * 0.920;
+			w = ATC_MAP_W * 0.080;
 			text = "$STR_DOM_MISSIONSTRING_2199";
 		};
 
@@ -344,19 +387,19 @@ class D_ATCRadarDialog {
 		class HdrAircraft: D_ATCSectionHdr {
 			idc = -1;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.006);
+			y = ATC_MAP_Y + (safeZoneH * 0.005);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.030;
+			h = safeZoneH * 0.026;
 			text = "$STR_DOM_MISSIONSTRING_2185";
 		};
 		class AircraftList: D_RscListBox {
 			idc = 7810;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.040);
+			y = ATC_MAP_Y + (safeZoneH * 0.034);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.225;
+			h = safeZoneH * 0.172;
 			sizeEx = ATC_FONT_S;
-			rowHeight = safeZoneH * 0.028;
+			rowHeight = safeZoneH * 0.027;
 			onLBSelChanged = "['SELECT_LB', _this # 1] call d_fnc_atcradar_action";
 		};
 
@@ -364,17 +407,17 @@ class D_ATCRadarDialog {
 		class HdrTelemetry: D_ATCSectionHdr {
 			idc = -1;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.273);
+			y = ATC_MAP_Y + (safeZoneH * 0.212);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.030;
+			h = safeZoneH * 0.026;
 			text = "$STR_DOM_MISSIONSTRING_2186";
 		};
 		class TelemetryTxt: RscStructuredText {
 			idc = 7820;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.307);
+			y = ATC_MAP_Y + (safeZoneH * 0.241);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.182;
+			h = safeZoneH * 0.184;
 			size = ATC_FONT_S;
 			colorBackground[] = __D_BG_LIST;
 			text = "";
@@ -384,25 +427,25 @@ class D_ATCRadarDialog {
 		class HdrClearance: D_ATCSectionHdr {
 			idc = -1;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.497);
+			y = ATC_MAP_Y + (safeZoneH * 0.431);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.030;
+			h = safeZoneH * 0.026;
 			text = "$STR_DOM_MISSIONSTRING_2187";
 		};
 		class RunwayCombo: RscUIComboBox {
 			idc = 7830;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.531);
+			y = ATC_MAP_Y + (safeZoneH * 0.460);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.034;
+			h = safeZoneH * 0.031;
 			sizeEx = ATC_FONT_S;
 		};
 		class BtnTakeoff: D_ATCButton {
 			idc = 7831;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.572);
+			y = ATC_MAP_Y + (safeZoneH * 0.496);
 			w = (ATC_PAN_W - (safeZoneW * 0.014)) * 0.5;
-			h = safeZoneH * 0.042;
+			h = safeZoneH * 0.038;
 			font = "PuristaSemibold";
 			colorBackground[] = {0.07, 0.26, 0.15, 0.94};
 			colorBackgroundActive[] = {0.13, 0.46, 0.26, 0.98};
@@ -423,7 +466,7 @@ class D_ATCRadarDialog {
 		};
 		class BtnHold: BtnTakeoff {
 			idc = 7833;
-			y = ATC_MAP_Y + (safeZoneH * 0.620);
+			y = ATC_MAP_Y + (safeZoneH * 0.539);
 			colorBackground[] = {0.30, 0.21, 0.05, 0.94};
 			colorBackgroundActive[] = {0.52, 0.36, 0.09, 0.98};
 			colorFocused[] = {0.38, 0.27, 0.07, 0.96};
@@ -434,7 +477,7 @@ class D_ATCRadarDialog {
 		class BtnGoAround: BtnTakeoff {
 			idc = 7834;
 			x = ATC_PAN_X + (safeZoneW * 0.009) + ((ATC_PAN_W - (safeZoneW * 0.014)) * 0.5);
-			y = ATC_MAP_Y + (safeZoneH * 0.620);
+			y = ATC_MAP_Y + (safeZoneH * 0.539);
 			colorBackground[] = {0.36, 0.09, 0.10, 0.94};
 			colorBackgroundActive[] = {0.62, 0.14, 0.15, 0.98};
 			colorFocused[] = {0.46, 0.11, 0.12, 0.96};
@@ -447,21 +490,21 @@ class D_ATCRadarDialog {
 		class HdrTarget: D_ATCSectionHdr {
 			idc = -1;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.672);
+			y = ATC_MAP_Y + (safeZoneH * 0.584);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.030;
+			h = safeZoneH * 0.026;
 			text = "$STR_DOM_MISSIONSTRING_2188";
 		};
 		class TargetTypeCombo: RunwayCombo {
 			idc = 7840;
-			y = ATC_MAP_Y + (safeZoneH * 0.706);
+			y = ATC_MAP_Y + (safeZoneH * 0.613);
 		};
 		class NoteEdit: D_RscEdit {
 			idc = 7841;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.746);
+			y = ATC_MAP_Y + (safeZoneH * 0.649);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.038;
+			h = safeZoneH * 0.034;
 			sizeEx = ATC_FONT_S;
 			maxChars = 80;
 			text = "";
@@ -469,9 +512,9 @@ class D_ATCRadarDialog {
 		class BtnAssignTarget: D_ATCButton {
 			idc = 7842;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.790);
+			y = ATC_MAP_Y + (safeZoneH * 0.688);
 			w = ATC_PAN_W - (safeZoneW * 0.010);
-			h = safeZoneH * 0.044;
+			h = safeZoneH * 0.038;
 			font = "PuristaSemibold";
 			colorBackground[] = {0.30, 0.21, 0.05, 0.94};
 			colorBackgroundActive[] = {0.52, 0.36, 0.09, 0.98};
@@ -483,21 +526,41 @@ class D_ATCRadarDialog {
 		class BtnClearOrder: D_ATCButton {
 			idc = 7843;
 			x = ATC_PAN_X + (safeZoneW * 0.005);
-			y = ATC_MAP_Y + (safeZoneH * 0.842);
+			y = ATC_MAP_Y + (safeZoneH * 0.731);
 			w = (ATC_PAN_W - (safeZoneW * 0.014)) * 0.5;
-			h = safeZoneH * 0.042;
+			h = safeZoneH * 0.038;
 			text = "$STR_DOM_MISSIONSTRING_2194";
 			action = "['SEND_ORDER', 'CLEAR'] call d_fnc_atcradar_action";
 		};
 		class BtnBroadcast: D_RscButtonPrimary {
 			idc = 7844;
 			x = ATC_PAN_X + (safeZoneW * 0.009) + ((ATC_PAN_W - (safeZoneW * 0.014)) * 0.5);
-			y = ATC_MAP_Y + (safeZoneH * 0.842);
+			y = ATC_MAP_Y + (safeZoneH * 0.731);
 			w = (ATC_PAN_W - (safeZoneW * 0.014)) * 0.5;
-			h = safeZoneH * 0.042;
+			h = safeZoneH * 0.038;
 			sizeEx = ATC_FONT_S;
 			text = "$STR_DOM_MISSIONSTRING_2195";
 			action = "['BROADCAST'] call d_fnc_atcradar_action";
+		};
+
+		// ================= RIGHT PANEL: ATC EVENT LOG =================
+		class HdrLog: D_ATCSectionHdr {
+			idc = -1;
+			x = ATC_PAN_X + (safeZoneW * 0.005);
+			y = ATC_MAP_Y + (safeZoneH * 0.776);
+			w = ATC_PAN_W - (safeZoneW * 0.010);
+			h = safeZoneH * 0.026;
+			text = "$STR_DOM_MISSIONSTRING_2250";
+		};
+		class EventLogTxt: RscStructuredText {
+			idc = 7870;
+			x = ATC_PAN_X + (safeZoneW * 0.005);
+			y = ATC_MAP_Y + (safeZoneH * 0.805);
+			w = ATC_PAN_W - (safeZoneW * 0.010);
+			h = safeZoneH * 0.088;
+			size = ATC_FONT_XS;
+			colorBackground[] = __D_BG_LIST;
+			text = "";
 		};
 	};
 };

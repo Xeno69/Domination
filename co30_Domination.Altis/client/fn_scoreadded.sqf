@@ -70,6 +70,9 @@ private _txt = call {
 	if (_reason == 16) exitWith {
 		localize "STR_DOM_MISSIONSTRING_2223"
 	};
+	if (_reason == 17) exitWith {
+		localize "STR_DOM_MISSIONSTRING_2252"
+	};
 	""
 };
 

@@ -220,36 +220,58 @@ if (
 				};
 			};
 		};
-		if (_dPos isNotEqualTo [] && {_ot in ["TARGET", "LANDING"]}) then {
+		if (_dPos isNotEqualTo [] && {_ot in ["TARGET", "LANDING", "HOLD"]}) then {
 			private _distM = _pos_cam distance _dPos;
 			private _distTxt = if (_distM >= 1000) then {format ["%1km", (_distM / 1000) toFixed 1]} else {format ["%1m", round _distM]};
-			private _lbl = if (_ot == "LANDING") then {
-				(_osub splitString "|") params [["_rwy", "LND"]];
-				format ["ATC LND %1 · %2", _rwy, _distTxt]
-			} else {
-				format ["ATC %1 · %2", _osub, _distTxt]
+			private _brg = round (_pVeh getDir _dPos);
+			private _brgStr = format ["%1%2%3", ["", "0"] select (_brg < 100), ["", "0"] select (_brg < 10), _brg];
+			private _lbl = switch (_ot) do {
+				case "LANDING": {
+					(_osub splitString "|") params [["_rwy", "LND"]];
+					format ["ATC LND %1 | %2 | %3°", _rwy, _distTxt, _brgStr]
+				};
+				case "HOLD": {
+					format ["ATC HOLD %1 | %2 | %3°", _osub, _distTxt, _brgStr]
+				};
+				default {
+					if (_isObjTarget && {_tObj isKindOf "Air"}) then {
+						private _altDiff = round (((getPosASLVisual _tObj) # 2) - ((getPosASLVisual _pVeh) # 2));
+						private _altStr = if (_altDiff >= 0) then {format ["+%1m", _altDiff]} else {format ["%1m", _altDiff]};
+						format ["ATC %1 (%2) | %3 | %4° | %5", _osub, getText (configOf _tObj >> "displayName"), _distTxt, _brgStr, _altStr]
+					} else {
+						if (_isObjTarget) then {
+							format ["ATC %1 (%2) | %3 | %4°", _osub, getText (configOf _tObj >> "displayName"), _distTxt, _brgStr]
+						} else {
+							format ["ATC %1 | %2 | %3°", _osub, _distTxt, _brgStr]
+						};
+					};
+				};
 			};
-			_ico = if (_ot == "LANDING") then {
-				"\A3\ui_f\data\map\markers\military\end_CA.paa"
-			} else {
-				"\A3\ui_f\data\map\markers\military\destroy_CA.paa"
+			_ico = switch (_ot) do {
+				case "LANDING": {"\A3\ui_f\data\map\markers\military\end_CA.paa"};
+				case "HOLD": {"\A3\ui_f\data\map\markers\military\circle_CA.paa"};
+				default {"\A3\ui_f\data\map\markers\military\destroy_CA.paa"};
 			};
-			private _col3d = if (_ot == "LANDING") then {
-				[0.36, 0.96, 1.0, 1.0]
-			} else {
-				if (_isObjTarget) then {[1.0, 0.28, 0.24, 1.0]} else {[1.0, 0.78, 0.22, 1.0]}
+			private _col3d = switch (_ot) do {
+				case "LANDING": {[0.36, 0.96, 1.0, 1.0]};
+				case "HOLD": {[1.0, 0.84, 0.28, 0.95]};
+				default {if (_isObjTarget) then {[1.0, 0.28, 0.24, 1.0]} else {[1.0, 0.78, 0.22, 1.0]}};
 			};
 			private _atcPulse = if (_ot == "TARGET") then {0.94 + 0.12 * sin (diag_tickTime * 340)} else {1.0};
-			_icoSize = (linearConversion [100, 4000, _distM, 1.12, 0.85, true]) * _atcPulse;
+			_icoSize = (linearConversion [100, 5000, _distM, 1.14, 0.86, true]) * _atcPulse;
 			_drawPos = if (_isObjTarget) then {
-				_dPos vectorAdd [0, 0, 4]
+				_dPos vectorAdd [0, 0, [4, 7] select (_tObj isKindOf "Air")]
 			} else {
-				[_dPos # 0, _dPos # 1, 8 + (_distM * 0.008)]
+				if (_ot == "HOLD") then {
+					[_dPos # 0, _dPos # 1, ((_dPos # 2) max 40) + 6]
+				} else {
+					[_dPos # 0, _dPos # 1, 8 + (_distM * 0.008)]
+				};
 			};
-			if (!_isObjTarget && {_distM < 2500}) then {
-				drawLine3D [[_dPos # 0, _dPos # 1, 0.3], _drawPos vectorAdd [0, 0, -1.0], [_col3d # 0, _col3d # 1, _col3d # 2, 0.68], 3];
+			if (!_isObjTarget && {_ot != "HOLD" && {_distM < 3500}}) then {
+				drawLine3D [[_dPos # 0, _dPos # 1, 0.3], _drawPos vectorAdd [0, 0, -1.0], [_col3d # 0, _col3d # 1, _col3d # 2, 0.72], 3];
 			};
-			drawIcon3D [_ico, _col3d, _drawPos, _icoSize, _icoSize, 0, _lbl, 1, 0.040, "RobotoCondensedBold"];
+			drawIcon3D [_ico, _col3d, _drawPos, _icoSize, _icoSize, 0, _lbl, 1, 0.039, "RobotoCondensedBold"];
 		};
 	};
 } else {

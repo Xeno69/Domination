@@ -1,4 +1,4 @@
-// Client-side ATC cockpit notification, local map marker, and tower request ping handler
+// Client-side ATC cockpit notification, local map marker, auto-complete, and tower request ping handler
 #include "..\x_setup.sqf"
 
 if (!hasInterface) exitWith {};
@@ -7,8 +7,10 @@ if (!alive player || {player getVariable ["xr_pluncon", false] || {player getVar
 
 params [["_mode", "", [""]]];
 
-// Respect player's ATC Radar opt-out setting (still allow PING if the player is actively operating ATC Radar themselves)
-if (_mode != "PING" && {missionNamespace getVariable ["d_atc_optout", false]}) exitWith {};
+// Respect player's ATC Radar opt-out setting (still allow PING/EVENT if the player is actively operating ATC Radar themselves)
+if !(_mode in ["PING", "EVENT"]) then {
+	if (missionNamespace getVariable ["d_atc_optout", false]) exitWith {};
+};
 
 // ================= ATC OPERATOR ONLINE / OFFLINE STATUS =================
 if (_mode == "STATUS") exitWith {
@@ -27,16 +29,52 @@ if (_mode == "STATUS") exitWith {
 	systemChat _txt;
 };
 
-// ================= TOWER PING (Pilot requests clearance) =================
+// ================= TOWER PING (Pilot requests clearance / target / RTB) =================
 if (_mode == "PING") exitWith {
 	params ["", "", ["_reqType", ""], ["_pilotName", ""], ["_vehName", ""]];
-	private _reqLbl = if (_reqType == "REQ_TAKEOFF") then {
-		localize "STR_DOM_MISSIONSTRING_2189"
-	} else {
-		localize "STR_DOM_MISSIONSTRING_2190"
+	private _reqLbl = switch (_reqType) do {
+		case "REQ_TAKEOFF": {localize "STR_DOM_MISSIONSTRING_2189"};
+		case "REQ_LANDING": {localize "STR_DOM_MISSIONSTRING_2190"};
+		case "REQ_TARGET": {localize "STR_DOM_MISSIONSTRING_2248"};
+		case "STATUS_RTB": {localize "STR_DOM_MISSIONSTRING_2249"};
+		default {_reqType};
 	};
 	playSound "ReadoutClick";
 	systemChat format [localize "STR_DOM_MISSIONSTRING_2214", _pilotName, _vehName, _reqLbl];
+};
+
+// ================= OPERATOR EVENT (e.g. assigned target destroyed) =================
+if (_mode == "EVENT") exitWith {
+	params ["", "", ["_evType", ""], ["_pilotName", ""], ["_detail", ""]];
+	if (_evType == "TARGET_DESTROYED") then {
+		private _txt = format [localize "STR_DOM_MISSIONSTRING_2254", _pilotName, _detail];
+		playSound "FD_CP_Clear_F";
+		systemChat _txt;
+		if (isNull (uiNamespace getVariable ["D_ATCRadarDialog", displayNull]) && {!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}}) then {
+			["ATC TARGET DESTROYED", _txt, "success", 7, "", "atc_event"] call d_fnc_notify;
+		};
+	};
+};
+
+// ================= AUTO-COMPLETE ORDER (Pilot feedback) =================
+if (_mode == "AUTO_COMPLETE") exitWith {
+	params ["", ["_veh", objNull], ["_evType", ""], ["_detail", ""]];
+	deleteMarkerLocal "d_atc_order_marker";
+	if (isNull _veh || {vehicle player != _veh}) exitWith {};
+	private _msg = "";
+	if (_evType == "TARGET_DESTROYED") then {
+		_msg = format [localize "STR_DOM_MISSIONSTRING_2253", _detail];
+	} else {
+		if (_evType == "LANDED") then {
+			_msg = localize "STR_DOM_MISSIONSTRING_2255";
+		};
+	};
+	if (_msg isEqualTo "") exitWith {};
+	playSound "FD_CP_Clear_F";
+	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
+		["ATC — COMPLETED", _msg, "success", 7, "", "atc_msg"] call d_fnc_notify;
+	};
+	_veh vehicleChat _msg;
 };
 
 // ================= BROADCAST TO ALL AIRCRAFT =================
@@ -67,7 +105,6 @@ if (_mode == "ORDER") exitWith {
 
 	private _vName = getText (configOf _veh >> "displayName");
 	private _msg = "";
-	private _colHex = "#4dff77";
 	private _snd = "FD_CP_Clear_F";
 
 	switch (_orderType) do {
@@ -78,13 +115,11 @@ if (_mode == "ORDER") exitWith {
 			} else {
 				format [localize "STR_DOM_MISSIONSTRING_2206", _atcName, _vName, _rwy, _hdg]
 			};
-			_colHex = "#4dff77";
 			deleteMarkerLocal "d_atc_order_marker";
 		};
 		case "LANDING": {
 			(_subType splitString "|") params [["_rwy", "RWY"], ["_hdg", "000"]];
 			_msg = format [localize "STR_DOM_MISSIONSTRING_2207", _atcName, _vName, _rwy, _hdg];
-			_colHex = "#4de6ff";
 			if (_targetPos isNotEqualTo []) then {
 				deleteMarkerLocal "d_atc_order_marker";
 				private _m = createMarkerLocal ["d_atc_order_marker", _targetPos];
@@ -95,11 +130,16 @@ if (_mode == "ORDER") exitWith {
 		};
 		case "HOLD": {
 			_msg = format [localize "STR_DOM_MISSIONSTRING_2208", _atcName, _vName, _subType];
-			_colHex = "#ffd24d";
+			if (_targetPos isNotEqualTo []) then {
+				deleteMarkerLocal "d_atc_order_marker";
+				private _m = createMarkerLocal ["d_atc_order_marker", _targetPos];
+				_m setMarkerTypeLocal "mil_circle";
+				_m setMarkerColorLocal "ColorYellow";
+				_m setMarkerTextLocal format ["ATC HOLD: %1", _subType];
+			};
 		};
 		case "GOAROUND": {
 			_msg = format [localize "STR_DOM_MISSIONSTRING_2209", _atcName, _vName];
-			_colHex = "#ff4444";
 			_snd = "FD_CP_Not_Clear_F";
 			deleteMarkerLocal "d_atc_order_marker";
 		};
@@ -110,7 +150,6 @@ if (_mode == "ORDER") exitWith {
 			private _hdg = if (_pos isNotEqualTo []) then {round (_veh getDir _pos)} else {0};
 			private _hdgStr = format ["%1%2%3", ["", "0"] select (_hdg < 100), ["", "0"] select (_hdg < 10), _hdg];
 			_msg = format [localize "STR_DOM_MISSIONSTRING_2210", _atcName, _vName, _subType, _grid, _distKm, _hdgStr];
-			_colHex = "#ffaa33";
 			if (_pos isNotEqualTo [] && {isNull _targetObj || {!(_targetObj isKindOf "Air")}}) then {
 				deleteMarkerLocal "d_atc_order_marker";
 				private _m = createMarkerLocal ["d_atc_order_marker", _pos];
@@ -128,7 +167,6 @@ if (_mode == "ORDER") exitWith {
 		};
 		case "CLEAR": {
 			_msg = format [localize "STR_DOM_MISSIONSTRING_2211", _atcName, _vName];
-			_colHex = "#b0d8bc";
 			deleteMarkerLocal "d_atc_order_marker";
 		};
 	};

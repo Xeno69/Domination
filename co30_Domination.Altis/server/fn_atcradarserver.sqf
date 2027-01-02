@@ -1,4 +1,4 @@
-// Central server-side ATC Flight Radar controller (operator seat lock, disconnect cleanup, orders, pilot requests)
+// Central server-side ATC Flight Radar controller (operator seat lock, disconnect cleanup, orders, pilot requests, auto-clear, event log, assist score)
 #include "..\x_setup.sqf"
 
 if (!isServer) exitWith {};
@@ -10,6 +10,8 @@ params [["_action", "", [""]]];
 if (isNil "d_atc_operators") then {d_atc_operators = createHashMap};
 if (isNil "d_atc_op_meta") then {d_atc_op_meta = createHashMap};
 if (isNil "d_atc_broadcast_cd") then {d_atc_broadcast_cd = createHashMap};
+if (isNil "d_atc_log") then {d_atc_log = createHashMap};
+if (isNil "d_atc_active_orders") then {d_atc_active_orders = createHashMap};
 
 private _fnc_sideKey = {
 	params ["_unit"];
@@ -17,6 +19,12 @@ private _fnc_sideKey = {
 	if (_s == blufor) exitWith {"W"};
 	if (_s == opfor) exitWith {"E"};
 	"G"
+};
+
+private _fnc_vehKey = {
+	private _k = netId _this;
+	if (_k isEqualTo "") then {_k = str _this};
+	_k
 };
 
 private _fnc_isOpValid = {
@@ -37,6 +45,21 @@ private _fnc_isVehOptOut = {
 	private _plCrew = (crew _veh) select {alive _x && {isPlayer _x}};
 	if (_plCrew isEqualTo []) exitWith {false};
 	(_plCrew findIf {!(_x getVariable ["d_atc_optout", false])}) == -1
+};
+
+private _fnc_pushLog = {
+	params ["_sKey", "_msg", ["_colHex", "#cbd5e1"]];
+	private _dt = date;
+	private _hh = _dt # 3;
+	private _mm = _dt # 4;
+	private _tStr = format ["%1%2:%3%4", ["", "0"] select (_hh < 10), _hh, ["", "0"] select (_mm < 10), _mm];
+	private _arr = d_atc_log getOrDefault [_sKey, []];
+	_arr pushBack [_tStr, _msg select [0, 64], _colHex];
+	if (count _arr > 6) then {
+		_arr deleteRange [0, (count _arr) - 6];
+	};
+	d_atc_log set [_sKey, _arr];
+	publicVariable "d_atc_log";
 };
 
 private _fnc_notifySideStatus = {
@@ -65,15 +88,16 @@ private _fnc_clearSeat = {
 	if (_notify && {_prevMeta isNotEqualTo []}) then {
 		private _prevOp = _prevMeta # 0;
 		private _prevName = if (count _prevMeta > 3) then {_prevMeta # 3} else {""};
+		[_sKey, format ["ATC OFFLINE: %1", _prevName], "#94a3b8"] call _fnc_pushLog;
 		[_sKey, false, _prevName, _prevOp] call _fnc_notifySideStatus;
 	};
 };
 
 private _fnc_startWatchdog = {
 	if (!isNil "d_atc_watchdog" && {!scriptDone d_atc_watchdog}) exitWith {};
-	d_atc_watchdog = [_fnc_notifySideStatus] spawn {
+	d_atc_watchdog = [_fnc_notifySideStatus, _fnc_pushLog] spawn {
 		scriptName "spawn_atc_watchdog";
-		params ["_fnc_notify"];
+		params ["_fnc_notify", "_fnc_log"];
 		while {count d_atc_op_meta > 0} do {
 			sleep 3;
 			private _toFree = [];
@@ -100,9 +124,77 @@ private _fnc_startWatchdog = {
 				publicVariable "d_atc_operators";
 				{
 					_x params ["_sk", "_prevOp", "_prevName"];
+					[_sk, format ["ATC OFFLINE: %1", _prevName], "#94a3b8"] call _fnc_log;
 					[_sk, false, _prevName, _prevOp] call _fnc_notify;
 				} forEach _toFree;
 			};
+		};
+	};
+};
+
+private _fnc_startOrderWatchdog = {
+	if (!isNil "d_atc_order_watchdog" && {!scriptDone d_atc_order_watchdog}) exitWith {};
+	d_atc_order_watchdog = [_fnc_pushLog, _fnc_isOpValid] spawn {
+		scriptName "spawn_atc_order_watchdog";
+		params ["_fnc_log", "_fnc_opValid"];
+		while {count d_atc_active_orders > 0} do {
+			sleep 1.5;
+			private _toRemove = [];
+			{
+				_y params ["_veh", "_sKey", "_oType", "_subType", "_tPos", "_tObj", "_tgtName", "_opUnit", "_opUid", "_opName", "_ordTime", "_hadLiveObj"];
+
+				if (isNull _veh || {!alive _veh}) then {
+					_toRemove pushBack _x;
+				} else {
+					private _curOrd = _veh getVariable ["d_atc_order", []];
+					if (_curOrd isEqualTo [] || {(_curOrd # 6) != _ordTime}) then {
+						_toRemove pushBack _x;
+					} else {
+						private _plCrew = (crew _veh) select {alive _x && {isPlayer _x && {!(_x getVariable ["d_atc_optout", false])}}};
+						if (_plCrew isEqualTo []) then {
+							_toRemove pushBack _x;
+						} else {
+							private _pilot = currentPilot _veh;
+							private _pName = if (!isNull _pilot && {alive _pilot}) then {name _pilot} else {name (_plCrew # 0)};
+							private _owners = [];
+							{_owners pushBackUnique (owner _x)} forEach _plCrew;
+
+							if (_oType == "TARGET" && {_hadLiveObj && {isNull _tObj || {!alive _tObj}}}) then {
+								_veh setVariable ["d_atc_order", nil, true];
+								_toRemove pushBack _x;
+								["AUTO_COMPLETE", _veh, "TARGET_DESTROYED", _tgtName] remoteExecCall ["d_fnc_atc_notify", _owners];
+								[_sKey, format ["SPLASH: %1 destroyed %2", _pName, _tgtName], "#56f58c"] call _fnc_log;
+
+								// Award ATC Assist score & notify active operator (prevent self-farming if operator is inside same aircraft)
+								if ([_opUnit, _opUid] call _fnc_opValid && {vehicle _opUnit != _veh}) then {
+									if (d_with_ranked || {d_database_found}) then {
+										_opUnit addScore 3;
+										[17, 3] remoteExecCall ["d_fnc_scoreadded", _opUnit];
+									};
+									["EVENT", objNull, "TARGET_DESTROYED", _pName, _tgtName] remoteExecCall ["d_fnc_atc_notify", owner _opUnit];
+								};
+							} else {
+								if (_oType == "LANDING" && {(serverTime - _ordTime) >= 6 && {_tPos isNotEqualTo [] && {isTouchingGround _veh && {(speed _veh) < 12 && {((getPosATL _veh) # 2) < 3 && {(_veh distance2D _tPos) < 350}}}}}}) then {
+									_veh setVariable ["d_atc_order", nil, true];
+									_toRemove pushBack _x;
+									["AUTO_COMPLETE", _veh, "LANDED", ""] remoteExecCall ["d_fnc_atc_notify", _owners];
+									[_sKey, format ["LANDED: %1 on deck", _pName], "#5cd8ff"] call _fnc_log;
+								} else {
+									if (_oType == "TAKEOFF" && {(serverTime - _ordTime) >= 6 && {!(isTouchingGround _veh) && {((getPosATL _veh) # 2) >= 25}}}) then {
+										_veh setVariable ["d_atc_order", nil, true];
+										_toRemove pushBack _x;
+										[_sKey, format ["AIRBORNE: %1 departed", _pName], "#56f58c"] call _fnc_log;
+									};
+								};
+							};
+						};
+					};
+				};
+			} forEach d_atc_active_orders;
+
+			{
+				d_atc_active_orders deleteAt _x;
+			} forEach _toRemove;
 		};
 	};
 };
@@ -135,6 +227,7 @@ if (_action == "PILOT_KILLED") exitWith {
 	if (_aliveCrew isEqualTo [] || {!alive _veh || {currentPilot _veh == _caller || {isNull (currentPilot _veh) || {!alive (currentPilot _veh)}}}}) then {
 		_veh setVariable ["d_atc_order", nil, true];
 		_veh setVariable ["d_atc_req", nil, true];
+		d_atc_active_orders deleteAt (_veh call _fnc_vehKey);
 	};
 };
 
@@ -193,6 +286,7 @@ if (_action == "CLAIM") exitWith {
 		publicVariable "d_atc_operators";
 		call _fnc_startWatchdog;
 		if (_isNewClaim) then {
+			[_sKey, format ["ATC ONLINE: %1", _callerName], "#56f58c"] call _fnc_pushLog;
 			[_sKey, true, _callerName, _caller] call _fnc_notifySideStatus;
 		};
 	};
@@ -225,13 +319,44 @@ if (_action == "ORDER") exitWith {
 	_subType = ((_subType splitString (toString [10, 13])) joinString " ") select [0, 32];
 	_note = ((_note splitString (toString [10, 13])) joinString " ") select [0, 80];
 
+	private _pilot = currentPilot _veh;
+	private _pName = if (!isNull _pilot && {alive _pilot}) then {name _pilot} else {name (_plCrew # 0)};
+
 	if (_orderType == "CLEAR") then {
 		_veh setVariable ["d_atc_order", nil, true];
 		_veh setVariable ["d_atc_req", nil, true];
+		d_atc_active_orders deleteAt (_veh call _fnc_vehKey);
+		[_sKey, format ["CLR: %1 order cleared", _pName], "#94a3b8"] call _fnc_pushLog;
 	} else {
-		private _orderData = [_orderType, _subType, _targetPos, _targetObj, _note, _callerName, serverTime];
+		private _ordTime = serverTime;
+		private _orderData = [_orderType, _subType, _targetPos, _targetObj, _note, _callerName, _ordTime];
 		_veh setVariable ["d_atc_order", _orderData, true];
 		_veh setVariable ["d_atc_req", nil, true];
+
+		private _hadLiveObj = !isNull _targetObj && {alive _targetObj};
+		private _tgtName = if (_hadLiveObj) then {getText (configOf _targetObj >> "displayName")} else {_subType};
+		if ((_orderType == "TARGET" && {_hadLiveObj}) || {_orderType in ["LANDING", "TAKEOFF"]}) then {
+			d_atc_active_orders set [_veh call _fnc_vehKey, [_veh, _sKey, _orderType, _subType, _targetPos, _targetObj, _tgtName, _caller, _callerUid, _callerName, _ordTime, _hadLiveObj]];
+			call _fnc_startOrderWatchdog;
+		} else {
+			d_atc_active_orders deleteAt (_veh call _fnc_vehKey);
+		};
+
+		private _logCol = switch (_orderType) do {
+			case "TAKEOFF": {"#56f58c"};
+			case "LANDING": {"#5cd8ff"};
+			case "HOLD": {"#ffd652"};
+			case "GOAROUND": {"#ff5c57"};
+			case "TARGET": {"#ffaa3b"};
+			default {"#cbd5e1"};
+		};
+		private _logSub = (_subType splitString "|") param [0, ""];
+		private _logMsg = if (_orderType == "TARGET") then {
+			format ["TGT %1 -> %2 (%3)", _pName, _logSub, if (_hadLiveObj) then {_tgtName} else {"POS"}]
+		} else {
+			format ["%1 -> %2 %3", _orderType, _pName, _logSub]
+		};
+		[_sKey, _logMsg, _logCol] call _fnc_pushLog;
 	};
 
 	private _owners = [];
@@ -255,6 +380,8 @@ if (_action == "BROADCAST") exitWith {
 	_msg = ((_msg splitString (toString [10, 13])) joinString " ") select [0, 100];
 	if (_msg isEqualTo "") exitWith {};
 
+	[_sKey, format ["ALL: %1", _msg], "#7dd3fc"] call _fnc_pushLog;
+
 	private _owners = [];
 	{
 		if (alive _x && {isPlayer _x && {[_x] call _fnc_sideKey == _sKey && {!(_x getVariable ["d_atc_optout", false])}}}) then {
@@ -270,7 +397,7 @@ if (_action == "BROADCAST") exitWith {
 	};
 };
 
-// ================= PILOT REQUEST / ACKNOWLEDGE =================
+// ================= PILOT REQUEST / STATUS / ACKNOWLEDGE =================
 if (_action == "PILOT_REQ") exitWith {
 	params ["", "", ["_reqType", "", [""]]];
 	private _veh = vehicle _caller;
@@ -279,9 +406,11 @@ if (_action == "PILOT_REQ") exitWith {
 	if (_reqType == "ACK_CLEAR") exitWith {
 		_veh setVariable ["d_atc_order", nil, true];
 		_veh setVariable ["d_atc_req", nil, true];
+		d_atc_active_orders deleteAt (_veh call _fnc_vehKey);
+		[_sKey, format ["ACK: %1 cleared order", _callerName], "#94a3b8"] call _fnc_pushLog;
 	};
 
-	if !(_reqType in ["REQ_TAKEOFF", "REQ_LANDING"]) exitWith {};
+	if !(_reqType in ["REQ_TAKEOFF", "REQ_LANDING", "REQ_TARGET", "STATUS_RTB"]) exitWith {};
 	if (_caller getVariable ["d_atc_optout", false]) exitWith {};
 
 	private _curMeta = d_atc_op_meta getOrDefault [_sKey, []];
@@ -297,6 +426,20 @@ if (_action == "PILOT_REQ") exitWith {
 
 	_veh setVariable ["d_atc_req", [_reqType, serverTime, _callerName], true];
 
+	private _rqShort = switch (_reqType) do {
+		case "REQ_TAKEOFF": {"REQ T/O"};
+		case "REQ_LANDING": {"REQ LND"};
+		case "REQ_TARGET": {"RDY TGT"};
+		case "STATUS_RTB": {"RTB"};
+		default {_reqType};
+	};
+	private _rqCol = switch (_reqType) do {
+		case "STATUS_RTB": {"#c084fc"};
+		case "REQ_TARGET": {"#ffaa3b"};
+		default {"#ffd652"};
+	};
+	[_sKey, format ["%1: %2", _rqShort, _callerName], _rqCol] call _fnc_pushLog;
+
 	private _vehName = getText (configOf _veh >> "displayName");
 	["PING", _veh, _reqType, _callerName, _vehName] remoteExecCall ["d_fnc_atc_notify", owner _op];
 };
@@ -308,5 +451,6 @@ if (_action == "OPTOUT_SYNC") exitWith {
 	if ([_veh] call _fnc_isVehOptOut) then {
 		_veh setVariable ["d_atc_order", nil, true];
 		_veh setVariable ["d_atc_req", nil, true];
+		d_atc_active_orders deleteAt (_veh call _fnc_vehKey);
 	};
 };

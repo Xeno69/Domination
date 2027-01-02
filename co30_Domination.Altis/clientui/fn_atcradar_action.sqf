@@ -8,8 +8,23 @@ private _disp = uiNamespace getVariable ["D_ATCRadarDialog", displayNull];
 
 if (_cmd == "UNLOAD") exitWith {
 	uiNamespace setVariable ["D_ATCRadarDialog", nil];
+	if (!isNil "d_atc_ui_savedBaseMarkers" && {d_atc_ui_savedBaseMarkers isNotEqualTo []}) then {
+		{
+			_x params ["_mName", "_mAlpha", "_mSize"];
+			if (markerType _mName isNotEqualTo "") then {
+				_mName setMarkerAlphaLocal _mAlpha;
+				_mName setMarkerSizeLocal _mSize;
+			};
+		} forEach d_atc_ui_savedBaseMarkers;
+		d_atc_ui_savedBaseMarkers = [];
+	};
 	d_atc_ui_targetMode = false;
+	d_atc_ui_trackMode = false;
+	d_atc_ui_mousePos = [];
+	d_atc_ui_trails = createHashMap;
+	d_atc_ui_servicePads = [];
 	d_atc_ui_lastZoomTxt = "";
+	d_atc_ui_lastBraaTxt = "";
 	["RELEASE", player, getPlayerUID player] remoteExecCall ["d_fnc_atcradarserver", 2];
 };
 
@@ -17,9 +32,28 @@ if (isNull _disp) exitWith {};
 
 private _map = _disp displayCtrl 7805;
 
+if (_cmd == "SET_TRACK") exitWith {
+	params ["", ["_state", false]];
+	d_atc_ui_trackMode = _state;
+	private _tBtn = _disp displayCtrl 7855;
+	if (_state) then {
+		_tBtn ctrlSetText "TRACK: ON";
+		_tBtn ctrlSetTextColor [0.34, 0.96, 0.62, 1];
+		_tBtn ctrlSetBackgroundColor [0.06, 0.24, 0.16, 0.96];
+	} else {
+		_tBtn ctrlSetText "TRACK";
+		_tBtn ctrlSetTextColor [0.92, 0.95, 0.98, 1];
+		_tBtn ctrlSetBackgroundColor [0.09, 0.13, 0.18, 0.94];
+	};
+};
+
 if (_cmd == "RANGE") exitWith {
 	params ["", ["_meters", 10000]];
+	if (missionNamespace getVariable ["d_atc_ui_trackMode", false]) then {
+		["SET_TRACK", false] call d_fnc_atcradar_action;
+	};
 	private _center = missionNamespace getVariable ["d_atc_ui_basePos", getPosATL player];
+	ctrlMapAnimClear _map;
 	if (_meters <= 0) then {
 		_map ctrlMapAnimAdd [0.25, 0.85, [worldSize / 2, worldSize / 2, 0]];
 	} else {
@@ -30,17 +64,28 @@ if (_cmd == "RANGE") exitWith {
 };
 
 if (_cmd == "CENTER_BASE") exitWith {
+	if (missionNamespace getVariable ["d_atc_ui_trackMode", false]) then {
+		["SET_TRACK", false] call d_fnc_atcradar_action;
+	};
 	private _center = missionNamespace getVariable ["d_atc_ui_basePos", getPosATL player];
+	ctrlMapAnimClear _map;
 	_map ctrlMapAnimAdd [0.25, ctrlMapScale _map, _center];
 	ctrlMapAnimCommit _map;
 };
 
 if (_cmd == "CENTER_SEL") exitWith {
 	private _sel = missionNamespace getVariable ["d_atc_ui_selected", objNull];
-	if (!isNull _sel && {alive _sel}) then {
+	if (isNull _sel || {!alive _sel}) exitWith {
+		["SET_TRACK", false] call d_fnc_atcradar_action;
+	};
+	private _newState = !(missionNamespace getVariable ["d_atc_ui_trackMode", false]);
+	["SET_TRACK", _newState] call d_fnc_atcradar_action;
+	if (_newState) then {
+		ctrlMapAnimClear _map;
 		_map ctrlMapAnimAdd [0.25, ctrlMapScale _map, getPosATLVisual _sel];
 		ctrlMapAnimCommit _map;
 	};
+	playSound "ReadoutClick";
 };
 
 if (_cmd == "FILTER") exitWith {

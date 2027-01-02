@@ -26770,6 +26770,186 @@
 <Korean>반격 (%1)</Korean>
 <Original>Counter-attack (%1)</Original>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2246">
+<English>ATC: Ready for Tasking (Request Target)</English>
+<German>ATC: Bereit für Zielzuweisung (Ziel anfordern)</German>
+<Danish>ATC: Klar til opgave (Anmod om mål)</Danish>
+<Spanish>ATC: Listo para asignación (Solicitar objetivo)</Spanish>
+<Portuguese>ATC: Pronto para missão (Solicitar alvo)</Portuguese>
+<French>ATC : Prêt pour mission (Demander une cible)</French>
+<Russian>УВД: Готов к заданию (Запросить цель)</Russian>
+<Italian>ATC: Pronto per assegnazione (Richiedi bersaglio)</Italian>
+<Czech>ATC: Připraven k úkolu (Vyžádat cíl)</Czech>
+<Polish>ATC: Gotowy do zadania (Poproś o cel)</Polish>
+<Hungarian>ATC: Feladatra kész (Célpont kérése)</Hungarian>
+<Chinesesimp>ATC：准备执行任务（请求目标）</Chinesesimp>
+<Chinese>ATC：準備執行任務（請求目標）</Chinese>
+<Japanese>ATC：任務準備完了（目標要請）</Japanese>
+<Korean>ATC: 임무 준비 완료 (목표 요청)</Korean>
+<Original>ATC: Ready for Tasking (Request Target)</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2247">
+<English>ATC: Report RTB</English>
+<German>ATC: RTB melden (Rückkehr zur Basis)</German>
+<Danish>ATC: Rapportér RTB (Retur til base)</Danish>
+<Spanish>ATC: Informar RTB (Regreso a base)</Spanish>
+<Portuguese>ATC: Reportar RTB (Retorno à base)</Portuguese>
+<French>ATC : Signaler RTB (Retour à la base)</French>
+<Russian>УВД: Доложить возвращение на базу (RTB)</Russian>
+<Italian>ATC: Segnala RTB (Rientro alla base)</Italian>
+<Czech>ATC: Hlásit RTB (Návrat na základnu)</Czech>
+<Polish>ATC: Zgłoś RTB (Powrót do bazy)</Polish>
+<Hungarian>ATC: RTB jelentése (Visszatérés a bázisra)</Hungarian>
+<Chinesesimp>ATC：报告返航（RTB）</Chinesesimp>
+<Chinese>ATC：回報返航（RTB）</Chinese>
+<Japanese>ATC：RTB報告（基地帰還）</Japanese>
+<Korean>ATC: RTB 보고 (기지 귀환)</Korean>
+<Original>ATC: Report RTB</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2248">
+<English>READY FOR TARGET</English>
+<German>BEREIT FÜR ZIEL</German>
+<Danish>KLAR TIL MÅL</Danish>
+<Spanish>LISTO PARA OBJETIVO</Spanish>
+<Portuguese>PRONTO PARA ALVO</Portuguese>
+<French>PRÊT POUR CIBLE</French>
+<Russian>ГОТОВ К ЦЕЛИ</Russian>
+<Italian>PRONTO PER BERSAGLIO</Italian>
+<Czech>PŘIPRAVEN NA CÍL</Czech>
+<Polish>GOTOWY NA CEL</Polish>
+<Hungarian>CÉLPONTRA KÉSZ</Hungarian>
+<Chinesesimp>准备接敌目标</Chinesesimp>
+<Chinese>準備接敵目標</Chinese>
+<Japanese>目標待機中</Japanese>
+<Korean>목표 대기</Korean>
+<Original>READY FOR TARGET</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2249">
+<English>REPORTING RTB</English>
+<German>MELDE RTB</German>
+<Danish>RAPPORTERER RTB</Danish>
+<Spanish>INFORMANDO RTB</Spanish>
+<Portuguese>REPORTANDO RTB</Portuguese>
+<French>SIGNALEMENT RTB</French>
+<Russian>ДОКЛАД RTB</Russian>
+<Italian>SEGNALAZIONE RTB</Italian>
+<Czech>HLÁSÍ RTB</Czech>
+<Polish>ZGŁASZA RTB</Polish>
+<Hungarian>RTB JELENTÉS</Hungarian>
+<Chinesesimp>报告返航</Chinesesimp>
+<Chinese>回報返航</Chinese>
+<Japanese>基地帰還報告</Japanese>
+<Korean>기지 귀환 보고</Korean>
+<Original>REPORTING RTB</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2250">
+<English>ATC EVENT LOG</English>
+<German>ATC-EREIGNISLOG</German>
+<Danish>ATC-HÆNDELSESLOG</Danish>
+<Spanish>REGISTRO DE EVENTOS ATC</Spanish>
+<Portuguese>REGISTRO DE EVENTOS ATC</Portuguese>
+<French>JOURNAL D'ÉVÉNEMENTS ATC</French>
+<Russian>ЖУРНАЛ СОБЫТИЙ УВД</Russian>
+<Italian>REGISTRO EVENTI ATC</Italian>
+<Czech>ZÁZNAM UDÁLOSTÍ ATC</Czech>
+<Polish>DZIENNIK ZDARZEŃ ATC</Polish>
+<Hungarian>ATC ESEMÉNYNAPLÓ</Hungarian>
+<Chinesesimp>ATC 事件日志</Chinesesimp>
+<Chinese>ATC 事件日誌</Chinese>
+<Japanese>ATC イベントログ</Japanese>
+<Korean>ATC 이벤트 로그</Korean>
+<Original>ATC EVENT LOG</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2251">
+<English>THREAT</English>
+<German>AA/SAM</German>
+<Danish>TRUSSEL</Danish>
+<Spanish>AMENAZA</Spanish>
+<Portuguese>AMEAÇA</Portuguese>
+<French>MENACE</French>
+<Russian>УГРОЗЫ</Russian>
+<Italian>MINACCIA</Italian>
+<Czech>HROZBY</Czech>
+<Polish>ZAGROŻ.</Polish>
+<Hungarian>VESZÉLY</Hungarian>
+<Chinesesimp>防空圈</Chinesesimp>
+<Chinese>防空圈</Chinese>
+<Japanese>脅威圏</Japanese>
+<Korean>위협반경</Korean>
+<Original>THREAT</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2252">
+<English>Points for ATC target assist!</English>
+<German>Punkte für ATC-Zielunterstützung!</German>
+<Danish>Point for ATC-målassistance!</Danish>
+<Spanish>¡Puntos por asistencia de objetivo ATC!</Spanish>
+<Portuguese>Pontos por assistência de alvo ATC!</Portuguese>
+<French>Points pour assistance de cible ATC !</French>
+<Russian>Очки за наведение цели УВД!</Russian>
+<Italian>Punti per assistenza bersaglio ATC!</Italian>
+<Czech>Body za asistenci ATC při označení cíle!</Czech>
+<Polish>Punkty za asystę celu ATC!</Polish>
+<Hungarian>Pontok ATC célpont-segítségért!</Hungarian>
+<Chinesesimp>ATC 引导目标助攻得分！</Chinesesimp>
+<Chinese>ATC 引導目標助攻得分！</Chinese>
+<Japanese>ATC目標誘導アシストのポイントを獲得！</Japanese>
+<Korean>ATC 목표 유도 어시스트 점수!</Korean>
+<Original>Points for ATC target assist!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2253">
+<English>[ATC] Target destroyed (%1) - order cleared.</English>
+<German>[ATC] Ziel zerstört (%1) – Auftrag abgeschlossen.</German>
+<Danish>[ATC] Mål ødelagt (%1) – ordre ryddet.</Danish>
+<Spanish>[ATC] Objetivo destruido (%1) - orden completada.</Spanish>
+<Portuguese>[ATC] Alvo destruído (%1) - ordem concluída.</Portuguese>
+<French>[ATC] Cible détruite (%1) - ordre effacé.</French>
+<Russian>[УВД] Цель уничтожена (%1) — приказ снят.</Russian>
+<Italian>[ATC] Bersaglio distrutto (%1) - ordine completato.</Italian>
+<Czech>[ATC] Cíl zničen (%1) – rozkaz splněn.</Czech>
+<Polish>[ATC] Cel zniszczony (%1) - rozkaz zakończony.</Polish>
+<Hungarian>[ATC] Célpont megsemmisítve (%1) – parancs lezárva.</Hungarian>
+<Chinesesimp>[ATC] 目标已摧毁（%1）——指令已清除。</Chinesesimp>
+<Chinese>[ATC] 目標已摧毀（%1）——指令已清除。</Chinese>
+<Japanese>[ATC] 目標撃破（%1）— 指示を解除しました。</Japanese>
+<Korean>[ATC] 목표 파괴됨 (%1) - 지시가 완료되었습니다.</Korean>
+<Original>[ATC] Target destroyed (%1) - order cleared.</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2254">
+<English>[ATC] %1 destroyed assigned target (%2)!</English>
+<German>[ATC] %1 hat das zugewiesene Ziel (%2) zerstört!</German>
+<Danish>[ATC] %1 ødelagde det tildelte mål (%2)!</Danish>
+<Spanish>[ATC] ¡%1 ha destruido el objetivo asignado (%2)!</Spanish>
+<Portuguese>[ATC] %1 destruiu o alvo designado (%2)!</Portuguese>
+<French>[ATC] %1 a détruit la cible assignée (%2) !</French>
+<Russian>[УВД] %1 уничтожил назначенную цель (%2)!</Russian>
+<Italian>[ATC] %1 ha distrutto il bersaglio assegnato (%2)!</Italian>
+<Czech>[ATC] %1 zničil přidělený cíl (%2)!</Czech>
+<Polish>[ATC] %1 zniszczył wyznaczony cel (%2)!</Polish>
+<Hungarian>[ATC] %1 megsemmisítette a kijelölt célpontot (%2)!</Hungarian>
+<Chinesesimp>[ATC] %1 摧毁了指派目标（%2）！</Chinesesimp>
+<Chinese>[ATC] %1 摧毀了指派目標（%2）！</Chinese>
+<Japanese>[ATC] %1 が指定目標（%2）を撃破しました！</Japanese>
+<Korean>[ATC] %1 님이 지정된 목표(%2)를 파괴했습니다!</Korean>
+<Original>[ATC] %1 destroyed assigned target (%2)!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2255">
+<English>[ATC] Touchdown confirmed - landing clearance cleared.</English>
+<German>[ATC] Landung bestätigt – Landefreigabe abgeschlossen.</German>
+<Danish>[ATC] Landing bekræftet – landingstilladelse ryddet.</Danish>
+<Spanish>[ATC] Aterrizaje confirmado - autorización de aterrizaje cerrada.</Spanish>
+<Portuguese>[ATC] Pouso confirmado - autorização de pouso concluída.</Portuguese>
+<French>[ATC] Atterrissage confirmé - autorisation d'atterrissage levée.</French>
+<Russian>[УВД] Посадка подтверждена — разрешение на посадку снято.</Russian>
+<Italian>[ATC] Atterraggio confermato - autorizzazione all'atterraggio chiusa.</Italian>
+<Czech>[ATC] Přistání potvrzeno – povolení k přistání ukončeno.</Czech>
+<Polish>[ATC] Lądowanie potwierdzone - zgoda na lądowanie zakończona.</Polish>
+<Hungarian>[ATC] Leszállás megerősítve – leszállási engedély lezárva.</Hungarian>
+<Chinesesimp>[ATC] 已确认着陆——降落许可已清除。</Chinesesimp>
+<Chinese>[ATC] 已確認著陸——降落許可已清除。</Chinese>
+<Japanese>[ATC] 着陸を確認 — 着陸許可を解除しました。</Japanese>
+<Korean>[ATC] 착륙 확인됨 - 착륙 허가가 완료되었습니다.</Korean>
+<Original>[ATC] Touchdown confirmed - landing clearance cleared.</Original>
+</Key>
 </Container>
 </Package>
 </Project>

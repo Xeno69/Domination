@@ -1050,6 +1050,26 @@ if (isNil "d_with_atcradar" || {d_with_atcradar != 0}) then {
 		"!(missionNamespace getVariable ['d_atc_optout', false]) && {private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {!(isTouchingGround _v) && {((getPosATL _v) # 2) >= 5 && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}}}"
 	];
 	player addAction [
+		format ["<t color='#ffaa3b'>%1</t>", localize "STR_DOM_MISSIONSTRING_2246"],
+		{
+			["PILOT_REQ", player, "REQ_TARGET"] remoteExecCall ["d_fnc_atcradarserver", 2];
+			systemChat format [localize "STR_DOM_MISSIONSTRING_2213", localize "STR_DOM_MISSIONSTRING_2248"];
+			playSound "ReadoutClick";
+		},
+		nil, 1.45, false, true, "",
+		"!(missionNamespace getVariable ['d_atc_optout', false]) && {private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {!(isTouchingGround _v) && {((getPosATL _v) # 2) >= 5 && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}}}"
+	];
+	player addAction [
+		format ["<t color='#c084fc'>%1</t>", localize "STR_DOM_MISSIONSTRING_2247"],
+		{
+			["PILOT_REQ", player, "STATUS_RTB"] remoteExecCall ["d_fnc_atcradarserver", 2];
+			systemChat format [localize "STR_DOM_MISSIONSTRING_2213", localize "STR_DOM_MISSIONSTRING_2249"];
+			playSound "ReadoutClick";
+		},
+		nil, 1.42, false, true, "",
+		"!(missionNamespace getVariable ['d_atc_optout', false]) && {private _v = objectParent _this; !isNull _v && {_v isKindOf 'Air' && {!(_v isKindOf 'ParachuteBase') && {!(isTouchingGround _v) && {((getPosATL _v) # 2) >= 5 && {!isNil 'd_atc_operators' && {!isNull ((d_atc_operators getOrDefault [d_atc_client_sidekey, [objNull]]) # 0)}}}}}}}"
+	];
+	player addAction [
 		format ["<t color='#ffd24d'>%1</t>", localize "STR_DOM_MISSIONSTRING_2205"],
 		{
 			["PILOT_REQ", player, "ACK_CLEAR"] remoteExecCall ["d_fnc_atcradarserver", 2];

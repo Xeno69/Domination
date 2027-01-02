@@ -189,15 +189,56 @@ d_atc_ui_hostiles = [];
 d_atc_ui_hostileGround = [];
 d_atc_ui_hostileMode = "BOTH";
 d_atc_ui_targetMode = false;
+d_atc_ui_trackMode = false;
+d_atc_ui_mousePos = [];
+d_atc_ui_trails = createHashMap;
+d_atc_ui_servicePads = [];
 d_atc_ui_lastZoomTxt = "";
+d_atc_ui_lastBraaTxt = "";
+d_atc_ui_lastTcasBeep = -10;
 d_atc_ui_filters = createHashMapFromArray [
 	["GROUND", true],
 	["RUNWAY", true],
+	["THREAT", true],
 	["TAGS", true]
 ];
 
-// Hide target-mode banner initially
+// Hide target-mode banner and BRAA readout initially
 (_disp displayCtrl 7806) ctrlShow false;
+(_disp displayCtrl 7808) ctrlShow false;
+
+// Dim and shrink cluttered base & legend ICON markers locally while ATC Radar is open (restored on UNLOAD)
+if (!isNil "d_atc_ui_savedBaseMarkers" && {d_atc_ui_savedBaseMarkers isNotEqualTo []}) then {
+	{
+		_x params ["_mName", "_mAlpha", "_mSize"];
+		if (markerType _mName isNotEqualTo "") then {
+			_mName setMarkerAlphaLocal _mAlpha;
+			_mName setMarkerSizeLocal _mSize;
+		};
+	} forEach d_atc_ui_savedBaseMarkers;
+};
+d_atc_ui_savedBaseMarkers = [];
+{
+	private _mp = markerPos _x;
+	private _isLegend = ((toLowerANSI _x) find "legend") != -1;
+	if (
+		markerShape _x == "ICON"
+		&& {markerAlpha _x > 0
+		&& {_mp isNotEqualTo [0, 0, 0]
+		&& {(_isLegend || {(_mp distance2D d_atc_ui_basePos) < 850})
+		&& {(_x find "_USER_DEFINED") != 0
+		&& {!(_x in ["d_atc_order_marker", "d_sm_marker"])
+		&& {(_x find "d_XMISSIONM") != 0
+		&& {(_x find "d_mt_ca_") != 0
+		&& {(_x find "xr_") != 0}}}}}}}}
+	) then {
+		private _origAlpha = markerAlpha _x;
+		private _origSize = markerSize _x;
+		d_atc_ui_savedBaseMarkers pushBack [_x, _origAlpha, _origSize];
+		_x setMarkerAlphaLocal (_origAlpha * 0.24);
+		_x setMarkerSizeLocal [(_origSize # 0) * 0.52, (_origSize # 1) * 0.52];
+	};
+} forEach allMapMarkers;
 
 // Center radar on airfield at ~10 km view
 private _map = _disp displayCtrl 7805;
@@ -260,6 +301,117 @@ d_atc_fnc_canAttack = {
 	_canAtk
 };
 
+// Helper: returns [summaryHtml, isWinchester] summarizing remaining live combat ordnance
+d_atc_fnc_getOrdnance = {
+	params [["_veh", objNull]];
+	if (isNull _veh || {!alive _veh}) exitWith {["<t color='#8aa0b5'>UNARMED</t>", false]};
+
+	private _nMsl = 0;
+	private _nBmb = 0;
+	private _nRkt = 0;
+	private _nCan = 0;
+	private _nMg = 0;
+	private _hasCombatMag = false;
+
+	{
+		_x params ["_mag", "", "_ammoCnt"];
+		private _magL = toLowerANSI _mag;
+		if (
+			_magL find "cmflare" == -1
+			&& {_magL find "chaff" == -1
+			&& {_magL find "smoke" == -1
+			&& {_magL find "laser" == -1
+			&& {_magL find "fake" == -1}}}}
+		) then {
+			private _ammo = getText (configFile >> "CfgMagazines" >> _mag >> "ammo");
+			if (_ammo isNotEqualTo "") then {
+				private _aCfg = configFile >> "CfgAmmo" >> _ammo;
+				private _sim = toLowerANSI (getText (_aCfg >> "simulation"));
+				if (_sim == "shotmissile" || {_ammo isKindOf "MissileCore"}) then {
+					_hasCombatMag = true;
+					_nMsl = _nMsl + _ammoCnt;
+				} else {
+					if (_ammo isKindOf "BombCore" || {_sim == "shotsubmunitions"}) then {
+						_hasCombatMag = true;
+						_nBmb = _nBmb + _ammoCnt;
+					} else {
+						if (_sim == "shotrocket" || {_ammo isKindOf "RocketCore"}) then {
+							_hasCombatMag = true;
+							_nRkt = _nRkt + _ammoCnt;
+						} else {
+							if (_sim == "shotshell" || {_ammo isKindOf "ShellCore"}) then {
+								_hasCombatMag = true;
+								_nCan = _nCan + _ammoCnt;
+							} else {
+								if (_sim == "shotbullet") then {
+									private _exp = getNumber (_aCfg >> "explosive");
+									private _indHit = getNumber (_aCfg >> "indirectHit");
+									private _hit = getNumber (_aCfg >> "hit");
+									private _cal = getNumber (_aCfg >> "caliber");
+									_hasCombatMag = true;
+									if ((_exp >= 0.25 && {_indHit >= 8 && {_hit >= 35}}) || {_hit >= 50 && {_cal >= 3.0}}) then {
+										_nCan = _nCan + _ammoCnt;
+									} else {
+										_nMg = _nMg + _ammoCnt;
+									};
+								};
+							};
+						};
+					};
+				};
+			};
+		};
+	} forEach (magazinesAllTurrets _veh);
+
+	if (!_hasCombatMag) exitWith {
+		private _allWpns = weapons _veh;
+		{_allWpns append (_veh weaponsTurret _x)} forEach (allTurrets _veh);
+		private _hasCombatWpn = (_allWpns findIf {
+			private _wl = toLowerANSI _x;
+			_wl find "cmflare" == -1
+			&& {_wl find "smokelauncher" == -1
+			&& {_wl find "laserdesignator" == -1
+			&& {_wl find "horn" == -1
+			&& {_wl find "fakeweapon" == -1}}}}
+		}) != -1;
+		if (_hasCombatWpn) then {
+			["<t color='#ff5c57'>WINCHESTER (EMPTY)</t>", true]
+		} else {
+			["<t color='#8aa0b5'>UNARMED</t>", false]
+		};
+	};
+
+	private _parts = [];
+	if (_nMsl > 0) then {_parts pushBack format ["%1x MSL", _nMsl]};
+	if (_nBmb > 0) then {_parts pushBack format ["%1x BMB", _nBmb]};
+	if (_nRkt > 0) then {_parts pushBack format ["%1x RKT", _nRkt]};
+	if (_nCan > 0) then {_parts pushBack format ["%1x CAN", _nCan]};
+	if (_nMg > 0 && {count _parts < 3}) then {_parts pushBack format ["%1x MG", _nMg]};
+
+	if (_parts isEqualTo []) exitWith {
+		["<t color='#ff5c57'>WINCHESTER (EMPTY)</t>", true]
+	};
+
+	[format ["<t color='#7dd3fc'>%1</t>", _parts joinString ", "], false]
+};
+
+// Static list of base service markers for this side (scanned periodically off-frame)
+private _svcDefs = if (d_tt_ver && {_sKey == "E"}) then {
+	[
+		["d_chopper_serviceR", "CHOP SVC"],
+		["d_aircraft_serviceR", "JET SVC"],
+		["d_wreck_serviceR", "WRECK"],
+		["d_vehicle_serviceR", "VEH SVC"]
+	]
+} else {
+	[
+		["d_chopper_service", "CHOP SVC"],
+		["d_aircraft_service", "JET SVC"],
+		["d_wreck_service", "WRECK"],
+		["d_vec_service", "VEH SVC"]
+	]
+};
+
 // Claim active ATC operator seat on server
 ["CLAIM", player] remoteExecCall ["d_fnc_atcradarserver", 2];
 
@@ -267,6 +419,15 @@ private _fnc_pad3 = {
 	private _n = round _this;
 	format ["%1%2%3", ["", "0"] select (_n < 100), ["", "0"] select (_n < 10), _n]
 };
+
+private _fnc_escXml = {
+	private _s = _this;
+	if (_s isEqualTo "") exitWith {""};
+	_s = (_s regexReplace ["&", "&amp;"]) regexReplace ["<", "&lt;"];
+	_s regexReplace [">", "&gt;"]
+};
+
+private _tick = 0;
 
 // Live UI refresh loop (exits automatically when dialog closes)
 while {!isNull _disp} do {
@@ -324,6 +485,57 @@ while {!isNull _disp} do {
 		_rwyCtrl ctrlSetText "ATC HELIPAD";
 		_rwyCtrl ctrlSetTextColor [0.42, 0.88, 1.0, 1];
 		_rwyCtrl ctrlSetBackgroundColor [0.05, 0.11, 0.16, 0.95];
+	};
+
+	// Update ATIS weather / wind / recommended headwind runway strip (IDC 7809)
+	if (_tick % 5 == 0) then {
+		private _wVec = wind;
+		private _wx = _wVec # 0;
+		private _wy = _wVec # 1;
+		private _wSpdMs = sqrt (_wx * _wx + _wy * _wy);
+		private _wKts = round (_wSpdMs * 1.94384);
+		private _windFrom = ((((_wx atan2 _wy) + 180) % 360) + 360) % 360;
+		private _windStr = if (_wKts < 2) then {
+			"WIND CALM"
+		} else {
+			format ["WIND %1°/%2kt", _windFrom call _fnc_pad3, _wKts]
+		};
+		private _advRwyStr = "";
+		if (_hasRunway && {count d_atc_ui_runways >= 2 && {_wKts >= 2}}) then {
+			private _bestRwy = "";
+			private _bestDiff = 999;
+			{
+				private _rHdg = _x # 3;
+				private _diff = abs (_windFrom - _rHdg);
+				if (_diff > 180) then {_diff = 360 - _diff};
+				if (_diff < _bestDiff) then {
+					_bestDiff = _diff;
+					_bestRwy = _x # 1;
+				};
+			} forEach d_atc_ui_runways;
+			if (_bestRwy isNotEqualTo "") then {
+				_advRwyStr = format [" | ADV %1", _bestRwy];
+			};
+		};
+		private _visKm = (viewDistance / 1000) toFixed 1;
+		(_disp displayCtrl 7809) ctrlSetText format ["ATIS: %1%2 | VIS %3km ", _windStr, _advRwyStr, _visKm];
+	};
+
+	// Scan base service pad occupancy every ~1.6s (off-frame, zero impact on onDraw FPS)
+	if (_tick % 4 == 0) then {
+		private _padsOut = [];
+		{
+			_x params ["_mName", "_lbl"];
+			private _mp = markerPos _mName;
+			if (_mp isEqualTo [0, 0, 0] && {_mName == "d_wreck_service"}) then {
+				_mp = markerPos "d_wreck_service0";
+			};
+			if (_mp isNotEqualTo [0, 0, 0]) then {
+				private _busy = ((nearestObjects [_mp, ["Air", "LandVehicle"], 14]) findIf {alive _x && {!(_x isKindOf "ParachuteBase")}}) != -1;
+				_padsOut pushBack [[_mp # 0, _mp # 1, 0], _lbl, _busy];
+			};
+		} forEach _svcDefs;
+		d_atc_ui_servicePads = _padsOut;
 	};
 
 	// Collect friendly player aircraft (same side)
@@ -404,6 +616,28 @@ while {!isNull _disp} do {
 	d_atc_ui_hostiles = _hAir;
 	d_atc_ui_hostileGround = _hGnd;
 
+	// Record radar breadcrumb trails every 2.0s for airborne friendly & hostile air contacts
+	if (_tick % 5 == 0) then {
+		private _aliveTrailKeys = [];
+		{
+			if (!isNull _x && {alive _x && {((getPosATLVisual _x) # 2) >= 12}}) then {
+				private _k = netId _x;
+				if (_k isEqualTo "") then {_k = str _x};
+				_aliveTrailKeys pushBack _k;
+				private _pts = d_atc_ui_trails getOrDefault [_k, []];
+				private _p = getPosATLVisual _x;
+				if (_pts isEqualTo [] || {((_pts # (count _pts - 1)) distance2D _p) >= 25}) then {
+					_pts pushBack [_p # 0, _p # 1, 0];
+					if (count _pts > 6) then {_pts deleteAt 0};
+					d_atc_ui_trails set [_k, _pts];
+				};
+			};
+		} forEach (_vehList + _hAir);
+
+		private _staleKeys = (keys d_atc_ui_trails) - _aliveTrailKeys;
+		{d_atc_ui_trails deleteAt _x} forEach _staleKeys;
+	};
+
 	// Update clock & contact counter
 	private _dt = date;
 	private _hh = _dt # 3;
@@ -444,12 +678,24 @@ while {!isNull _disp} do {
 		private _alt = round ((getPosATL _v) # 2);
 		private _req = _v getVariable ["d_atc_req", []];
 		private _ord = _v getVariable ["d_atc_order", []];
+		private _isWinch = ([_v] call d_atc_fnc_getOrdnance) # 1;
 
 		private _tag = "";
 		private _col = [0.92, 0.95, 0.98, 1];
 		if (_req isNotEqualTo []) then {
-			_tag = if ((_req # 0) == "REQ_TAKEOFF") then {" [REQ T/O]"} else {" [REQ LND]"};
-			_col = [1.0, 0.84, 0.28, 1];
+			private _rt = _req # 0;
+			_tag = switch (_rt) do {
+				case "REQ_TAKEOFF": {" [REQ T/O]"};
+				case "REQ_LANDING": {" [REQ LND]"};
+				case "REQ_TARGET": {" [RDY TGT]"};
+				case "STATUS_RTB": {" [RTB]"};
+				default {" [REQ]"};
+			};
+			_col = switch (_rt) do {
+				case "REQ_TARGET": {[1.0, 0.68, 0.24, 1]};
+				case "STATUS_RTB": {[0.78, 0.56, 1.0, 1]};
+				default {[1.0, 0.84, 0.28, 1]};
+			};
 		} else {
 			if (_ord isNotEqualTo []) then {
 				private _ot = _ord # 0;
@@ -471,6 +717,9 @@ while {!isNull _disp} do {
 				};
 			};
 		};
+		if (_isWinch) then {
+			_tag = _tag + " [EMPTY]";
+		};
 
 		private _idx = _lb lbAdd format ["%1 | %2 (%3m)%4", _pName, _vName, _alt, _tag];
 		_lb lbSetColor [_idx, _col];
@@ -488,6 +737,17 @@ while {!isNull _disp} do {
 	};
 	d_atc_ui_refreshing = false;
 
+	// Live TRACK follow mode
+	if (missionNamespace getVariable ["d_atc_ui_trackMode", false]) then {
+		if (!isNull d_atc_ui_selected && {alive d_atc_ui_selected}) then {
+			ctrlMapAnimClear _map;
+			_map ctrlMapAnimAdd [0.35, ctrlMapScale _map, getPosATLVisual d_atc_ui_selected];
+			ctrlMapAnimCommit _map;
+		} else {
+			["SET_TRACK", false] call d_fnc_atcradar_action;
+		};
+	};
+
 	// Update Telemetry StructuredText (IDC 7820)
 	private _telCtrl = _disp displayCtrl 7820;
 	if (!isNull d_atc_ui_selected && {alive d_atc_ui_selected}) then {
@@ -500,8 +760,12 @@ while {!isNull _disp} do {
 		private _hdg = (getDir _v) call _fnc_pad3;
 		private _fuel = round ((fuel _v) * 100);
 		private _hp = round ((1 - damage _v) * 100);
+		private _fuelCol = if (_fuel < 25) then {"#ff5c57"} else {if (_fuel < 45) then {"#ffd652"} else {"#56f58c"}};
+		private _hpCol = if (_hp < 50) then {"#ff5c57"} else {if (_hp < 75) then {"#ffd652"} else {"#56f58c"}};
 		private _distBase = ((_v distance2D d_atc_ui_basePos) / 1000) toFixed 1;
 		private _brgFromBase = (d_atc_ui_basePos getDir _v) call _fnc_pad3;
+
+		([_v] call d_atc_fnc_getOrdnance) params ["_wpnHtml"];
 
 		private _ord = _v getVariable ["d_atc_order", []];
 		private _req = _v getVariable ["d_atc_req", []];
@@ -526,32 +790,60 @@ while {!isNull _disp} do {
 					_dispSub = "BASE LZ";
 				};
 			};
-			_ordStr = format ["<t color='%1'>%2 %3%4</t>", _colHex, _ot, _dispSub, if (_onote isNotEqualTo "") then {" - " + _onote} else {""}];
+			_ordStr = format ["<t color='%1'>%2 %3%4</t>", _colHex, _ot, _dispSub call _fnc_escXml, if (_onote isNotEqualTo "") then {" - " + (_onote call _fnc_escXml)} else {""}];
 		};
 		private _reqLine = "";
 		if (_req isNotEqualTo []) then {
-			private _rqTxt = if ((_req # 0) == "REQ_TAKEOFF") then {"TAKEOFF CLEARANCE"} else {"LANDING CLEARANCE"};
-			_reqLine = format ["<br/><t color='#ffd652'>REQ: %1 (%2)</t>", _rqTxt, _req # 2];
+			private _rqTxt = switch (_req # 0) do {
+				case "REQ_TAKEOFF": {"TAKEOFF CLEARANCE"};
+				case "REQ_LANDING": {"LANDING CLEARANCE"};
+				case "REQ_TARGET": {"READY FOR TARGET"};
+				case "STATUS_RTB": {"REPORTING RTB"};
+				default {_req # 0};
+			};
+			private _rqCol = switch (_req # 0) do {
+				case "REQ_TARGET": {"#ffaa3b"};
+				case "STATUS_RTB": {"#c084fc"};
+				default {"#ffd652"};
+			};
+			_reqLine = format ["<br/><t color='%1'>REQ: %2 (%3)</t>", _rqCol, _rqTxt, (_req # 2) call _fnc_escXml];
 		};
 
 		private _canAtk = [_v] call d_atc_fnc_canAttack;
 		private _roleTag = if (_canAtk) then {"<t color='#56f58c'>[ATK]</t>"} else {"<t color='#8aa0b5'>[UTIL]</t>"};
 
 		_telCtrl ctrlSetStructuredText parseText format [
-			"<t size='0.94' font='PuristaMedium' color='#dce6f0'><t font='PuristaSemibold' color='#62ceff'>%1</t> %14 | Crew: %2<br/>ALT: %3m AGL (%4m ASL) | SPD: %5 km/h | HDG: %6°<br/>BASE: %7 km (BRG %8°) | FUEL: %9%11 | HULL: %10%11<br/>ORDER: %12%13</t>",
-			_vName,
-			(_crewNames joinString ", ") select [0, 38],
+			"<t size='0.90' font='PuristaMedium' color='#dce6f0'><t font='PuristaSemibold' color='#62ceff'>%1</t> %14 | Crew: %2<br/>ALT: %3m AGL (%4m ASL) | SPD: %5 km/h | HDG: %6°<br/>BASE: %7 km (BRG %8°) | FUEL: <t color='%15'>%9%11</t> | HULL: <t color='%16'>%10%11</t><br/>WPN: %17<br/>ORDER: %12%13</t>",
+			_vName call _fnc_escXml,
+			((_crewNames joinString ", ") select [0, 34]) call _fnc_escXml,
 			_altAgl, _altAsl, _spd, _hdg,
 			_distBase, _brgFromBase,
 			_fuel, _hp, "%",
-			_ordStr, _reqLine, _roleTag
+			_ordStr, _reqLine, _roleTag,
+			_fuelCol, _hpCol, _wpnHtml
 		];
 	} else {
-		_telCtrl ctrlSetStructuredText parseText "<t size='0.94' font='PuristaMedium' color='#8aa0b5'>No active friendly aircraft selected.</t>";
+		_telCtrl ctrlSetStructuredText parseText "<t size='0.90' font='PuristaMedium' color='#8aa0b5'>No active friendly aircraft selected.</t>";
 		if (d_atc_ui_targetMode) then {
 			d_atc_ui_targetMode = false;
 			(_disp displayCtrl 7806) ctrlShow false;
 		};
+	};
+
+	// Update ATC Event Log (IDC 7870, newest first)
+	private _logCtrl = _disp displayCtrl 7870;
+	private _logArr = (missionNamespace getVariable ["d_atc_log", createHashMap]) getOrDefault [_sKey, []];
+	if (_logArr isNotEqualTo []) then {
+		private _lines = [];
+		private _cnt = count _logArr;
+		private _minIdx = (_cnt - 5) max 0;
+		for "_li" from (_cnt - 1) to _minIdx step -1 do {
+			(_logArr # _li) params ["_lt", "_lm", "_lc"];
+			_lines pushBack format ["<t color='#7890a8'>[%1]</t> <t color='%2'>%3</t>", _lt, _lc, _lm call _fnc_escXml];
+		};
+		_logCtrl ctrlSetStructuredText parseText format ["<t size='0.88' font='PuristaMedium'>%1</t>", _lines joinString "<br/>"];
+	} else {
+		_logCtrl ctrlSetStructuredText parseText "<t size='0.88' font='PuristaMedium' color='#64748b'>No ATC events yet.</t>";
 	};
 
 	// Enable/disable operator controls
@@ -561,5 +853,6 @@ while {!isNull _disp} do {
 	} forEach [7831, 7832, 7833, 7834, 7842, 7843];
 	(_disp displayCtrl 7844) ctrlEnable _isOperator;
 
+	_tick = _tick + 1;
 	sleep 0.4;
 };
