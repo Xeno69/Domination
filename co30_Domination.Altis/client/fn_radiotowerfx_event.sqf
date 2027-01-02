@@ -393,3 +393,17 @@ if (_mode == "alarm") exitWith {
 		["RADIO TOWER ALARM", _msg, "alert", 9, "", "rt_msg"] call d_fnc_notify;
 	};
 };
+
+// ================= MOBILE HQ ALARM =================
+if (_mode == "mhq_alarm") exitWith {
+	if !(call _fnc_canHear) exitWith {};
+
+	if (_pos1 isNotEqualTo [] && {((positionCameraToWorld [0, 0, 0]) distance2D _pos1) <= 450}) then {
+		playSound3D ["a3\sounds_f\sfx\alarm_independent.wss", objNull, false, _pos1, 3.0, 1, 380];
+	};
+	private _msg = localize "STR_DOM_MISSIONSTRING_2241";
+	[1, _msg] call d_fnc_sideorsyschat;
+	if (!isStreamFriendlyUIEnabled && {d_force_isstreamfriendlyui != 1}) then {
+		["MOBILE HQ ALARM", _msg, "alert", 9, "", "mhq_msg"] call d_fnc_notify;
+	};
+};

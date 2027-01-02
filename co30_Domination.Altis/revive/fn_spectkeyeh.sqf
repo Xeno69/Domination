@@ -22,9 +22,9 @@ if ((_this # 1) == DIK_N) then {
 } else {
 	if ((_this # 1) == DIK_M) then {
 		//__TRACE("DIK M")
-		if (ctrlShown (_disp displayCtrl 1000)) then {
-			//__TRACE("1000 shown")
-			ctrlShow [1000, false];
+		if (ctrlShown (_disp displayCtrl 1001)) then {
+			//__TRACE("1001 shown")
+			ctrlShow [1001, false];
 			(_disp displayCtrl 1003) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1334");
 		};
 		if (ctrlShown (_disp displayCtrl 3000)) then {
@@ -58,11 +58,12 @@ if ((_this # 1) == DIK_N) then {
 				(_disp displayCtrl 1002) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1333");
 				d_x_loop_end = true;
 			};
-			if (ctrlShown (_disp displayCtrl 1000)) then {
-				ctrlShow [1000, false];
+			if (ctrlShown (_disp displayCtrl 1001)) then {
+				ctrlShow [1001, false];
 				(_disp displayCtrl 1003) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1334");
 			} else {
-				ctrlShow [1000, true];
+				ctrlShow [1001, true];
+				xr_spect_timer = -1;
 				(_disp displayCtrl 1003) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1334a");
 			};
 			_res = true;

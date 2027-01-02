@@ -128,8 +128,9 @@ while {true} do {
 			private _mounted = _escortAlive select {!isNull objectParent _x};
 			if (_mounted isNotEqualTo []) then {
 				{
-					_escortGrp leaveVehicle _x;
-				} forEach _aliveVecs;
+					if (local _x) then {unassignVehicle _x};
+				} forEach _mounted;
+				doGetOut _mounted;
 				_mounted orderGetIn false;
 				_escortDismounted = true;
 
@@ -176,9 +177,10 @@ while {true} do {
 						for "_w" from (count waypoints _escortGrp - 1) to 0 step -1 do {
 							deleteWaypoint [_escortGrp, _w];
 						};
+						// Do NOT call `_escortGrp addVehicle` (would conflict with `_agrp` driving the vehicle)
 						{
-							_escortGrp addVehicle _x;
-						} forEach _carriers;
+							if (local _x) then {_x assignAsCargo _primaryCarrier};
+						} forEach _escortAlive;
 						_escortGrp setBehaviour "AWARE";
 						_escortGrp setSpeedMode "NORMAL";
 						_escortAlive orderGetIn true;
@@ -186,6 +188,7 @@ while {true} do {
 						private _getInWp = _escortGrp addWaypoint [getPosATL _primaryCarrier, 0];
 						_getInWp setWaypointType "GETIN";
 						_getInWp waypointAttachVehicle _primaryCarrier;
+						_escortGrp setCurrentWaypoint _getInWp;
 						_escortDismounted = false;
 
 						// Pause vehicles briefly on the road so surviving infantry can climb aboard
@@ -255,10 +258,29 @@ while {true} do {
 					};
 				} forEach _followers;
 
+				// If the lead vehicle itself stalls on a tight corner with forceFollowRoad true,
+				// briefly relax forceFollowRoad so it can negotiate the bend and resume the column
+				if (_leadSpd < 2) then {
+					private _leadStall = (_leadVeh getVariable ["d_lead_stall", 0]) + 1;
+					_leadVeh setVariable ["d_lead_stall", _leadStall];
+					if (_leadStall >= 4 && {local _leadVeh && {_forceRoad && {!(_leadVeh getVariable ["d_uturn_relax", false])}}}) then {
+						_leadVeh forceFollowRoad false;
+						_leadVeh setVariable ["d_uturn_relax", true];
+					};
+				} else {
+					_leadVeh setVariable ["d_lead_stall", 0];
+					if (_leadVeh getVariable ["d_uturn_relax", false] && {_leadSpd > 8}) then {
+						if (local _leadVeh) then {
+							_leadVeh forceFollowRoad _forceRoad;
+						};
+						_leadVeh setVariable ["d_uturn_relax", false];
+					};
+				};
+
 				// Pace the lead vehicle when followers lag behind, restore full patrol speed once reformed
 				if (_maxLag > 110) then {
 					if (local _leadVeh) then {
-						_leadVeh limitSpeed (if (_maxLag > 200) then {10} else {22});
+						_leadVeh limitSpeed (if (_maxLag > 200) then {16} else {24});
 					};
 					_agrp setSpeedMode "LIMITED";
 				} else {

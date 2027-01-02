@@ -10,5 +10,8 @@ if (!isNull _disp) then {
 	if (ctrlShown (_disp displayCtrl 3000)) then {
 		{ctrlShow [_x, false]} forEach [3000, 900, 11003, 11004];
 	};
-	if (ctrlShown (_disp displayCtrl 1000)) then {ctrlShow [1000, false]};
+	if (ctrlShown (_disp displayCtrl 1001)) then {
+		ctrlShow [1001, false];
+		(_disp displayCtrl 1003) ctrlSetText (localize "STR_DOM_MISSIONSTRING_1334");
+	};
 };

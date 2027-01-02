@@ -26680,6 +26680,96 @@
 <Korean>섬 방어 호송대 도로 주행 강제:</Korean>
 <Original>Isle defense convoys force follow roads:</Original>
 </Key>
+<Key ID="STR_DOM_MISSIONSTRING_2241">
+<English>ALARM: Enemy Mobile HQ under attack! Nearby forces and emergency QRF are converging!</English>
+<German>ALARM: Feindliches Vehikel-MHQ wird angegriffen! Nahe Truppen und eine Notfall-QRF rücken zur Verteidigung an!</German>
+<Danish>ALARM: Fjendens mobile HQ er under angreb! Nærliggende styrker og nøds-QRF rykker frem!</Danish>
+<Spanish>ALARMA: ¡El Cuartel General Móvil enemigo está bajo ataque! ¡Fuerzas cercanas y una QRF de emergencia están convergiendo!</Spanish>
+<Portuguese>ALARME: QG Móvel inimigo sob ataque! Forças próximas e uma QRF de emergência estão convergindo!</Portuguese>
+<French>ALERTE : Le QG mobile ennemi est attaqué ! Les forces proches et une QRF d'urgence convergent !</French>
+<Russian>ТРЕВОГА: Вражеский мобильный штаб под атакой! Ближайшие силы и экстренная группа быстрого реагирования стягиваются к нему!</Russian>
+<Italian>ALLARME: Il QG mobile nemico è sotto attacco! Le forze vicine e una QRF di emergenza stanno convergendo!</Italian>
+<Czech>POPLACH: Nepřátelské mobilní velitelství je pod útokem! Blízké jednotky a nouzová QRF se stahují k obraně!</Czech>
+<Polish>ALARM: Wrogie mobilne dowództwo jest atakowane! Pobliskie siły i awaryjna grupa QRF zbliżają się do obrony!</Polish>
+<Hungarian>RIADÓ: Az ellenséges mobil főhadiszállás támadás alatt áll! A közeli erők és a vészhelyzeti QRF erősítés elindult!</Hungarian>
+<Chinesesimp>警报：敌方机动指挥部遭到攻击！附近部队和应急快速反应部队正在集结增援！</Chinesesimp>
+<Chinese>警報：敵方機動指揮部遭到攻擊！附近部隊和應急快速反應部隊正在集結增援！</Chinese>
+<Japanese>警報：敵機動司令部が攻撃を受けています！周辺の部隊および緊急即応部隊が集結中です！</Japanese>
+<Korean>경보: 적 이동 사령부가 공격받고 있습니다! 인근 병력과 긴급 신속대응군(QRF)이 집결 중입니다!</Korean>
+<Original>ALARM: Enemy Mobile HQ under attack! Nearby forces and emergency QRF are converging!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2242">
+<English>Contested - clear nearby enemies!</English>
+<German>Umstritten - nahe Feinde ausschalten!</German>
+<Danish>Omstridt - ryd nærliggende fjender!</Danish>
+<Spanish>En disputa - ¡elimina a los enemigos cercanos!</Spanish>
+<Portuguese>Disputado - elimine os inimigos próximos!</Portuguese>
+<French>Contesté - éliminez les ennemis proches !</French>
+<Russian>Оспаривается — уничтожьте ближайших врагов!</Russian>
+<Italian>Conteso - elimina i nemici vicini!</Italian>
+<Czech>Sporné - zlikvidujte blízké nepřátele!</Czech>
+<Polish>Sporne - wyeliminuj pobliskich wrogów!</Polish>
+<Hungarian>Vitatott - semmisítsd meg a közeli ellenséget!</Hungarian>
+<Chinesesimp>争夺中 - 清除附近敌人！</Chinesesimp>
+<Chinese>爭奪中 - 清除附近敵人！</Chinese>
+<Japanese>交戦中 - 周囲の敵を排除せよ！</Japanese>
+<Korean>교전 중 - 주변 적을 제거하십시오!</Korean>
+<Original>Contested - clear nearby enemies!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2243">
+<English>ALERT! Enemy counter-attack incoming on %1 from %2! Check map for approach vectors!</English>
+<German>ALARM! Feindlicher Gegenangriff auf %1 aus Richtung %2! Angriffsrichtungen sind auf der Karte markiert!</German>
+<Danish>ALARM! Fjendtligt modangreb på vej mod %1 fra %2! Tjek kortet for angrebsretninger!</Danish>
+<Spanish>¡ALERTA! ¡Contraataque enemigo en camino hacia %1 desde %2! ¡Consulta el mapa para ver las direcciones de aproximación!</Spanish>
+<Portuguese>ALERTA! Contra-ataque inimigo chegando em %1 vindo de %2! Verifique o mapa para ver as direções de aproximação!</Portuguese>
+<French>ALERTE ! Contre-attaque ennemie en approche sur %1 depuis %2 ! Vérifiez la carte pour les axes d'attaque !</French>
+<Russian>ТРЕВОГА! Вражеская контратака на %1 со стороны %2! Направления наступления отмечены на карте!</Russian>
+<Italian>ALLARME! Contrattacco nemico in arrivo su %1 da %2! Controlla la mappa per le direttrici d'attacco!</Italian>
+<Czech>POPLACH! Nepřátelský protiútok na %1 ze směru %2! Směry postupu jsou označeny na mapě!</Czech>
+<Polish>ALARM! Kontratak wroga na %1 z kierunku %2! Sprawdź mapę, aby zobaczyć kierunki natarcia!</Polish>
+<Hungarian>RIADÓ! Ellenséges ellentámadás közeledik %1 felé %2 irányából! Nézd meg a térképen a támadási irányokat!</Hungarian>
+<Chinesesimp>警报！敌军反击部队正从 %2 方向向 %1 推进！请查看地图上的进攻方向！</Chinesesimp>
+<Chinese>警報！敵軍反擊部隊正從 %2 方向向 %1 推進！請查看地圖上的進攻方向！</Chinese>
+<Japanese>警報！敵の反撃部隊が %2 方向から %1 へ接近中！マップで進撃方向を確認せよ！</Japanese>
+<Korean>경보! 적 반격 부대가 %2 방향에서 %1(으)로 접근 중입니다! 지도에서 접근 경로를 확인하십시오!</Korean>
+<Original>ALERT! Enemy counter-attack incoming on %1 from %2! Check map for approach vectors!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2244">
+<English>WARNING! Additional counter-attack wave approaching %1 from %2!</English>
+<German>WARNUNG! Weitere Gegenangriffswelle nähert sich %1 aus Richtung %2!</German>
+<Danish>ADVARSEL! Yderligere modangrebsbølge nærmer sig %1 fra %2!</Danish>
+<Spanish>¡ADVERTENCIA! ¡Una ola adicional de contraataque se acerca a %1 desde %2!</Spanish>
+<Portuguese>AVISO! Uma onda adicional de contra-ataque está se aproximando de %1 vinda de %2!</Portuguese>
+<French>ATTENTION ! Une vague supplémentaire de contre-attaque approche de %1 depuis %2 !</French>
+<Russian>ВНИМАНИЕ! Дополнительная волна контратаки приближается к %1 со стороны %2!</Russian>
+<Italian>ATTENZIONE! Un'altra ondata di contrattacco si avvicina a %1 da %2!</Italian>
+<Czech>VAROVÁNÍ! Další vlna protiútoku se blíží k %1 ze směru %2!</Czech>
+<Polish>UWAGA! Dodatkowa fala kontrataku zbliża się do %1 z kierunku %2!</Polish>
+<Hungarian>FIGYELEM! További ellentámadási hullám közeledik %1 felé %2 irányából!</Hungarian>
+<Chinesesimp>警告！另一波敌军反击部队正从 %2 方向逼近 %1！</Chinesesimp>
+<Chinese>警告！另一波敵軍反擊部隊正從 %2 方向逼近 %1！</Chinese>
+<Japanese>警告！追加の反撃部隊が %2 方向から %1 に接近中！</Japanese>
+<Korean>경고! 추가 적 반격 부대가 %2 방향에서 %1(으)로 접근 중입니다!</Korean>
+<Original>WARNING! Additional counter-attack wave approaching %1 from %2!</Original>
+</Key>
+<Key ID="STR_DOM_MISSIONSTRING_2245">
+<English>Counter-attack (%1)</English>
+<German>Gegenangriff (%1)</German>
+<Danish>Modangreb (%1)</Danish>
+<Spanish>Contraataque (%1)</Spanish>
+<Portuguese>Contra-ataque (%1)</Portuguese>
+<French>Contre-attaque (%1)</French>
+<Russian>Контратака (%1)</Russian>
+<Italian>Contrattacco (%1)</Italian>
+<Czech>Protiútok (%1)</Czech>
+<Polish>Kontratak (%1)</Polish>
+<Hungarian>Ellentámadás (%1)</Hungarian>
+<Chinesesimp>敌军反击 (%1)</Chinesesimp>
+<Chinese>敵軍反擊 (%1)</Chinese>
+<Japanese>反撃 (%1)</Japanese>
+<Korean>반격 (%1)</Korean>
+<Original>Counter-attack (%1)</Original>
+</Key>
 </Container>
 </Package>
 </Project>

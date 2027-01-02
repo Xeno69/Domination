@@ -2,7 +2,7 @@ class d_TeleportDialog {
 	idd = -1;
 	movingEnable = false;
 	onLoad="uiNamespace setVariable ['d_TeleportDialog', _this select 0];d_teleport_dialog_open = true;d_teleport_off = false;[_this select 0, 0] call d_fnc_teleportdialoginit";
-	onUnLoad="uiNamespace setVariable ['d_TeleportDialog', nil];d_x_loop_end = true;d_teleport_dialog_open = false;d_teleport_off = nil;";
+	onUnLoad="uiNamespace setVariable ['d_TeleportDialog', nil];d_x_loop_end = true;d_teleport_dialog_open = false;d_teleport_off = nil;if (!isNil 'd_resp_map_click_eh') then {removeMissionEventHandler ['MapSingleClick', d_resp_map_click_eh];d_resp_map_click_eh = nil;d_rmapclick_type = nil;};d_respawn_posis = nil;d_resp_lead_idx = nil;";
 	class controlsBackground {
 		class bg1: RscBG {
 			x = SafeZoneXAbs;
@@ -31,15 +31,6 @@ class d_TeleportDialog {
 			w = "0.970 * safeZoneW";
 			h = "0.004 * safeZoneH";
 		};
-		class Map: D_RscMapControl {
-			idc = 900;
-			x = "SafeZoneX + 0.290 * safeZoneW";
-			y = "SafeZoneY + 0.076 * safeZoneH";
-			w = "0.688 * safeZoneW";
-			h = "0.704 * safeZoneH";
-			colorGrid[] = {0,0,0,0};
-			colorGridMap[] = {0,0,0,0};
-		};
 		class MapFrame: D_RscFrame {
 			x = "SafeZoneX + 0.290 * safeZoneW";
 			y = "SafeZoneY + 0.076 * safeZoneH";
@@ -54,6 +45,15 @@ class d_TeleportDialog {
 		};
 	};
 	class controls {
+		class Map: D_RscMapControl {
+			idc = 900;
+			x = "SafeZoneX + 0.290 * safeZoneW";
+			y = "SafeZoneY + 0.076 * safeZoneH";
+			w = "0.688 * safeZoneW";
+			h = "0.704 * safeZoneH";
+			colorGrid[] = {0,0,0,0};
+			colorGridMap[] = {0,0,0,0};
+		};
 		class Title: RscText {
 			colorBackground[] = __D_BG_HEADER;
 			colorText[] = __D_TXT_MAIN;

@@ -9,8 +9,16 @@ private _tgt_pos = +d_cur_tgt_pos;
 private _tgt_name = d_cur_tgt_name;
 private _tgt_rad = d_cur_target_radius;
 
-["STR_DOM_MISSIONSTRING_2162", _tgt_name, _ca_duration, true] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
-[_ca_duration, _ca_duration, _tgt_name, true] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
+if (isNil "d_mt_ca_markers") then {d_mt_ca_markers = []};
+{deleteMarker _x} forEach d_mt_ca_markers;
+d_mt_ca_markers = [];
+private _ca_dirs = [];
+
+private _fnc_dirToCard = {
+	params ["_deg"];
+	private _n = ((_deg % 360) + 360) % 360;
+	["N", "NE", "E", "SE", "S", "SW", "W", "NW"] select ((round (_n / 45)) % 8)
+};
 
 private _find_approach = {
 	params ["_base_bearing"];
@@ -40,9 +48,31 @@ private _pick_attack_point = {
 	};
 };
 
+private _fnc_markApproach = {
+	params ["_spos", "_waveIdx"];
+	private _dirFromTgt = _tgt_pos getDir _spos;
+	private _card = [_dirFromTgt] call _fnc_dirToCard;
+	_ca_dirs pushBackUnique _card;
+
+	// Staging zone highlight at spawn vector
+	private _zoneName = format ["d_mt_ca_zone_%1_%2", d_current_target_index, _waveIdx];
+	[_zoneName, _spos, "ELLIPSE", "ColorRed", [110, 110], "", 0, "", "FDiagonal", 0.35] call d_fnc_CreateMarkerGlobal;
+	d_mt_ca_markers pushBack _zoneName;
+
+	// Directional attack arrow pointing from staging axis into the Main Target
+	private _arrowDist = (_tgt_rad + 210) min ((_tgt_pos distance2D _spos) * 0.72);
+	private _arrowPos = _tgt_pos getPos [_arrowDist, _dirFromTgt];
+	private _arrowDir = _arrowPos getDir _tgt_pos;
+	private _arrowName = format ["d_mt_ca_arrow_%1_%2", d_current_target_index, _waveIdx];
+	[_arrowName, _arrowPos, "ICON", "ColorRed", [1.05, 1.35], format [localize "STR_DOM_MISSIONSTRING_2245", _card], _arrowDir, "mil_arrow2"] call d_fnc_CreateMarkerGlobal;
+	[_arrowName, "STR_DOM_MISSIONSTRING_2245", _card] remoteExecCall ["d_fnc_setmatxtloc", [0, -2] select isDedicated];
+	d_mt_ca_markers pushBack _arrowName;
+
+	_card
+};
+
 private _spawn_ca_wave = {
-	params ["_bearing", "_num_inf", "_with_armor"];
-	private _spos = [_bearing] call _find_approach;
+	params ["_spos", "_num_inf", "_with_armor"];
 
 	for "_i" from 1 to _num_inf do {
 		private _ipos = _spos getPos [15 + random 25, random 360];
@@ -103,9 +133,19 @@ private _base_dir = if (!isNil "d_FLAG_BASE" && {!isNull d_FLAG_BASE}) then {
 	random 360
 };
 
-// Initial counter-attack from two flanking vectors
-[_base_dir, 1, true] call _spawn_ca_wave;
-[_base_dir + 110, 1, true] call _spawn_ca_wave;
+// Pre-compute initial two flanking approach points so alert, map arrows, and HUD show exact directions immediately
+private _spos1 = [_base_dir] call _find_approach;
+private _spos2 = [_base_dir + 110] call _find_approach;
+[_spos1, 1] call _fnc_markApproach;
+[_spos2, 2] call _fnc_markApproach;
+private _dirsStr = _ca_dirs joinString " / ";
+
+["STR_DOM_MISSIONSTRING_2243", _tgt_name, format ["%1 (%2s)", _dirsStr, _ca_duration], true, "COUNTER-ATTACK", "ca_msg"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
+[_ca_duration, _ca_duration, _tgt_name, true, _dirsStr] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
+
+// Spawn initial counter-attack from the two marked vectors
+[_spos1, 1, true] call _spawn_ca_wave;
+[_spos2, 1, true] call _spawn_ca_wave;
 
 private _rem = _ca_duration;
 private _wave2_spawned = false;
@@ -120,28 +160,38 @@ while {_rem > 0 && {!d_mt_done && {!d_mt_ca_done}}} do {
 
 	if (!_wave2_spawned && {_rem <= (_ca_duration - 75)}) then {
 		_wave2_spawned = true;
-		[_base_dir - 110, 1, true] call _spawn_ca_wave;
+		private _spos3 = [_base_dir - 110] call _find_approach;
+		private _card3 = [_spos3, 3] call _fnc_markApproach;
+		_dirsStr = _ca_dirs joinString " / ";
+		["STR_DOM_MISSIONSTRING_2244", _tgt_name, _card3, true, "COUNTER-ATTACK", "ca_msg"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
+		[_spos3, 1, true] call _spawn_ca_wave;
 	};
 
 	if (_use_camps && {d_campscaptured < d_sum_camps}) then {
 		if (!_camp_lost_notified) then {
 			_camp_lost_notified = true;
-			["STR_DOM_MISSIONSTRING_2165", _tgt_name] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
+			["STR_DOM_MISSIONSTRING_2165", _tgt_name, "", true, "COUNTER-ATTACK", "ca_msg"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
 		};
-		[_rem, _ca_duration, _tgt_name, false] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
+		[_rem, _ca_duration, _tgt_name, false, _dirsStr] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
 	} else {
 		_camp_lost_notified = false;
 		_rem = _rem - 1;
-		[_rem, _ca_duration, _tgt_name, false] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
+		[_rem, _ca_duration, _tgt_name, false, _dirsStr] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
 	};
 
 	sleep 1;
 };
 
-[-1, _ca_duration, "", false] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
+// Clean up all counter-attack approach arrow & staging markers
+{
+	deleteMarker _x;
+} forEach d_mt_ca_markers;
+d_mt_ca_markers = [];
+
+[-1, _ca_duration, "", false, ""] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
 
 if (!d_mt_done && {!d_mt_ca_done}) then {
-	["STR_DOM_MISSIONSTRING_2164", _tgt_name, "", true] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
+	["STR_DOM_MISSIONSTRING_2164", _tgt_name, "", true, "COUNTER-ATTACK", "ca_msg"] remoteExecCall ["d_fnc_smmsg", [0, -2] select isDedicated];
 	{
 		if (alive _x && {!(_x isKindOf "VirtualMan_F") && {!(_x getVariable ["xr_pluncon", false]) && {!(_x getVariable ["ace_isunconscious", false]) && {_x distance2D _tgt_pos < (_tgt_rad + 250)}}}}) then {
 			_x addScore 3;

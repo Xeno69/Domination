@@ -40,6 +40,10 @@ if (!isNil "d_mt_ca_handle" && {!scriptDone d_mt_ca_handle}) then {
 	terminate d_mt_ca_handle;
 	d_mt_ca_handle = nil;
 };
+if (!isNil "d_mt_ca_markers" && {d_mt_ca_markers isNotEqualTo []}) then {
+	{deleteMarker _x} forEach d_mt_ca_markers;
+	d_mt_ca_markers = [];
+};
 d_mt_ca_running = false;
 [-1, 180, "", false] remoteExecCall ["d_fnc_mtcounterattackclient", [0, -2] select isDedicated];
 if (!isNil "d_camps_workaround_handle") then {

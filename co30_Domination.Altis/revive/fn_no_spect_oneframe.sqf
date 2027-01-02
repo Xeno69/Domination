@@ -11,7 +11,7 @@ if ((isNil "_spectdisp" || {!ctrlShown (_spectdisp displayCtrl 1002)}) && {!xr_s
 	//__TRACE("creating new dialog")
 	createDialog "xr_SpectDlg";
 	private _disp = uiNamespace getVariable "xr_SpectDlg";
-	{(_disp displayCtrl _x) ctrlShow false} forEach [3000, 900, 11003, 11004];
+	{(_disp displayCtrl _x) ctrlShow false} forEach [1001, 3000, 900, 11003, 11004];
 	if (!xr_x_withresp) then {
 		{(_disp displayCtrl _x) ctrlShow false} forEach [1020, 1021, 1005, 1006, 1025, 1026, 1027, 1028];
 	} else {

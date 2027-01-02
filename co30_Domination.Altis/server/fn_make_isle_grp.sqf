@@ -179,7 +179,8 @@ if (!isNull _leadRoad) then {
 
 		if (!isNull _foundSeg) then {
 			private _sPos = getPosATL _foundSeg;
-			private _sDir = _sPos getDir _lastSlotPos;
+			// Align vehicle along the road tangent (backwards walk inverted = forward along road), not chord across a bend
+			private _sDir = (_backDir + 180) % 360;
 			_spawnSlots pushBack [_sPos, _sDir];
 			_curRoad = _foundSeg;
 			_lastSlotPos = _sPos;
@@ -254,6 +255,7 @@ _agrp setSpeedMode "NORMAL";
 _agrp setCombatMode "YELLOW";
 
 {
+	_agrp addVehicle _x;
 	_x allowCrewInImmobile true;
 	_x setVariable ["d_cur_pos", getPosASL _x];
 	_x setVariable ["d_stuck_strikes", 0];
@@ -266,6 +268,8 @@ _agrp setCombatMode "YELLOW";
 } forEach _vecs;
 
 // Spawn mounted escort infantry squad in separate group (dismounts & flanks cleanly on contact)
+// IMPORTANT: Never call `_escortGrp addVehicle _x` on vehicles already driven by `_agrp` — dual-group
+// vehicle ownership causes Arma 3's AI to stall the driver and freeze the entire convoy!
 private _escortGrp = grpNull;
 private _carriers = _vecs select {alive _x && {(_x emptyPositions "cargo") > 0}};
 if (_carriers isNotEqualTo []) then {
@@ -286,7 +290,6 @@ if (_carriers isNotEqualTo []) then {
 
 			private _primaryCarrier = _sortedCarriers # 0;
 			private _escortUnits = [getPosATL _primaryCarrier, _infPool, _escortGrp, false, false, _wantInf, true] call d_fnc_makemgroup;
-			private _usedCarriers = [];
 
 			{
 				private _u = _x;
@@ -295,7 +298,6 @@ if (_carriers isNotEqualTo []) then {
 					if ((_x emptyPositions "cargo") > 0) exitWith {
 						_u assignAsCargo _x;
 						_u moveInCargo _x;
-						_usedCarriers pushBackUnique _x;
 						_seated = true;
 					};
 				} forEach _sortedCarriers;
@@ -305,10 +307,6 @@ if (_carriers isNotEqualTo []) then {
 					_units pushBack _u;
 				};
 			} forEach _escortUnits;
-
-			{
-				_escortGrp addVehicle _x;
-			} forEach _usedCarriers;
 
 			_escortGrp setBehaviour "SAFE";
 			_escortGrp setCombatMode "YELLOW";

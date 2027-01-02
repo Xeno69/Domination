@@ -27,10 +27,15 @@ if (_dtype == 0) then {
 		(_display displayCtrl 1003) ctrlEnable false;
 		(_display displayCtrl 1003) ctrlShow false;
 		(_display displayCtrl 1000) ctrlEnable false;
-		(_display displayCtrl 1000) ctrlShow false;
+		(_display displayCtrl 1001) ctrlEnable false;
+		(_display displayCtrl 1001) ctrlShow false;
 		{(_display displayCtrl _x) ctrlShow false} forEach [3000, 900, 11003, 11004];
 	} else {
-		{(_display displayCtrl _x) ctrlShow false} forEach [3000, 900, 11003, 11004, 1000];
+		{(_display displayCtrl _x) ctrlShow false} forEach [3000, 900, 11003, 11004, 1001];
+		(_display displayCtrl 1009) ctrlSetStructuredText parseText format [
+			"<t size='0.82' font='PuristaMedium' align='left'><img image='#(argb,8,8,3)color(0.38,0.94,0.54,1)' size='0.52'/> <t color='#a8b8c8'>%1</t>   <img image='#(argb,8,8,3)color(0.98,0.84,0.45,1)' size='0.52'/> <t color='#a8b8c8'>MED</t>   <img image='#(argb,8,8,3)color(1,0.52,0.36,1)' size='0.52'/> <t color='#a8b8c8'>UNCON</t></t>",
+			localize "STR_DOM_MISSIONSTRING_SQUAD"
+		];
 	};
 	//__TRACE_1("","d_tk_forgive")
 	if (d_tk_forgive == 1 || {d_no_teamkill == 0}) then {
@@ -240,6 +245,11 @@ if (!isNil "xr_pl_no_lifes" && {xr_pl_no_lifes}) then {
 };
 if (!xr_respawn_available) then {
 	(_display displayCtrl 100102) ctrlEnable false;
+};
+
+if (!isNil "d_resp_map_click_eh") then {
+	removeMissionEventHandler ["MapSingleClick", d_resp_map_click_eh];
+	d_resp_map_click_eh = nil;
 };
 
 if (_can_add_mapclick) then {

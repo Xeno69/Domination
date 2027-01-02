@@ -7,9 +7,9 @@ if (!hasInterface) exitWith {};
 //__TRACE_1("","_this")
 
 disableSerialization;
-private _selIdx = _this # 1;
+params ["_ctrl", "_selIdx"];
 if (_selIdx == -1) exitWith {};
-private _data = lbData [1000, _selIdx];
+private _data = _ctrl lbData _selIdx;
 //__TRACE_1("","_data")
 if (_data == xr_spectcamtargetstr) exitWith {};
 private _unit = _data call BIS_fnc_getUnitByUID;
@@ -23,4 +23,4 @@ xr_spectcam camSetTarget xr_spectcamtarget;
 xr_spectcam camSetPos _posunit;
 xr_spectcam cameraEffect ["INTERNAL", "Back"];
 xr_spectcam camCommit 0;
-ctrlSetText [1010, lbText [1000, _selIdx]];
+ctrlSetText [1010, name _unit];

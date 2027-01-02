@@ -63,69 +63,119 @@ if (!_withresp) then {
 };
 
 private _helperls = [];
+private _fnc_getIcon = {
+	params ["_u"];
+	private _pic = _u getVariable "d_p_icon";
+	if (isNil "_pic") then {
+		_pic = getText ((configOf _u) >> "icon");
+		if (_pic isNotEqualTo "") then {
+			_pic = getText (configFile >> "CfgVehicleIcons" >> _pic);
+		};
+		if (_pic isEqualTo "") then {
+			_pic = "#(argb,8,8,3)color(1,1,1,0)";
+		};
+		_u setVariable ["d_p_icon", _pic];
+	};
+	_pic
+};
+
 if (!xr_pl_no_lifes) then {
 	if (_withresp) then {
-		private _pic = player getVariable "d_p_icon";
-		if (isNil "_pic") then {
-			_pic = getText ((configOf player)>>"icon");
-			if (_pic isNotEqualTo "") then {
-				_pic = getText (configFile >>"CfgVehicleIcons">>_pic);
-			};
-			if (_pic isEqualTo "") then {
-				_pic = "#(argb,8,8,3)color(1,1,1,0)";
-			};
-			player setVariable ["d_p_icon", _pic];
-		};
-		_helperls pushBack [-100, xr_name_player, getPlayerUID player, _pic, [0, 1, 0, 0.9]];
+		private _pic = [player] call _fnc_getIcon;
+		private _selfTip = format ["%1 | %2", xr_name_player, groupId (group player)];
+		_helperls pushBack [-100, xr_name_player, getPlayerUID player, _pic, [0.45, 0.85, 1.0, 1], "YOU", [0.45, 0.85, 1.0, 0.95], _selfTip];
 	};
 
 	private _vecpplxp = vehicle player;
-	private ["_dist", "_pic"];
 	{
-		_dist = (vehicle _x) distance2D _vecpplxp;
-		_pic = _x getVariable "d_p_icon";
-		if (isNil "_pic") then {
-			_pic = getText ((configOf _x)>>"icon");
-			if (_pic isNotEqualTo "") then {
-				_pic = getText (configFile >>"CfgVehicleIcons">>_pic);
+		private _dist = (vehicle _x) distance2D _vecpplxp;
+		private _pic = [_x] call _fnc_getIcon;
+		private _isUncon = _x getVariable ["xr_pluncon", false];
+		private _isMedic = _x getUnitTrait "medic";
+		private _isSquad = group _x == group player;
+		private _inVeh = !isNull objectParent _x;
+
+		private _leftTxt = name _x;
+		if (_isUncon) then {
+			_leftTxt = _leftTxt + "  [UNCON]";
+		} else {
+			if (_isMedic) then {
+				_leftTxt = _leftTxt + "  [MED]";
 			};
-			if (_pic isEqualTo "") then {
-				_pic = "#(argb,8,8,3)color(1,1,1,0)";
-			};
-			_x setVariable ["d_p_icon", _pic];
 		};
-		_helperls pushBack [_dist, format [(name _x) + " (%1 m) %2", round _dist, ["", " (Uncon)"] select (_x getVariable ["xr_pluncon", false])], getPlayerUID _x, _pic, [[1, 1, 1, 0.8], [0, 1, 0, 0.9]] select (group _x == group player)];
+
+		private _distTxt = if (_dist >= 1000) then {
+			format ["%1 km", (_dist / 1000) toFixed 1]
+		} else {
+			format ["%1 m", round _dist]
+		};
+
+		private _leftCol = if (_isUncon) then {
+			[1.0, 0.52, 0.36, 0.95]
+		} else {
+			if (_isSquad) then {
+				[0.38, 0.94, 0.54, 1]
+			} else {
+				if (_isMedic) then {
+					[0.98, 0.84, 0.45, 1]
+				} else {
+					[0.92, 0.95, 0.98, 0.92]
+				}
+			}
+		};
+
+		private _rightCol = if (_isUncon) then {
+			[1.0, 0.50, 0.36, 0.90]
+		} else {
+			if (_dist < 150) then {
+				[0.38, 0.95, 0.55, 1]
+			} else {
+				if (_dist < 500) then {
+					[0.48, 0.84, 0.98, 0.95]
+				} else {
+					[0.64, 0.72, 0.80, 0.85]
+				}
+			}
+		};
+
+		private _vehStr = if (_inVeh) then {format [" (%1)", getText (configOf (vehicle _x) >> "displayName")]} else {""};
+		private _tip = format ["%1 | %2%3 | %4", name _x, groupId (group _x), _vehStr, _distTxt];
+
+		_helperls pushBack [_dist, _leftTxt, getPlayerUID _x, _pic, _leftCol, _distTxt, _rightCol, _tip];
 	} forEach (d_allplayers select {_x != player});
 
 } else {
 	private _sfm = markerPos "xr_playerparkmarker";
-	private ["_dist", "_pic"];
 	{
-		_distup = (vehicle _x) distance2D _sfm;
+		private _distup = (vehicle _x) distance2D _sfm;
 		if (_distup > 100) then {
-			_pic = getText ((configOf _x)>>"icon");
-			if (_pic isNotEqualTo "") then {
-				_pic = getText (configFile >>"CfgVehicleIcons">>_pic);
-			};
-			_helperls pushBack [_distup, name _x, getPlayerUID _x, [_pic, "#(argb,8,8,3)color(1,1,1,0)"] select (_pic isEqualTo ""), [1, 1, 1, 0.8]];
+			private _pic = [_x] call _fnc_getIcon;
+			private _isSquad = group _x == group player;
+			private _leftCol = [[0.92, 0.95, 0.98, 0.92], [0.38, 0.94, 0.54, 1]] select _isSquad;
+			private _vehStr = if (!isNull objectParent _x) then {format [" (%1)", getText (configOf (vehicle _x) >> "displayName")]} else {""};
+			private _tip = format ["%1 | %2%3", name _x, groupId (group _x), _vehStr];
+			_helperls pushBack [_distup, name _x, getPlayerUID _x, _pic, _leftCol, groupId (group _x), [0.64, 0.72, 0.80, 0.85], _tip];
 		};
 	} forEach (d_allplayers select {_x != player});
 };
 
 //__TRACE_1("","_helperls")
 
-private _lbctr = (uiNamespace getVariable "xr_SpectDlg") displayCtrl 1000;
+private _lbctr = _disp displayCtrl 1000;
 lbClear _lbctr;
-private ["_idx"];
 {
-	//__TRACE_1("","_x")
-	_idx = _lbctr lbAdd (_x # 1);
-	//__TRACE_1("","_idx")
+	private _idx = _lbctr lbAdd (_x # 1);
 	_lbctr lbSetData [_idx, _x # 2];
 	_lbctr lbSetValue [_idx, _x # 0];
 	_lbctr lbSetPicture [_idx, _x # 3];
 	_lbctr lbSetColor [_idx, _x # 4];
+	_lbctr lbSetPictureColor [_idx, _x # 4];
+	_lbctr lbSetPictureColorSelected [_idx, _x # 4];
+	_lbctr lbSetTextRight [_idx, _x # 5];
+	_lbctr lbSetColorRight [_idx, _x # 6];
+	_lbctr lbSetTooltip [_idx, _x # 7];
 } forEach _helperls;
+(_disp displayCtrl 1008) ctrlSetText str (count _helperls);
 if (_helperls isNotEqualTo []) then {
 	//__TRACE("LB Sort By Value")
 	lbSortByValue _lbctr;

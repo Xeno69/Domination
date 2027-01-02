@@ -158,6 +158,7 @@ _grp setSpeedMode "NORMAL";
 _grp setFormation "COLUMN";
 _grp setCombatMode "YELLOW";
 
+private _firstWp = [];
 {
 	private _wp = _grp addWaypoint [_x, 0];
 	_wp setWaypointType "MOVE";
@@ -165,8 +166,13 @@ _grp setCombatMode "YELLOW";
 	_wp setWaypointSpeed "NORMAL";
 	_wp setWaypointFormation "COLUMN";
 	_wp setWaypointBehaviour "SAFE";
+	if (_firstWp isEqualTo []) then {_firstWp = _wp};
 } forEach _wpPositions;
 
 private _cycleWp = _grp addWaypoint [_wpPositions # 0, 0];
 _cycleWp setWaypointType "CYCLE";
 _cycleWp setWaypointCompletionRadius 40;
+
+if (_firstWp isNotEqualTo []) then {
+	_grp setCurrentWaypoint _firstWp;
+};

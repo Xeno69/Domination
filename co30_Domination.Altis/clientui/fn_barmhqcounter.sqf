@@ -36,6 +36,17 @@ while {true} do {
 		(_disp displayCtrl 3900) ctrlSetText _txt;
 	};
 
+	if (_isbarormhq == 1) then {
+		private _lblCtrl = _disp displayCtrl 3900;
+		if (_vec getVariable ["d_mhq_contested", false]) then {
+			_lblCtrl ctrlSetText format ["%1 (%2)", _txt, localize "STR_DOM_MISSIONSTRING_2242"];
+			_lblCtrl ctrlSetTextColor [1, 0.45, 0.28, 1];
+		} else {
+			_lblCtrl ctrlSetText _txt;
+			_lblCtrl ctrlSetTextColor [1, 1, 1, 1];
+		};
+	};
+
 	private _ttk = _vec getVariable "d_timetotake";
 	private _taket = _vec getVariable "d_taketime";
 	private _lin = round (linearConversion [0, _ttk, _taket, 0, 24, true]);

@@ -457,26 +457,61 @@ publicVariable "d_num_barracks_objs";
 publicVariable "d_num_barracks_tt";
 
 if (!d_preemptive_special_event) then {
+	// Tactical placement (Point 5): prefer the base-averted back side of the Main Target with nearby cover
+#ifndef __TT__
+	private _refBasePos = if (!isNil "d_FLAG_BASE" && {!isNull d_FLAG_BASE}) then {getPosATL d_FLAG_BASE} else {[0, 0, 0]};
+#else
+	private _refBasePos = if (!isNil "d_WFLAG_BASE" && {!isNull d_WFLAG_BASE} && {!isNil "d_EFLAG_BASE"} && {!isNull d_EFLAG_BASE}) then {
+		private _pw = getPosATL d_WFLAG_BASE;
+		private _pe = getPosATL d_EFLAG_BASE;
+		[((_pw # 0) + (_pe # 0)) * 0.5, ((_pw # 1) + (_pe # 1)) * 0.5, 0]
+	} else {
+		[0, 0, 0]
+	};
+#endif
+	private _awayDir = if (_refBasePos isNotEqualTo [0, 0, 0]) then {_refBasePos getDir _trg_center} else {random 360};
+	private _centerASL = getTerrainHeightASL _trg_center;
+
+	private _fnc_scoreMhqPos = {
+		params ["_cp"];
+		// Prefer back side of Main Target away from player base (0..60 pts)
+		private _angDiff = abs ((((_trg_center getDir _cp) - _awayDir + 540) % 360) - 180);
+		private _dirScore = ((180 - _angDiff) / 180) * 60;
+		// Prefer positions with nearby buildings/walls/trees for concealment (0..30 pts)
+		private _coverCnt = (count (nearestTerrainObjects [_cp, ["HOUSE", "BUILDING", "WALL", "ROCK", "TREE"], 45, false])) min 12;
+		private _coverScore = _coverCnt * 2.5;
+		// Slight penalty for exposed high ridges above MT center
+		private _elevDiff = ((getTerrainHeightASL _cp) - _centerASL) max 0;
+		private _elevPen = (_elevDiff * 0.35) min 15;
+		_dirScore + _coverScore - _elevPen + (random 8)
+	};
+
 	private _pickedIdx = -1;
 	if (_parray isNotEqualTo []) then {
-		private _candIdxs = [];
-		for "_ci" from 0 to (count _parray - 1) do {_candIdxs pushBack _ci};
-		_candIdxs = _candIdxs call BIS_fnc_arrayShuffle;
-
+		private _bestScore = -1e9;
 		{
-			private _cp = _parray # _x;
-			if (([_cp, 14, 11] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 115} == -1}) exitWith {
-				_pickedIdx = _x;
+			private _cp = _x;
+			if (([_cp, 14, 11] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 115} == -1}) then {
+				private _sc = [_cp] call _fnc_scoreMhqPos;
+				if (_sc > _bestScore) then {
+					_bestScore = _sc;
+					_pickedIdx = _forEachIndex;
+				};
 			};
-		} forEach _candIdxs;
+		} forEach _parray;
 
 		if (_pickedIdx == -1) then {
+			_bestScore = -1e9;
 			{
-				private _cp = _parray # _x;
-				if (([_cp, 14, 11] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 36} == -1}) exitWith {
-					_pickedIdx = _x;
+				private _cp = _x;
+				if (([_cp, 14, 11] call _fnc_isMtPosFree) && {_allbars findIf {_x distance2D _cp < 36} == -1}) then {
+					private _sc = [_cp] call _fnc_scoreMhqPos;
+					if (_sc > _bestScore) then {
+						_bestScore = _sc;
+						_pickedIdx = _forEachIndex;
+					};
 				};
-			} forEach _candIdxs;
+			} forEach _parray;
 		};
 	};
 
@@ -485,10 +520,15 @@ if (!d_preemptive_special_event) then {
 		_parray deleteAt _pickedIdx;
 	} else {
 		_poss = [];
+		private _bestFallbackScore = -1e9;
 		for "_t" from 1 to 30 do {
 			private _cand = [_trg_center, _radius + 180, 10, 0.7, 0, false, true] call d_fnc_GetRanPointCircleBig;
-			if (_cand isNotEqualTo [] && {[_cand, 14, 10] call _fnc_isMtPosFree}) exitWith {
-				_poss = _cand;
+			if (_cand isNotEqualTo [] && {[_cand, 14, 10] call _fnc_isMtPosFree}) then {
+				private _sc = [_cand] call _fnc_scoreMhqPos;
+				if (_sc > _bestFallbackScore) then {
+					_bestFallbackScore = _sc;
+					_poss = _cand;
+				};
 			};
 		};
 		if (_poss isEqualTo []) then {
@@ -526,6 +566,7 @@ if (!d_preemptive_special_event) then {
 	d_mt_mobile_hq_down = false;
 	publicVariable "d_mt_mobile_hq_down";
 	d_mt_mobile_hq_obj = _vec;
+	[_vec, getPosATL _vec, _trg_center, _radius] spawn d_fnc_mhqdefense;
 	
 	if (d_bar_mhq_destroy == 0) then {
 		publicVariable "d_mt_barmhq_ar";

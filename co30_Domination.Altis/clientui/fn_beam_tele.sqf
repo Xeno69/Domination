@@ -112,8 +112,7 @@ if (d_beam_target == "D_BASE_D") then {
 						__TRACE_1("","_maxHeight")
 						_global_pos set [2, (_mrs distance (getPos _mrs)) - _maxHeight];
 					} else {
-						_global_pos = d_alt_map_pos;
-						_global_pos set [2, 0];
+						_global_pos = [d_alt_map_pos # 0, d_alt_map_pos # 1, 0];
 					};
 					__TRACE_1("2","_global_pos")
 					_global_dir = getDirVisual _mrs;
@@ -142,6 +141,7 @@ if (d_beam_target == "D_BASE_D") then {
 
 d_last_beam_target = d_beam_target;
 d_beam_target = "";
+d_alt_map_pos = nil;
 
 if (d_database_found) then {
 	player setVariable ["d_move_stop", getPosWorld player];

@@ -12,14 +12,36 @@ private _timetotake = _vec getVariable "d_timetotake";
 __TRACE_2("","_vec","_timetotake")
 
 private _last_t = time;
+private _wasContested = false;
 
 while {true} do {
 	sleep 1;
 	if (_vec getVariable ["d_mt_done", false]) exitWith {};
+
+	// For enemy Vehicle MHQ (type 1), pause capture progress while living enemies contest within 22 m
+	private _isContested = false;
+	if (_type == 1) then {
+		private _mhqPos = getPosATL _vec;
+		_isContested = (allUnits findIf {
+			alive _x
+			&& {!isPlayer _x
+			&& {side (group _x) == d_side_enemy
+			&& {!captive _x
+			&& {_x distance2D _mhqPos <= 22
+			&& {isNull objectParent _x || {!((objectParent _x) isKindOf "Air")}}}}}}
+		}) != -1;
+		if (_isContested isNotEqualTo _wasContested) then {
+			_wasContested = _isContested;
+			_vec setVariable ["d_mhq_contested", _isContested, true];
+		};
+	};
+
 	private _t = _vec getVariable "d_taketime";
-	_t = _t + (time - _last_t);
-	__TRACE_1("","_t")
-	_vec setVariable ["d_taketime", _t, true];
+	if (!_isContested) then {
+		_t = _t + (time - _last_t);
+		__TRACE_1("","_t")
+		_vec setVariable ["d_taketime", _t, true];
+	};
 	_last_t = time;
 	__TRACE_1("","_last_t")
 	

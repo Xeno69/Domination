@@ -138,6 +138,7 @@ private _make_jump = {
 				};
 				if (alive _vec && {alive _driver_vec && {canMove _vec}}) then {
 					__TRACE("vec landing")
+					[_vec, 5, 0.95] call d_fnc_vfireflares;
 					_vec land "LAND";
 					while {alive _vec && {alive _driver_vec && {canMove _vec && {!isTouchingGround _vec}}}} do {
 						sleep 1;
@@ -246,6 +247,7 @@ private _make_jump = {
 				_vec land "NONE";
 				__TRACE("vec starting again")
 				sleep 0.1;
+				[_vec, 4, 0.85] call d_fnc_vfireflares;
 				_driver_vec doMove _heliendpoint;
 				if (_slower) then {
 					_driver_vec setSpeedMode "NORMAL";
@@ -262,8 +264,8 @@ private _make_jump = {
 			__TRACE_1("","_vec distance2D d_cur_tgt_pos")
 			if (!d_mt_radio_down && {_vec distance2D d_cur_tgt_pos < _disttt}) then {
 				__TRACE("Do create para units")
-				_paragrp = [d_side_enemy] call d_fnc_creategroup;
-				__TRACE_1("","_paragrp")
+				// Pop defensive countermeasure flare salvos continuously across the drop zone & egress
+				[_vec, 9, 0.85] call d_fnc_vfireflares;
 				private _real_units = ["allmen", d_enemy_side_short] call d_fnc_getunitlistm;
 				if (count _real_units > 6) then {
 					_real_units resize 6;
@@ -330,8 +332,6 @@ private _make_jump = {
 						_grp call d_fnc_addgrp2hc;
 					};
 				};
-				
-				_vec call d_fnc_vfireflares;
 			};
 		};
 

@@ -39,8 +39,8 @@ sleep 0.02;
 
 
 if (xr_dropAction != -3333) then {player removeAction xr_dropAction;xr_dropAction = -3333};
-xr_dropAction = player addAction [format ["<img image='\a3\ui_f\data\IGUI\Cfg\Actions\arrow_down_gs.paa' color='#FFD24D' size='1.1'/> <t color='#FFD24D' font='RobotoCondensedBold' size='1.5'>%2 %1</t>", _name_dragee, localize "STR_DOM_MISSIONSTRING_1733"], {call xr_fnc_drop_body}, [_dragee, 0], 0, false, true];
-xr_carryAction = player addAction [format ["<img image='\a3\ui_f\data\IGUI\Cfg\Actions\unloadIncapacitated_ca.paa' color='#00FF00' size='1.1'/> <t color='#00FF00' font='RobotoCondensedBold' size='1.5'>%2 %1</t>", _name_dragee, localize "STR_DOM_MISSIONSTRING_1734"], {_this spawn xr_fnc_carry}, _dragee, 0, false, true];
+xr_dropAction = player addAction [format ["<img image='\a3\ui_f\data\IGUI\Cfg\Actions\arrow_down_gs.paa' color='#FFD24D' size='1.0'/> <t color='#FFD24D' font='RobotoCondensedBold' size='1.2'>%2 %1</t>", _name_dragee, localize "STR_DOM_MISSIONSTRING_1733"], {call xr_fnc_drop_body}, [_dragee, 0], 0, false, true];
+xr_carryAction = player addAction [format ["<img image='\a3\ui_f\data\IGUI\Cfg\Actions\unloadIncapacitated_ca.paa' color='#00FF00' size='1.0'/> <t color='#00FF00' font='RobotoCondensedBold' size='1.2'>%2 %1</t>", _name_dragee, localize "STR_DOM_MISSIONSTRING_1734"], {_this spawn xr_fnc_carry}, _dragee, 0, false, true];
 sleep 1;
 
 private _found_anim = false;

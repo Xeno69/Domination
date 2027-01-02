@@ -525,7 +525,7 @@ _allHeliH spawn {
 			if (isNil "d_atc_terminals") exitWith {};
 			private _tInfo = d_atc_terminals getOrDefault [d_atc_client_sidekey, []];
 			if (_tInfo isNotEqualTo []) then {
-				_tInfo params [["_termObj", objNull], "", ["_towerBldg", objNull]];
+				_tInfo params [["_termObj", objNull], ["_termPosASL", []], ["_towerBldg", objNull]];
 				if (!isNull _towerBldg) then {
 					_towerBldg allowDamage false;
 				};
@@ -547,6 +547,11 @@ _allHeliH spawn {
 					];
 					_termObj setVariable ["d_atc_act_id", _aid];
 					[_termObj, localize "STR_DOM_MISSIONSTRING_2216", 1.8, 0, 0] call d_fnc_addto3drawar;
+					private _mPos = if (_termPosASL isNotEqualTo []) then {ASLToAGL _termPosASL} else {getPosATL _termObj};
+					if (markerPos "d_atc_radar_marker" isNotEqualTo [0, 0, 0]) then {
+						deleteMarkerLocal "d_atc_radar_marker";
+					};
+					["d_atc_radar_marker", _mPos, "ICON", "ColorBlue", [0.9, 0.9], localize "STR_DOM_MISSIONSTRING_2216", 0, "loc_Transmitter"] call d_fnc_CreateMarkerLocal;
 				};
 			};
 		};

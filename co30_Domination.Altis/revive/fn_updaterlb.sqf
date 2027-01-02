@@ -17,23 +17,28 @@ if (xr_respawn_available) then {
 	};
 };
 
-0 spawn {
+private _runId = (missionNamespace getVariable ["d_updaterlb_id", 0]) + 1;
+d_updaterlb_id = _runId;
+
+_runId spawn {
 	scriptName "spawn_updaterlb";
 	sleep 0.1;
-	while {!d_x_loop_end} do {
+	while {!d_x_loop_end && {d_updaterlb_id == _this}} do {
 		if (!d_x_loop_end) then {[1] call d_fnc_teleupdate_dlg};
 		sleep 1.012;
 	};
 	
-	if (!isNil "d_resp_map_click_eh") then {
-		removeMissionEventHandler ["MapSingleClick", d_resp_map_click_eh];
-		d_resp_map_click_eh = nil;
-		d_rmapclick_type = nil;
-	};
-	if (!isNil "d_respawn_posis") then {
-		d_respawn_posis = nil;
-	};
-	if (!isNil "d_resp_lead_idx") then {
-		d_resp_lead_idx = nil;
+	if (isNull (uiNamespace getVariable ["XR_SpectDlg", displayNull])) then {
+		if (!isNil "d_resp_map_click_eh") then {
+			removeMissionEventHandler ["MapSingleClick", d_resp_map_click_eh];
+			d_resp_map_click_eh = nil;
+			d_rmapclick_type = nil;
+		};
+		if (!isNil "d_respawn_posis") then {
+			d_respawn_posis = nil;
+		};
+		if (!isNil "d_resp_lead_idx") then {
+			d_resp_lead_idx = nil;
+		};
 	};
 };

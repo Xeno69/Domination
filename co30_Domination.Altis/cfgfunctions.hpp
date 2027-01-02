@@ -652,6 +652,7 @@ class cfgFunctions {
 			addc(make_isle_grp);
 			addc(isle_patrolroute);
 			addc(isle_convoycombat);
+			addc(mhqdefense);
 			addc(createmaintarget);
 			addc(docreatenexttarget);
 			addc(minefield);

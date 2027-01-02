@@ -11,6 +11,7 @@ if (d_beam_target isEqualTo "") exitWith {
 
 private _respawn_pos = [0, 0, 0];
 private _respawn_target = nil;
+private _use_alt_pos = false;
 __TRACE("black out")
 "xr_revtxt" cutText [localize "STR_DOM_MISSIONSTRING_917", "BLACK OUT", 0.2]; 
 
@@ -93,8 +94,8 @@ if (d_beam_target == "D_BASE_D") then {
 					_respawn_pos set [2, (_mrs distance (getPos _mrs)) - _maxHeight];
 					_respawn_pos set [1, (_respawn_pos # 1) - 1]; // 1m behind
 				} else {
-					_respawn_pos = d_alt_map_pos;
-					_respawn_pos set [2, 0];
+					_respawn_pos = [d_alt_map_pos # 0, d_alt_map_pos # 1, 0];
+					_use_alt_pos = true;
 				};
 				d_player_in_base = false;
 			} else {
@@ -144,10 +145,15 @@ __TRACE_1("","_mhqobj")
 if (!isNull _mhqobj) then {
 	if !(_mhqobj isKindOf "Ship") then {
 		[player, 105] remoteExecCall ["xr_fnc_handlenet"];
-		private _newppos = _mhqobj call d_fnc_posbehindvec;
-		(boundingBoxReal _mhqobj) params ["_p1", "_p2"];
-		private _maxHeight = abs ((_p2 # 2) - (_p1 # 2)) / 2;
-		_newppos set [2, (_mhqobj distance (getPos _mhqobj)) - _maxHeight];
+		private _newppos = if (!_use_alt_pos) then {
+			private _ppos = _mhqobj call d_fnc_posbehindvec;
+			(boundingBoxReal _mhqobj) params ["_p1", "_p2"];
+			private _maxHeight = abs ((_p2 # 2) - (_p1 # 2)) / 2;
+			_ppos set [2, (_mhqobj distance (getPos _mhqobj)) - _maxHeight];
+			_ppos
+		} else {
+			_respawn_pos
+		};
 		player setDir (getDirVisual _mhqobj);
 		player setVehiclePosition [_newppos, [], 0, "NONE"]; // CAN_COLLIDE ?
 	} else {
@@ -214,6 +220,7 @@ player setVariable ["xr_plno3dd", nil, true];
 
 d_last_beam_target = d_beam_target;
 d_beam_target = "";
+d_alt_map_pos = nil;
 player setDamage 0;
 __TRACE("MapClickRespawn, black in")
 "xr_revtxt" cutText [localize "STR_DOM_MISSIONSTRING_918", "BLACK IN", 6];
